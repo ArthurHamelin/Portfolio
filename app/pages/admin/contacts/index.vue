@@ -1,75 +1,42 @@
 <script setup lang="ts">
-import type { ApplicationStatus } from '#shared/admin/applicationRows'
-import { CONTACT_BOUNDS } from '#shared/admin/contactRows'
 import type { ContactList, ContactRow } from '#shared/admin/contactRows'
-import { APPLICATION_STATUSES } from '#shared/admin/vocabulary'
 
-// The book of contacts (Spec 22; mockup V2 board AdminContacts). A contact shows the status of its latest application. The
-// status shown is in the address and the words searched are not, as for the applications.
+// The contacts (Spec 22; mockup V2 board AdminContacts), in groups: those whose application waits for him first. A contact
+// shows its latest application. The words searched are not in the address, as for the applications.
 const { t } = useI18n()
 const words = useAdminDate()
-const { request } = useAdminArea()
-const isPhone = useIsPhone()
-const route = useRoute()
-
-const status = computed<ApplicationStatus | 'all'>({
-  get: () => APPLICATION_STATUSES.find(name => name === route.query.statut) ?? 'all',
-  set: value => navigateTo({ query: value === 'all' ? {} : { statut: value } }, { replace: true }),
-})
 const typed = ref('')
 const search = useSettled(typed)
-const { data, rows, state, load, more } = useAdminList<ContactRow, ContactList>('contacts', () => ({
-  status: status.value === 'all' ? undefined : status.value,
-  search: search.value.trim() || undefined,
-}))
+const { data, rows, state, load, more } = useAdminList<ContactRow, ContactList>('contacts', () => ({ search: search.value.trim() || undefined }))
 
 const total = computed(() => Object.values(data.value?.counts ?? {}).reduce((sum, count) => sum + count, 0))
-const shownTotal = computed(() => status.value === 'all' ? total.value : data.value?.counts[status.value] ?? 0)
-/** The first day: nothing to search nor to sort yet. */
+/** The first day: nothing to search yet. */
 const isFirstDay = computed(() => total.value === 0 && !search.value.trim())
-/** Only the statuses somebody has, and the one shown: the line of filters stays short. */
-const filters = computed(() => [
-  { key: 'all' as const, label: t('admin.contacts.all'), count: total.value },
-  ...APPLICATION_STATUSES.map(key => ({ key, label: t(`admin.applications.filter.${key}`), count: data.value?.counts[key] ?? 0 }))
-    .filter(({ key, count }) => count > 0 || key === status.value),
-])
-const noneText = computed(() => t(`admin.applications.none.${!search.value.trim() ? 'filter' : status.value === 'all' ? 'search' : 'both'}`, {
-  search: search.value.trim(),
-  filter: status.value === 'all' ? '' : t(`admin.applications.filter.${status.value}`),
-}))
+const waiting = computed(() => data.value?.waiting ?? 0)
 
-/** Shows every application again. */
+/** Shows everybody again. */
 function showAll() {
   typed.value = search.value = ''
-  status.value = 'all'
 }
 
-const quickAdd = useTemplateRef('quickAdd')
-const values = ref<Record<string, string>>({})
-const added = ref('')
-const fields = computed<QuickAddField[]>(() => [
-  { key: 'name', label: t('admin.contacts.field.name'), share: 1.1, limit: CONTACT_BOUNDS.name, isRequired: true, pattern: FULL_NAME, help: t('admin.contacts.field.nameHelp') },
-  { key: 'email', label: t('admin.contacts.field.email'), type: 'email', share: 1.4, limit: CONTACT_BOUNDS.email, isRequired: true },
-  { key: 'company', label: t('admin.contacts.field.company'), share: 1, limit: CONTACT_BOUNDS.company, isRequired: true },
-  { key: 'source', label: t('admin.contacts.field.sourceRequired'), share: 1.5, limit: CONTACT_BOUNDS.source, isRequired: true },
-])
+const isAdding = ref(false)
+defineShortcuts({ n: () => (isAdding.value = true) })
 
-/** Creates the contact typed in the line, then shows the list with them. */
-async function add() {
-  added.value = ''
-  const { name = '', ...others } = values.value
-  await request('contacts', { method: 'POST', body: { ...splitName(name), ...others } })
-  added.value = t('admin.contacts.added', { name: name.trim() })
-  await load()
+/**
+ * Says what is left to do with a contact.
+ * @param row The contact.
+ * @returns The action, its day, and whether it is late; “Rien pour l’instant” without an application.
+ */
+function todo(row: ContactRow) {
+  return row.status ? nextActionParts({ ...row, status: row.status }, words) : { action: t('admin.applications.noAction'), when: '', isLate: false }
 }
 
-defineShortcuts({ n: () => quickAdd.value?.focus() })
+// What is left to do comes right after the name, as in the applications.
 const columns = computed<AdminColumn[]>(() => [
-  { key: 'person', label: t('admin.contacts.column.person'), width: '27%', card: 'title' },
-  { key: 'company', label: t('admin.contacts.field.company'), width: '16%' },
-  { key: 'status', label: t('admin.contacts.column.status'), width: '13%', card: 'aside' },
-  { key: 'mail', label: t('admin.contacts.column.mail'), width: '19%' },
-  { key: 'next', label: t('admin.applications.column.next'), width: '16%' },
+  { key: 'person', label: t('admin.contacts.column.person'), width: '30%', card: 'title' },
+  { key: 'next', label: t('admin.applications.column.next'), width: '26%', card: 'line' },
+  { key: 'application', label: t('admin.contacts.column.status'), width: '24%', card: 'aside' },
+  { key: 'mail', label: t('admin.contacts.column.mail'), width: '15%', card: 'hidden' },
 ])
 </script>
 
@@ -86,44 +53,39 @@ const columns = computed<AdminColumn[]>(() => [
         icon="plus"
         :label="t('admin.contacts.new')"
         shortcut="N"
-        @click="quickAdd?.focus()"
+        @click="isAdding = true"
       />
+    </template>
+    <template
+      v-if="data && !isFirstDay"
+      #lead
+    >
+      {{ t('admin.contacts.lead.text') }}
+      <b>{{ waiting ? t('admin.contacts.lead.waiting', { count: waiting }, waiting) : t('admin.contacts.lead.none') }}</b>
     </template>
     <AdminToolbar
       v-if="!isFirstDay"
       v-model:search="typed"
-      v-model:filter="status"
       :label="t('admin.contacts.search')"
       :placeholder="t('admin.contacts.searchHint')"
-      :filters-label="t('admin.contacts.filters')"
-      :filters="filters"
     />
-    <!-- On a phone he reads first: the line that adds comes after the list. -->
-    <AdminQuickAdd
-      v-if="!isPhone"
-      ref="quickAdd"
-      v-model="values"
-      :fields="fields"
-      :failure="contactFailure"
-      :run="add"
-    />
-    <p
-      class="contacts__added"
-      :class="{ 'admin-hidden': !added }"
-      role="status"
-    >
-      {{ added }}
-    </p>
     <AdminEmpty
       v-if="isFirstDay"
       :title="t('admin.contacts.empty.title')"
-      :text="t(`admin.contacts.empty.${isPhone ? 'textPhone' : 'text'}`)"
-    />
+      :text="t('admin.contacts.empty.text')"
+    >
+      <AdminButton
+        look="primary"
+        icon="plus"
+        :label="t('admin.contacts.empty.action')"
+        @click="isAdding = true"
+      />
+    </AdminEmpty>
     <AdminEmpty
       v-else-if="!rows.length"
       search
       :title="t('admin.contacts.none.title')"
-      :text="noneText"
+      :text="t('admin.applications.none.search', { search: search.trim() })"
     >
       <AdminButton
         :label="t('admin.applications.none.all')"
@@ -137,53 +99,56 @@ const columns = computed<AdminColumn[]>(() => [
         :rows="rows"
         :to="row => `/admin/contacts/${row.id}`"
         :open-label="row => t('admin.contacts.open', { name: `${row.firstName} ${row.lastName}` })"
+        :group-of="row => contactUrgency(row, words.daysAhead)"
+        :group-label="group => t(`admin.contacts.group.${group}`)"
       >
         <template #person="{ row }">
-          <b>{{ row.firstName }} {{ row.lastName }}</b><small v-if="row.role">{{ row.role }}</small>
+          <b>{{ row.firstName }} {{ row.lastName }}</b><small>{{ [row.role, row.company].filter(Boolean).join(', ') }}</small>
         </template>
-        <template #company="{ row }">
-          {{ row.company }}
+        <template #next="{ row }">
+          <span :class="{ contacts__late: todo(row).isLate }">{{ todo(row).action }}</span>
+          <small v-if="todo(row).when">{{ todo(row).when }}</small>
         </template>
-        <template #status="{ row }">
-          <AdminChip
-            v-if="row.status"
-            :look="STATUS_LOOKS[row.status]"
-            :label="t(`admin.applications.status.${row.status}`)"
-          />
+        <template #application="{ row }">
+          <template v-if="row.status">
+            <span class="contacts__job">{{ row.jobTitle }}</span>
+            <small>
+              <AdminChip
+                :look="STATUS_LOOKS[row.status]"
+                :label="t(`admin.applications.status.${row.status}`)"
+              />
+            </small>
+          </template>
           <template v-else>
             {{ t('admin.contacts.noApplication') }}
           </template>
         </template>
         <template #mail="{ row }">
-          {{ lastMailText(row, words) }}
-        </template>
-        <template #next="{ row }">
-          {{ row.status ? nextActionText({ ...row, status: row.status }, words) : t('admin.applications.noAction') }}
+          <template v-if="row.lastMail && row.lastMailAt">
+            {{ words.dayMonth(row.lastMailAt) }}<small>{{ t(`admin.contacts.mail.${row.lastMail}`) }}</small>
+          </template>
+          <template v-else>
+            {{ t('admin.contacts.noMail') }}
+          </template>
         </template>
       </AdminTable>
       <AdminPager
-        :text="t('admin.contacts.shown', { shown: rows.length, total: shownTotal }, rows.length)"
+        :text="t('admin.contacts.shown', { shown: rows.length, total }, rows.length)"
         :next-label="t('admin.contacts.next')"
         :has-next="!!data?.next"
         :more="more"
       />
     </template>
-    <AdminQuickAdd
-      v-if="isPhone"
-      ref="quickAdd"
-      v-model="values"
-      :fields="fields"
-      :failure="contactFailure"
-      :run="add"
+    <ContactNew
+      v-model:open="isAdding"
+      @added="load"
     />
   </AdminPage>
 </template>
 
 <style lang="scss" scoped>
-.admin .contacts__added:not(.admin-hidden) {
-  margin-bottom: 0.625rem;
-  color: var(--admin-success);
-  font-size: 0.84375rem;
+.contacts__late {
+  color: var(--admin-warning);
   font-weight: 600;
 }
 </style>

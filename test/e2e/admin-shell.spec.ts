@@ -53,7 +53,7 @@ test('setup, sign-in, menu and sign-out on the screens', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bonjour Arthur')
   await expect(page).toHaveTitle('Tableau de bord · Espace privé')
   const menu = page.getByRole('navigation', { name: 'Espace privé' })
-  await expect(menu.getByRole('link')).toHaveText(['Tableau de bord', 'Candidatures', 'Carnet de contacts', 'Lettres', 'CV 8', 'Ressources', 'Sécurité'])
+  await expect(menu.getByRole('link')).toHaveText(['Tableau de bord', 'Candidatures', 'Contacts', 'Lettres', 'CV 8', 'Ressources', 'Sécurité'])
   await expect(menu.getByRole('group').locator('p')).toHaveText(['Suivi', 'Documents', 'Réglages'])
   await menu.getByRole('link', { name: 'Lettres' }).click()
   await expect(menu.getByRole('link', { name: 'Lettres' })).toHaveAttribute('aria-current', 'page')

@@ -2,15 +2,10 @@
 import { CONTACT_BOUNDS } from '#shared/admin/contactRows'
 import type { ContactSheet } from '#shared/admin/contactRows'
 
-// Who the person is, and where they stand (Spec 22; mockup V2 board AdminContact).
-const props = defineProps<{ sheet: ContactSheet }>()
-const emit = defineEmits<{ edit: [] }>()
-const words = useAdminDate()
-const { t, day } = words
-const next = computed(() => {
-  const latest = props.sheet.applications[0]
-  return latest?.nextAction ? datedActionText(latest.nextAction, latest.nextActionAt, day, 'admin.applications.sheet.action', words) : t('admin.applications.noAction')
-})
+// Who the person is (Spec 22; mockup V2 board AdminContact): what he reads often, then where the address comes from,
+// folded since it is read once, then his notes. “Modifier la personne” is in the menu of the sheet.
+defineProps<{ sheet: ContactSheet }>()
+const { t } = useAdminDate()
 </script>
 
 <template>
@@ -18,22 +13,7 @@ const next = computed(() => {
     icon="users"
     :title="t('admin.contacts.sheet.person')"
   >
-    <template #action>
-      <button
-        type="button"
-        class="admin-link person__edit"
-        @click="emit('edit')"
-      >
-        {{ t('admin.modify') }}
-      </button>
-    </template>
     <dl class="admin-facts">
-      <template v-if="sheet.role">
-        <dt>{{ t('admin.contacts.field.role') }}</dt>
-        <dd>{{ sheet.role }}</dd>
-      </template>
-      <dt>{{ t('admin.contacts.field.company') }}</dt>
-      <dd>{{ sheet.company }}</dd>
       <dt>{{ t('admin.contacts.sheet.applications', sheet.applications.length || 1) }}</dt>
       <dd v-if="!sheet.applications.length">
         {{ t('admin.contacts.sheet.noApplication') }}
@@ -43,18 +23,22 @@ const next = computed(() => {
         :key="application.id"
         class="person__application"
       >
-        <NuxtLink :to="`/admin/candidatures/${application.id}`">{{ application.jobTitle }}</NuxtLink> ·
-        {{ application.sentAt ? t('admin.contacts.sheet.sentOn', { day: day(application.sentAt) }) : t('admin.contacts.sheet.notSent') }}
+        <NuxtLink :to="`/admin/candidatures/${application.id}`">{{ application.jobTitle }}</NuxtLink>
+        <AdminChip
+          :look="STATUS_LOOKS[application.status]"
+          :label="t(`admin.applications.status.${application.status}`)"
+        />
       </dd>
-      <dt>{{ t('admin.contacts.field.email') }}</dt>
+      <dt>{{ t('admin.contacts.sheet.email') }}</dt>
       <dd>{{ sheet.email }}</dd>
       <dt>{{ t('admin.contacts.field.language') }}</dt>
       <dd>{{ t(`admin.contacts.language.${sheet.language}`) }}</dd>
-      <dt>{{ t('admin.contacts.field.source') }}</dt>
-      <dd>{{ sheet.source }}</dd>
-      <dt>{{ t('admin.applications.sheet.next') }}</dt>
-      <dd>{{ next }}</dd>
     </dl>
+    <details class="person__source">
+      <summary>{{ t('admin.contacts.sheet.source') }}</summary>
+      <p>{{ sheet.source }}</p>
+      <p>{{ t('admin.contacts.sheet.sourceNote') }}</p>
+    </details>
     <AdminNotes
       :path="`contacts/${sheet.id}`"
       :text="sheet.notes"
@@ -64,12 +48,28 @@ const next = computed(() => {
 </template>
 
 <style lang="scss" scoped>
-.admin .person__edit {
-  font-size: 0.8125rem;
-  font-weight: 400;
+.person__application {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
 }
 
-.person__application {
-  grid-column: 2;
+.person__source {
+  margin: 0.75rem 0 0;
+  font-size: 0.84375rem;
+
+  summary {
+    min-height: 1.5rem;
+    color: var(--ui-primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0.375rem 0 0;
+    color: var(--ui-text-muted);
+  }
 }
 </style>

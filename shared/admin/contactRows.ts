@@ -20,6 +20,7 @@ export interface ContactRow {
   role: string | null
   company: string
   /** Those of the latest application; null without one. */
+  jobTitle: string | null
   status: ApplicationStatus | null
   outcome: ApplicationOutcome | null
   nextAction: string | null
@@ -34,6 +35,8 @@ export interface ContactList {
   next: string | null
   /** How many contacts the search finds, by status, whatever the status shown. */
   counts: Record<ContactStatus, number>
+  /** How many of them have an application with something to do today or late. */
+  waiting: number
 }
 
 /** An application of a contact. */

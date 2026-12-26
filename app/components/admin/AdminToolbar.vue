@@ -4,12 +4,12 @@ defineProps<{
   /** What is searched, read aloud. */
   label: string
   placeholder: string
-  /** What the filters sort, read aloud. */
-  filtersLabel: string
-  filters: { key: Filter, label: string, count: number }[]
+  /** What the filters sort, read aloud; a list in groups has none. */
+  filtersLabel?: string
+  filters?: { key: Filter, label: string, count: number }[]
 }>()
 const search = defineModel<string>('search', { required: true })
-const filter = defineModel<Filter>('filter', { required: true })
+const filter = defineModel<Filter>('filter')
 const id = useId()
 const field = useTemplateRef('field')
 defineShortcuts({ '/': () => field.value?.focus() })
@@ -39,8 +39,9 @@ defineShortcuts({ '/': () => field.value?.focus() })
       >/</kbd>
     </div>
     <AdminFilters
+      v-if="filters && filter !== undefined"
       v-model="filter"
-      :label="filtersLabel"
+      :label="filtersLabel ?? ''"
       :filters="filters"
     />
   </div>

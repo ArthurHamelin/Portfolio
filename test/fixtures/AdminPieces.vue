@@ -34,7 +34,7 @@ async function remove() {
 
 <template>
   <AdminPage
-    title="Carnet de contacts"
+    title="Contacts"
     what="les contacts"
     :state="state"
     @retry="load"

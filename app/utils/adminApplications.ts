@@ -3,6 +3,9 @@ import type { ApplicationRow, ApplicationStatus } from '#shared/admin/applicatio
 /** The colour of each status (mockup V2, board AdminCandidatures). */
 export const STATUS_LOOKS = { 'to-prepare': 'grey', 'sent': 'blue', 'answered': 'yellow', 'interview': 'dark', 'offer': 'yellow', 'closed': 'grey' } as const satisfies Record<ApplicationStatus, string>
 
+/** The addresses a field accepts, as the site does: a web link and nothing else. */
+export const WEB_ADDRESS = '\\s*[Hh][Tt][Tt][Pp][Ss]?://.+'
+
 /** How the screens translate and write dates; given, so that these sentences can be tested without a browser. */
 export interface AdminWords {
   t: (key: string, values?: Record<string, string | number>, count?: number) => string

@@ -16,8 +16,17 @@ import type { Transaction } from './applicationPeople'
 /** How many contacts a page of the book holds. */
 const PAGE_LENGTH = 20
 
-/** The sort keys of a contact: a book is in the order of the names. */
-const cursorKeys = z.tuple([z.string().max(200).regex(NO_NULL), z.string().max(200).regex(NO_NULL), z.uuid()])
+/** The date of what has none: after all the others. */
+const NEVER = '9999-12-31T00:00:00.000Z'
+
+/** The first moment of tomorrow, in Paris. */
+const TOMORROW = sql`(date_trunc('day', now() at time zone 'Europe/Paris') + interval '1 day') at time zone 'Europe/Paris'`
+
+/**
+ * The sort keys of a contact: as the applications, those whose application is closed last, then the day of what is left to
+ * do, so that the groups of the list never mix (Spec 22); the names after that.
+ */
+const cursorKeys = z.tuple([z.boolean(), z.iso.datetime(), z.string().max(200).regex(NO_NULL), z.string().max(200).regex(NO_NULL), z.uuid()])
 
 /**
  * Lists the contacts, a page at a time, with their counts by status, in one query like the applications.
@@ -28,35 +37,43 @@ export async function listContacts(filter: ContactFilter = {}) {
   const database = useDatabase()
   const pattern = filter.search ? searchPattern(filter.search) : undefined
   // A contact has no status of its own: it shows that of its latest application (Spec 28).
-  const latest = database.select({ status: applications.status, outcome: applications.outcome, nextAction: applications.nextAction, nextActionAt: applications.nextActionAt })
+  const latest = database.select({ jobTitle: applications.jobTitle, status: applications.status, outcome: applications.outcome, nextAction: applications.nextAction, nextActionAt: applications.nextActionAt })
     .from(applicationContacts).innerJoin(applications, eq(applications.id, applicationContacts.applicationId))
     .where(eq(applicationContacts.contactId, contacts.id)).orderBy(desc(applications.createdAt), desc(applications.id)).limit(1).as('latest')
   const found = database.$with('found').as(database.select({
     id: contacts.id, firstName: contacts.firstName, lastName: contacts.lastName, role: contacts.role, company: contacts.company,
     lastKey: sql<string>`lower(${contacts.lastName})`.as('last_key'), firstKey: sql<string>`lower(${contacts.firstName})`.as('first_key'),
-    status: latest.status, outcome: latest.outcome, nextAction: latest.nextAction, nextActionAt: latest.nextActionAt,
+    jobTitle: latest.jobTitle, status: latest.status, outcome: latest.outcome, nextAction: latest.nextAction, nextActionAt: latest.nextActionAt,
+    closedKey: sql<boolean>`coalesce(${latest.status} = 'closed', false)`.as('closed_key'),
+    // To the millisecond, as the cursor carries it. Once closed, what was left to do no longer sorts.
+    actionKey: sql<Date>`case when ${latest.status} = 'closed' then ${NEVER}::timestamptz else coalesce(date_trunc('milliseconds', ${latest.nextActionAt}), ${NEVER}::timestamptz) end`.mapWith(applications.nextActionAt).as('action_key'),
   }).from(contacts).leftJoinLateral(latest, sql`true`)
     .where(pattern ? or(ilike(sql`${contacts.firstName} || ' ' || ${contacts.lastName}`, pattern), ilike(contacts.company, pattern)) : undefined))
   const byStatus = database.select({ status: sql<ContactStatus>`coalesce(${found.status}, 'none')`.as('status'), total: count().as('total') }).from(found).groupBy(sql`1`).as('by_status')
-  const totals = database.select({ counts: sql<Partial<Record<ContactStatus, number>> | null>`json_object_agg(${byStatus.status}, ${byStatus.total})`.as('counts') }).from(byStatus).as('totals')
+  const totals = database.select({
+    counts: sql<Partial<Record<ContactStatus, number>> | null>`json_object_agg(${byStatus.status}, ${byStatus.total})`.as('counts'),
+    // Those whose application has something to do today or late: what the screen says first (Spec 22).
+    waiting: sql<number>`(select count(*)::int from ${found} where ${found.actionKey} < ${TOMORROW})`.as('waiting'),
+  }).from(byStatus).as('totals')
   const lastMail = database.select({ template: mails.template, sentAt: mails.sentAt }).from(mails)
     .where(and(eq(mails.contactId, found.id), isNotNull(mails.sentAt))).orderBy(desc(mails.sentAt)).limit(1).as('last_mail')
-  const [lastKey, firstKey, id] = filter.after ? readCursor(filter.after, cursorKeys) : []
+  const [closedKey, actionKey, lastKey, firstKey, id] = filter.after ? readCursor(filter.after, cursorKeys) : []
   const page = database.select({
-    id: found.id, firstName: found.firstName, lastName: found.lastName, role: found.role, company: found.company, lastKey: found.lastKey, firstKey: found.firstKey,
-    status: found.status, outcome: found.outcome, nextAction: found.nextAction, nextActionAt: found.nextActionAt, lastMail: lastMail.template, lastMailAt: lastMail.sentAt,
+    id: found.id, firstName: found.firstName, lastName: found.lastName, role: found.role, company: found.company, lastKey: found.lastKey, firstKey: found.firstKey, closedKey: found.closedKey, actionKey: found.actionKey,
+    jobTitle: found.jobTitle, status: found.status, outcome: found.outcome, nextAction: found.nextAction, nextActionAt: found.nextActionAt, lastMail: lastMail.template, lastMailAt: lastMail.sentAt,
   }).from(found).leftJoinLateral(lastMail, sql`true`)
-    .where(and(filter.status && eq(found.status, filter.status), id ? sql`(${found.lastKey}, ${found.firstKey}, ${found.id}) > (${lastKey}, ${firstKey}, ${id}::uuid)` : undefined))
-    .orderBy(asc(found.lastKey), asc(found.firstKey), asc(found.id))
+    .where(and(filter.status && eq(found.status, filter.status), id ? sql`(${found.closedKey}, ${found.actionKey}, ${found.lastKey}, ${found.firstKey}, ${found.id}) > (${closedKey}, ${actionKey}::timestamptz, ${lastKey}, ${firstKey}, ${id}::uuid)` : undefined))
+    .orderBy(asc(found.closedKey), asc(found.actionKey), asc(found.lastKey), asc(found.firstKey), asc(found.id))
     .limit(PAGE_LENGTH + 1).as('page')
-  const lines = await database.with(found).select({ counts: totals.counts, page: page._.selectedFields }).from(totals).leftJoin(page, sql`true`)
-    .orderBy(asc(page.lastKey), asc(page.firstKey), asc(page.id))
+  const lines = await database.with(found).select({ counts: totals.counts, waiting: totals.waiting, page: page._.selectedFields }).from(totals).leftJoin(page, sql`true`)
+    .orderBy(asc(page.closedKey), asc(page.actionKey), asc(page.lastKey), asc(page.firstKey), asc(page.id))
   const all = lines.flatMap(({ page: row }) => row ? [row] : [])
   const rows = all.slice(0, PAGE_LENGTH)
   const last = rows.at(-1)
   return {
-    rows: rows.map(({ lastKey: _lastKey, firstKey: _firstKey, ...row }) => row),
-    next: last && all.length > PAGE_LENGTH ? writeCursor([last.lastKey, last.firstKey, last.id]) : null,
+    rows: rows.map(({ lastKey: _lastKey, firstKey: _firstKey, closedKey: _closedKey, actionKey: _actionKey, ...row }) => row),
+    next: last && all.length > PAGE_LENGTH ? writeCursor([last.closedKey, last.actionKey.toISOString(), last.lastKey, last.firstKey, last.id]) : null,
+    waiting: lines[0]?.waiting ?? 0,
     counts: Object.fromEntries([...APPLICATION_STATUSES, 'none' as const].map(status => [status, lines[0]?.counts?.[status] ?? 0])) as Record<ContactStatus, number>,
   }
 }
