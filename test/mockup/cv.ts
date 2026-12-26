@@ -117,11 +117,10 @@ const formats: Entry = {
   ],
 }
 
-/** The screen of the private area (issue 247). The previews hold the texts of today, the boards older ones. */
+/** The screen of the private area (issue 247): one line per file, which a dialog previews. */
 const area: Entry = {
-  board: 'AdminCV', url: '/admin/cv', theme: 'light', date: TODAY, masks: [NOTE], maxDifference: 0.05,
+  board: 'AdminCV', url: '/admin/cv', theme: 'light', date: TODAY, masks: [NOTE], maxDifference: 0.01,
   prepare: answerWith({ ...SESSION, cvs: cvsAnswer() }),
-  act: page => page.locator('.cv[data-state=ready]').nth(3).waitFor(),
   pairs: [
     ...shellPairs,
     { name: 'current entry', board: '.sb nav .cur', site: page => page.locator('#admin-menu [aria-current]') },
@@ -130,15 +129,22 @@ const area: Entry = {
     { name: 'chosen language', board: '.seg .on', site: page => page.getByRole('button', { name: 'Français' }) },
     { name: 'other language', board: '.seg button:last-child', site: page => page.getByRole('button', { name: 'English' }) },
     { name: 'lead', board: '.lead2', site: page => page.getByText('Huit fichiers') },
-    { name: 'card', board: '.mn .pn', site: page => page.getByRole('main').getByRole('listitem') },
-    { name: 'preview', board: '.pn > [aria-hidden]', site: page => page.locator('.cvs__preview') },
-    { name: 'card title', board: '.pn > h2', site: page => page.getByRole('heading', { name: 'Style du site, une page' }) },
-    { name: 'file', board: '.pn > .mono', site: page => page.getByText('arthur-hamelin-cv-fr.pdf', { exact: true }) },
-    { name: 'details', board: '.pn > .mono + p', site: page => page.locator('.cvs__details') },
-    { name: 'note', board: '.pn > .mono + p .mu', site: page => page.locator('.cvs__note') },
-    { name: 'download', board: '.pn > .ub', site: page => page.getByRole('link', { name: /^Télécharger/ }) },
-    { name: 'checks title', board: '.pn:last-of-type > h2 >> nth=-1', site: page => page.getByRole('heading', { name: 'Contrôles du dernier build' }) },
-    { name: 'check', board: '.ck', site: page => page.locator('.admin-check') },
+    { name: 'where they stand', board: '.first', site: page => page.getByRole('region', { name: 'Où en sont tes CV' }) },
+    { name: 'its title', board: '.first h2', site: page => page.getByRole('heading', { name: 'Tes CV sont à jour' }) },
+    { name: 'its sentence', board: '.first p', site: page => page.getByText(/^Imprimés le 21\/12\/2026/) },
+    { name: 'list', board: '.tb', site: page => page.getByRole('table') },
+    { name: 'column title', board: '.tb thead th', site: page => page.getByRole('columnheader') },
+    { name: 'group', board: '.tb .gh th', site: page => page.getByRole('rowheader') },
+    { name: 'style', board: '.tb td b', site: page => page.getByRole('table').getByText('Style du site', { exact: true }).first() },
+    { name: 'file', board: '.tb .fn', site: page => page.getByText('arthur-hamelin-cv-fr.pdf', { exact: true }) },
+    { name: 'length', board: '.tb td >> nth=1', site: page => page.getByRole('cell', { name: /^Une page/ }).first() },
+    { name: 'checked', board: '.tb .chip', site: page => page.getByText('Prêt', { exact: true }).first() },
+    { name: 'last row', board: '.tb tr:last-child td', site: page => page.getByRole('row').last().getByRole('cell') },
+    // As on the applications: the column follows the texts, hence the font of the machine.
+    { name: 'preview', board: '.tb .ra button', site: page => page.getByRole('button', { name: 'Aperçu de arthur-hamelin-cv-fr.pdf' }), ignored: ['x'] },
+    { name: 'download', board: '.tb .ra a', site: page => page.getByRole('link', { name: 'Télécharger arthur-hamelin-cv-fr.pdf' }), ignored: ['x'] },
+    // The boards' viewer draws a summary as wide as its words.
+    { name: 'checks', board: '.cks summary', site: page => page.getByText(/^Les contrôles vérifient/), ignored: ['width'] },
   ],
 }
 

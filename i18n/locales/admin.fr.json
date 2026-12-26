@@ -737,7 +737,7 @@
     },
     "cvs": {
       "what": "les CV",
-      "lead": "Huit fichiers : deux styles, deux longueurs, deux langues.",
+      "lead": "Huit fichiers, fabriqués à partir du contenu de ton site : deux styles, deux longueurs, deux langues.",
       "language": "Langue des CV",
       "languages": {
         "fr": "Français",
@@ -750,24 +750,50 @@
         "ats-full": "ATS, complet"
       },
       "notes": {
-        "site-one-page": "Derrière « Télécharger le CV »",
-        "ats-one-page": "Pour les logiciels de recrutement"
+        "site-one-page": "Derrière « Télécharger le CV »"
       },
       "pages": "{n} page | {n} pages",
-      "details": "{pages} · {size} Ko",
-      "download": "Télécharger",
+      "download": "PDF",
       "downloadNamed": "Télécharger {file}",
       "checks": {
-        "title": "Contrôles du dernier build",
+        "summary": "Les contrôles vérifient le nombre de pages, le texte copiable et les champs à compléter",
         "onePage": "Les versions « une page » font exactement une page, en français et en anglais.",
         "text": "Le texte de chaque PDF se sélectionne et se copie.",
-        "ats": "ATS : intitulés dans l’ordre, dates et mots-clés retrouvés dans le texte extrait.",
+        "ats": "Style sobre : intitulés dans l’ordre, dates et mots-clés retrouvés dans le texte extrait.",
         "private": "Ni téléphone, ni adresse postale, ni date de naissance.",
         "complete": "Aucun champ à compléter dans cv.yaml."
       },
       "none": {
         "title": "Aucun CV dans cette version",
         "text": "Le site a été construit sans imprimer les CV. Ils reviennent à la prochaine mise en ligne."
+      },
+      "lengths": {
+        "one-page": "Une page",
+        "full": "Complet"
+      },
+      "list": "CV",
+      "group": {
+        "fr": "En français",
+        "en": "En anglais"
+      },
+      "column": {
+        "style": "Style",
+        "length": "Longueur",
+        "checks": "Contrôles",
+        "actions": "Actions"
+      },
+      "ready": "Prêt",
+      "preview": "Aperçu",
+      "previewNamed": "Aperçu de {file}",
+      "previewNote": "La première page, telle qu’elle est imprimée.",
+      "todo": {
+        "label": "Où en sont tes CV",
+        "title": "Tes CV sont à jour",
+        "why": "Imprimés le {day} avec le contenu du site. Chacun tient sur ses pages et son texte se copie."
+      },
+      "styles": {
+        "site": "Style du site",
+        "ats": "Sobre, pour les logiciels de tri"
       }
     },
     "dashboard": {
