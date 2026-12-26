@@ -80,9 +80,11 @@ export const shellPairs: Pair[] = [
 
 /** The bar of tabs at the bottom of a phone (ergonomics of 2026-12-26); “Plus” is a button on the site. */
 export const tabPairs: Pair[] = [
-  { name: 'tabs', board: '.tbar', site: page => page.getByRole('navigation', { name: 'Navigation' }) },
-  { name: 'tab', board: '.tbar a', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('a, button') },
-  { name: 'current tab', board: '.tbar .cur', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('[aria-current]') },
+  // The bar stands at the foot of the screen on both sides; on a board that foot follows the height of the texts above,
+  // hence the fonts of the machine: where it stands is not compared.
+  { name: 'tabs', board: '.tbar', site: page => page.getByRole('navigation', { name: 'Navigation' }), ignored: ['y'] },
+  { name: 'tab', board: '.tbar a', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('a, button'), ignored: ['y'] },
+  { name: 'current tab', board: '.tbar .cur', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('[aria-current]'), ignored: ['y'] },
 ]
 
 /** The note of the board, which is not part of the screen. */
