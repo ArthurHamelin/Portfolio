@@ -22,15 +22,16 @@ From the private area (Spec 21), Arthur finds every file that carries his image,
 ## Screen “Ressources” (Must)
 Route `/admin/ressources`; entry “Ressources” in the menu of the area, between “CV” and “Sécurité”; French only, as the area. Board: `AdminRessources`.
 
-- **One group per family**, in the order of the table: its title, how many resources it holds, its cards.
-- **Card of a resource:** a preview, its name, the name of the file the buttons give, its size (pixels, or millimetres for print), and one button per format (PNG, SVG, PDF). A button is a plain link with `download`: no menu, no dialog.
-- **Two settings at the top, for the whole screen:** the language of the files (“Français”, “English”) and their theme (“Clair”, “Sombre”). They change which file each button gives and the file name shown. A resource without that variant ignores the setting: the business card is one card for both languages and has one theme. **Recommendation (V2):** they are kept for the visit only, with no stored preference. The LinkedIn banner has one more option on its card, “Avec l’adresse du site”.
+- **One group per family**, in the order of the table: its title, how many resources it holds, its lines (ergonomics of 2026-12-26, decision 121: lines to search and to sort, where the screen had cards).
+- **Line of a resource:** a small picture to know it by, its name, its size (pixels, or millimetres for print) or its kind of drawing, and one button per format (PNG, SVG, PDF). A button is a plain link with `download`, which carries the name of the file: no menu, no dialog.
+- **Two settings at the top, for the whole screen:** the language of the files (“Français”, “English”) and their theme (“Clair”, “Sombre”). They change which file each button gives. A resource without that variant ignores the setting: the business card is one card for both languages and has one theme. **Recommendation (V2):** they are kept for the visit only, with no stored preference. The LinkedIn banner has one more option on its line, “Avec l’adresse du site”.
+- **A search and the families:** a field finds a file by its name, its size or its kind (`/` goes to it); a row of buttons keeps one family (“Tout”, “Kit de marque”, “Carte de visite”, “CV”, “Illustrations”), each with its count. A search without answer says “Aucun fichier ne correspond à ta recherche.”
 - **The whole kit in one ZIP:** “Tout le kit (ZIP)” on the title line of the brand kit; the business card is in it. **Recommendation (V2):** no ZIP for the other families: the CVs are four clicks away, and nobody needs the 30 drawings at once.
 - **CVs:** four rows for the chosen language (style, length, file name, pages), one “PDF” button each, and a link to the screen “CV”, which keeps the build checks (Spec 23).
-- **Illustrations:** four sub-groups picked by a row of buttons (“Pièces de la scène” 9, “Centres d’intérêt” 5, “Bandeaux de page” 6, “Projets” 10); one small card per drawing, with SVG and PNG.
+- **Illustrations:** one line per drawing, with its kind (“Pièce de la scène”, “Centre d’intérêt”, “Bandeau de page”, “Projet”), SVG and PNG. The whole list shows the first six only, then “Voir les 24 autres illustrations”, which keeps that family; a search looks through all of them.
 - **The screen changes nothing:** no upload, no rename, no delete. To change a visual, its source changes and a release ships.
-- A file of the list that the build did not produce keeps its card, with “Fichier absent de cette version” in place of the buttons.
-- Phone: the same content in one column, two for the small cards; the two settings stay at the top. Touch targets of 44 px (Spec 13).
+- A file of the list that the build did not produce keeps its line, with “Fichier absent de cette version” in place of its details and no button.
+- Phone: the same lines, the buttons of each under its name; the two settings stay at the top. Touch targets of 44 px (Spec 13).
 - Each button names its resource and its format for a screen reader (“Télécharger la bannière LinkedIn en PNG”); each preview has a short alternative text; the two settings are groups of pressed buttons.
 
 ## Where the files come from (Must)

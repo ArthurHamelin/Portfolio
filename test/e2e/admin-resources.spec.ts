@@ -18,23 +18,45 @@ test.afterEach(async () => {
   await database?.$client.end()
 })
 
-test('gives each file under the name its card shows, in the language and the theme chosen', async ({ page }) => {
+test('gives each file under its name, in the language and the theme chosen', async ({ page }) => {
   await enter(page, '/admin/ressources')
   const banner = page.getByRole('listitem').filter({ hasText: 'Bannière LinkedIn' })
-  await expect(banner.getByText('banniere-fr-clair.png')).toBeVisible()
+  const png = banner.getByRole('link', { name: /en PNG/ })
+  await expect(png).toHaveAttribute('download', 'banniere-fr-clair.png')
   await page.getByRole('button', { name: 'English' }).click()
   await page.getByRole('button', { name: 'Sombre' }).click()
   await page.getByLabel('Avec l’adresse du site').check()
-  await expect(banner.getByText('banniere-en-sombre-avec-adresse.png')).toBeVisible()
+  await expect(png).toHaveAttribute('download', 'banniere-en-sombre-avec-adresse.png')
   // One file for both languages and themes.
-  await expect(page.getByText('carte-de-visite.pdf')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Télécharger « Recto et verso » en PDF' })).toHaveAttribute('download', 'carte-de-visite.pdf')
   // Without the CVs, which are printed after this build.
   await expect(page.getByText('Fichier absent de cette version')).toHaveCount(4)
 
-  const [download] = await Promise.all([page.waitForEvent('download'), banner.getByRole('link', { name: /en PNG/ }).click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), png.click()])
   expect(download.suggestedFilename()).toBe('banniere-en-sombre-avec-adresse.png')
   const [archive] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /tout le kit/ }).click()])
   expect(archive.suggestedFilename()).toBe('kit-de-marque-arthur-hamelin.zip')
+})
+
+test('finds a file by its name or its family, and shows every drawing when asked', async ({ page }) => {
+  await enter(page, '/admin/ressources')
+  const rows = page.getByRole('main').getByRole('listitem')
+  // The whole list holds the first drawings only.
+  await expect(page.getByRole('heading', { name: /^Kit de marque/ })).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/res-all.png`, fullPage: true })
+  await expect(page.getByRole('img', { name: '404, cap perdu' })).toHaveCount(0)
+  await page.getByRole('button', { name: /^Voir les \d+ autres illustrations$/ }).click()
+  await expect(page.getByRole('button', { name: /^Illustrations/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('img', { name: '404, cap perdu' })).toBeAttached()
+  await expect(page.getByRole('heading', { name: /^Kit de marque/ })).toHaveCount(0)
+
+  await page.getByRole('button', { name: /^Tout/ }).click()
+  await page.keyboard.press('/')
+  await page.keyboard.type('logo')
+  await expect(rows.first()).toContainText('Logo')
+  await expect(page.getByRole('heading', { name: /^CV/ })).toHaveCount(0)
+  await page.getByRole('searchbox').fill('introuvable')
+  await expect(page.getByText('Aucun fichier ne correspond à ta recherche.')).toBeVisible()
 })
 
 test('downloads every file of the list, and holds none at a public address', async ({ page, playwright }) => {
@@ -58,8 +80,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`shows its pictures without axe violation in the ${colorScheme} theme, on a computer and on a phone`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await enter(page, '/admin/ressources')
-    await page.getByRole('button', { name: /^Bandeaux de page/ }).click()
-    await expect(page.getByRole('img', { name: '404, cap perdu' })).toBeVisible()
+    await page.getByRole('button', { name: /^Illustrations/ }).click()
+    await expect(page.getByRole('img', { name: '404, cap perdu' })).toBeAttached()
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 844 })
       // Down to the end, so that every lazy picture is asked for.
@@ -73,6 +95,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(node => node.target.join(' ')).join(', ')}`)).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/res-${colorScheme}-${width}.png`, fullPage: true })
     }
   })
 }

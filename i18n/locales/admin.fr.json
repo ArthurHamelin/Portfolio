@@ -1251,7 +1251,7 @@
     },
     "resources": {
       "what": "les ressources",
-      "lead": "Tes fichiers au même endroit : kit de marque, cartes de visite, CV, illustrations.",
+      "lead": "Tes fichiers au même endroit, prêts à télécharger.",
       "language": "Langue des fichiers",
       "languages": {
         "fr": "Français",
@@ -1265,7 +1265,6 @@
       "kit": "Kit de marque",
       "card": "Carte de visite",
       "cvs": "CV",
-      "perLanguage": "{n} par langue",
       "drawings": "Illustrations du site",
       "archive": "Tout le kit (ZIP)",
       "archiveNamed": "Télécharger tout le kit de marque en ZIP, {size} Mo",
@@ -1273,14 +1272,28 @@
       "download": "Télécharger « {title} » en {format}",
       "missing": "Fichier absent de cette version",
       "cvChecks": "Leurs contrôles (une page, texte copiable, champs à compléter) sont sur l’écran",
-      "group": "Sorte d’illustration",
-      "groups": {
-        "scene": "Pièces de la scène",
-        "interests": "Centres d’intérêt",
-        "bands": "Bandeaux de page",
-        "projects": "Projets"
+      "letters": "Les lettres de motivation ne sont pas ici : aucun PDF n’en est gardé, chacune s’imprime depuis l’écran",
+      "search": "Chercher un fichier",
+      "searchHint": "Bannière, logo, CV…",
+      "family": "Famille de fichiers",
+      "families": {
+        "all": "Tout",
+        "kit": "Kit de marque",
+        "card": "Carte de visite",
+        "cvs": "CV",
+        "drawings": "Illustrations"
       },
-      "letters": "Les lettres de motivation ne sont pas ici : aucun PDF n’en est gardé, chacune s’imprime depuis l’écran"
+      "kinds": {
+        "scene": "Pièce de la scène",
+        "interests": "Centre d’intérêt",
+        "bands": "Bandeau de page",
+        "projects": "Projet"
+      },
+      "others": "Voir les {n} autres illustrations",
+      "none": {
+        "title": "Aucun fichier",
+        "text": "Aucun fichier ne correspond à ta recherche."
+      }
     },
     "optional": "facultatif"
   }
