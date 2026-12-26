@@ -6,7 +6,7 @@ import { answerWith, NOTE, SESSION, shellPairs, TODAY } from '../admin'
 import type { Entry, Pair } from '../manifest'
 
 // The screen "Ressources" (issue 259), with the real files of the kit. The kit holds eight visuals more than its board,
-// those that Spec 27 asks for: the sections under it start lower, and are measured from their own title.
+// those that Spec 27 asks for: the sections under it start lower, and are measured from the title of the business card.
 
 const { list, files } = packResources('.')
 const answer: ResourcesAnswer = { ...list, cvs: cvsAnswer().files.map(({ id, fileName, pages }) => ({ id, fileName, pages })) }
@@ -21,11 +21,11 @@ async function prepare(page: Page) {
 }
 
 /**
- * Finds the card of a resource.
+ * Finds the line of a resource.
  * @param title Its title.
  * @returns What finds it on the site.
  */
-const card = (title: string): Pair['site'] => page => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+const line = (title: string): Pair['site'] => page => page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
 
 const pairs: Pair[] = [
   ...shellPairs,
@@ -34,32 +34,30 @@ const pairs: Pair[] = [
   { name: 'themes', board: '.seg >> nth=1', site: page => page.getByRole('group', { name: 'Thème des fichiers' }) },
   { name: 'chosen theme', board: '.seg >> nth=1 >> .on', site: page => page.getByRole('button', { name: 'Clair', exact: true }) },
   { name: 'lead', board: '.lead2', site: page => page.getByText('Tes fichiers au même endroit') },
+  { name: 'search', board: '#search', site: page => page.getByRole('searchbox') },
+  // As wide as its count, which the eight visuals more change.
+  { name: 'family in use', board: '.flt.on', site: page => page.getByRole('button', { name: /^Tout/ }), ignored: ['width'] },
   { name: 'kit title', board: '.grp h2', site: page => page.getByRole('heading', { name: /^Kit de marque/ }), ignored: ['width'] },
-  { name: 'kit count', board: '.grp h2 .n', site: page => page.locator('.resources__count').first(), ignored: ['width'] },
   { name: 'archive', board: '.grp .ub', site: page => page.getByRole('link', { name: /tout le kit/ }) },
-  { name: 'banner', board: '.res.w2', site: card('Bannière LinkedIn') },
-  { name: 'banner picture', board: '.res.w2 .well svg', site: page => card('Bannière LinkedIn')(page).getByRole('img') },
+  { name: 'kit', board: '.rsl', site: page => page.getByRole('main').getByRole('list').first(), ignored: ['height'] },
+  { name: 'banner', board: '.rs', site: line('Bannière LinkedIn') },
+  { name: 'banner picture', board: '.rs .well', site: page => line('Bannière LinkedIn')(page).locator('.resource__well') },
+  { name: 'banner title', board: '.rs .who b', site: page => page.getByText('Bannière LinkedIn', { exact: true }) },
+  { name: 'banner details', board: '.rs .who span', site: page => page.getByText('1584 × 396 px · PNG en double densité') },
   { name: 'option', board: '.opt', site: page => page.locator('.resource__option') },
-  { name: 'card', board: '.kit .res:not(.w2)', site: card('Image de partage') },
-  { name: 'well', board: '.kit .res:not(.w2) .well', site: page => card('Image de partage')(page).locator('.resource__well') },
-  { name: 'card title', board: '.kit .res:not(.w2) h3', site: page => page.getByRole('heading', { name: 'Image de partage' }) },
-  { name: 'card file', board: '.kit .res:not(.w2) .fn', site: page => page.getByText('partage-fr-clair.png') },
-  { name: 'card details', board: '.kit .res:not(.w2) .mt', site: page => page.getByText('1200 × 630 px') },
-  { name: 'download', board: '.kit .res:not(.w2) .dls .ub', site: page => card('Image de partage')(page).getByRole('link') },
-  { name: 'business card title', board: '.g2 .grp h2', site: page => page.getByRole('heading', { name: 'Carte de visite' }), ignored: ['y'] },
-  { name: 'business card', within: 'business card title', board: '.g2 .res', site: card('Recto et verso') },
-  { name: 'business card picture', within: 'business card title', board: '.g2 .well', site: page => card('Recto et verso')(page).locator('.resource__well') },
-  { name: 'CV title', within: 'business card title', board: '.g2 .grp h2 >> nth=1', site: page => page.getByRole('heading', { name: /^CV/ }) },
-  { name: 'CVs', within: 'business card title', board: '.g2 .pn', site: page => page.locator('.resources__cvs') },
-  { name: 'CV', within: 'business card title', board: '.g2 .rw', site: page => page.locator('.resources__cvs li') },
-  { name: 'drawings title', board: '.mn > div > .grp >> nth=-1 >> h2', site: page => page.getByRole('heading', { name: /^Illustrations du site/ }), ignored: ['y'] },
-  { name: 'drawing group', within: 'drawings title', board: '.flt.on', site: page => page.getByRole('button', { name: /^Pièces de la scène/ }) },
-  { name: 'drawing', within: 'drawings title', board: '.ills .res', site: card('Le voilier') },
-  { name: 'drawing title', within: 'drawings title', board: '.ills h3', site: page => page.getByRole('heading', { name: 'Le voilier' }) },
-  // The file says its theme, as those of the kit: the two of a drawing have the same name in the repository. The longest
-  // name then takes two lines, and what follows starts lower.
-  { name: 'drawing file', within: 'drawings title', board: '.ills .fn', site: page => page.getByText('scene-voilier-clair') },
-  { name: 'letters', within: 'drawings title', board: '.mn p:has(> .ic)', site: page => page.locator('.resources__letters'), ignored: ['y'] },
+  { name: 'download', board: '.rs .dls .ub', site: page => line('Bannière LinkedIn')(page).getByRole('link').first() },
+  { name: 'file', board: '.rs >> nth=1', site: line('Image de partage') },
+  { name: 'business card title', board: '.grp h2 >> nth=1', site: page => page.getByRole('heading', { name: /^Carte de visite/ }), ignored: ['y', 'width'] },
+  { name: 'business card', within: 'business card title', board: '.rsl >> nth=1', site: page => page.getByRole('main').getByRole('list').nth(1) },
+  { name: 'CV title', within: 'business card title', board: '.grp h2 >> nth=2', site: page => page.getByRole('heading', { name: /^CV/ }), ignored: ['width'] },
+  { name: 'CVs', within: 'business card title', board: '.rsl >> nth=2', site: page => page.getByRole('main').getByRole('list').nth(2) },
+  { name: 'CV', within: 'business card title', board: '.rw', site: page => page.getByRole('main').getByRole('list').nth(2).getByRole('listitem') },
+  { name: 'CV checks', within: 'business card title', board: '.rn', site: page => page.getByText(/^Leurs contrôles/) },
+  { name: 'drawings title', within: 'business card title', board: '.grp h2 >> nth=3', site: page => page.getByRole('heading', { name: /^Illustrations du site/ }), ignored: ['width'] },
+  { name: 'drawing', within: 'business card title', board: '.rsl >> nth=3 >> .rs', site: line('Le voilier') },
+  // A button on the site, which has the height of its line; the board draws a link.
+  { name: 'other drawings', within: 'business card title', board: '.rn a:text("Voir les")', site: page => page.getByRole('button', { name: 'Voir les 24 autres illustrations' }), ignored: ['height'] },
+  { name: 'letters', within: 'business card title', board: '.rn >> nth=-1', site: page => page.locator('.resources__letters') },
 ]
 
 // The ceiling is that of the eight visuals more, which push the sections under the kit.
