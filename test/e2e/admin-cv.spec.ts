@@ -33,7 +33,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const links = page.getByRole('link', { name: /^Télécharger/ })
     await expect(links).toHaveCount(4)
     await expect(links.first()).toHaveAttribute('href', '/api/admin/cvs/site-one-page-fr')
-    await expect(page.locator('.cv[data-state=ready]')).toHaveCount(4)
+    await expect(page.getByRole('heading', { name: 'Tes CV sont à jour' })).toBeVisible()
+    await expect(page.getByText('Prêt', { exact: true })).toHaveCount(4)
     /**
      * Lists what axe finds on the page.
      * @returns The rules broken, with their elements.
@@ -41,6 +42,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const violations = async () => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze())
       .violations.map(violation => `${violation.id}: ${violation.nodes.map(node => node.target.join(' ')).join(', ')}`)
     expect(await violations()).toEqual([])
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cv-${colorScheme}.png`, fullPage: true })
+
+    // The first page of a file opens in a dialog, drawn by what printed it.
+    await page.getByRole('button', { name: 'Aperçu de arthur-hamelin-cv-fr.pdf' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Style du site, une page' })
+    await expect(dialog.locator('.cv[data-state=ready]')).toHaveCount(1)
+    expect(await violations()).toEqual([])
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cv-${colorScheme}-preview.png` })
+    await dialog.getByRole('button', { name: 'Fermer' }).click()
+    await expect(dialog).toBeHidden()
 
     await page.getByRole('button', { name: 'English' }).click()
     await expect(page.getByText('arthur-hamelin-cv-ats-full-en.pdf')).toBeVisible()
@@ -48,5 +59,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 })
     expect(await violations()).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cv-${colorScheme}-phone.png`, fullPage: true })
   })
 }
