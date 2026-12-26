@@ -15,7 +15,7 @@
       "open": "Menu",
       "dashboard": "Tableau de bord",
       "applications": "Candidatures",
-      "contacts": "Carnet de contacts",
+      "contacts": "Contacts",
       "letters": "Lettres",
       "cvs": "CV",
       "resources": "Ressources",
@@ -496,7 +496,7 @@
       },
       "removing": {
         "title": "Supprimer la candidature ?",
-        "text": "« {job} », chez {company}, disparaît avec ses étapes, ses e-mails et sa lettre. Les contacts restent dans le carnet. Rien ne peut la faire revenir.",
+        "text": "« {job} », chez {company}, disparaît avec ses étapes, ses e-mails et sa lettre. Les contacts restent. Rien ne peut la faire revenir.",
         "action": "Supprimer la candidature",
         "failure": "Suppression impossible. La candidature n’a pas bougé : réessaie."
       },
@@ -523,12 +523,12 @@
         "makeMainOf": "Rendre principal : {name}",
         "remove": "Retirer",
         "removeOf": "Retirer {name} de la candidature",
-        "search": "Chercher dans le carnet",
+        "search": "Chercher dans tes contacts",
         "add": "Ajouter {name}",
         "none": "Personne d’autre ne correspond.",
-        "book": "Ouvrir le carnet pour l’ajouter",
+        "book": "Ouvrir tes contacts pour l’ajouter",
         "failure": "Pas enregistré. Réessaie.",
-        "unread": "Le carnet n’a pas pu être lu. Réessaie."
+        "unread": "Tes contacts n’ont pas pu être lus. Réessaie."
       },
       "when": {
         "since": "depuis le {day}",
@@ -615,18 +615,34 @@
       "saved": "Notes enregistrées."
     },
     "contacts": {
-      "what": "le carnet de contacts",
+      "what": "tes contacts",
       "new": "Nouveau contact",
       "open": "Ouvrir la fiche de {name}",
-      "added": "{name} est dans le carnet.",
-      "search": "Rechercher un contact",
+      "added": "{name} est dans tes contacts.",
+      "search": "Chercher un contact",
+      "lead": {
+        "text": "Les personnes de tes candidatures.",
+        "waiting": "{count} attend un signe de toi. | {count} attendent un signe de toi.",
+        "none": "Personne n’attend après toi."
+      },
+      "group": {
+        "now": "Attendent un signe de toi",
+        "current": "En cours",
+        "closed": "Candidature terminée"
+      },
+      "adding": {
+        "intro": "Son nom, son adresse professionnelle, son entreprise et l’endroit où tu as trouvé l’adresse suffisent.",
+        "source": "Où as-tu trouvé cette adresse ?",
+        "sourceHint": "C’est écrit en bas de ton premier e-mail, pour que la personne sache d’où tu la tiens.",
+        "moreWhat": "rôle, langue",
+        "action": "Ajouter le contact",
+        "failure": "Le contact n’a pas été ajouté. Réessaie."
+      },
       "searchHint": "Nom ou entreprise",
-      "filters": "Contacts par statut de leur candidature",
-      "all": "Tous",
       "column": {
-        "person": "Contact",
+        "person": "Personne",
         "status": "Candidature",
-        "mail": "Dernier e-mail"
+        "mail": "Dernier échange"
       },
       "field": {
         "name": "Prénom et nom",
@@ -637,8 +653,7 @@
         "company": "Entreprise",
         "role": "Rôle",
         "language": "Langue",
-        "source": "Source de l’adresse",
-        "sourceRequired": "Source de l’adresse (obligatoire)"
+        "source": "Source de l’adresse"
       },
       "language": {
         "fr": "Français",
@@ -663,14 +678,14 @@
       },
       "noMail": "Aucun",
       "noApplication": "Aucune",
-      "taken": "Cette adresse est déjà dans le carnet.",
+      "taken": "Cette adresse est déjà dans tes contacts.",
       "refused": "Cette adresse ne peut pas être ajoutée.",
       "shown": "{shown} contact affiché sur {total} | {shown} contacts affichés sur {total}",
       "next": "Suivants",
       "empty": {
         "title": "Aucun contact pour l’instant",
-        "text": "Ajoute le premier avec la ligne du dessus : son nom, son adresse professionnelle, son entreprise, et où tu as trouvé l’adresse.",
-        "textPhone": "Ajoute le premier avec les champs du dessous : son nom, son adresse professionnelle, son entreprise, et où tu as trouvé l’adresse."
+        "text": "Ajoute la première personne à qui tu veux écrire : son nom, son adresse professionnelle, son entreprise, et où tu as trouvé l’adresse.",
+        "action": "Ajouter un contact"
       },
       "none": {
         "title": "Aucun contact ne correspond"
@@ -679,17 +694,23 @@
         "what": "le contact",
         "title": "Contact",
         "person": "La personne",
-        "history": "Historique",
-        "export": "Exporter",
-        "remove": "Supprimer",
+        "history": "Vos échanges",
+        "export": "Exporter ses données",
+        "remove": "Supprimer le contact",
         "applications": "Candidature | Candidatures",
         "noApplication": "Aucune",
         "sentOn": "envoyée le {day}",
         "notSent": "pas encore envoyée",
         "created": "Contact créé",
         "openApplication": "Ouvrir la candidature",
-        "retention": "Supprimé automatiquement le {day} sans nouvel échange (trois ans).",
-        "exportFailed": "Export impossible. Rien n’a été téléchargé : réessaie."
+        "retention": "Sans nouvel échange, ses données sont supprimées toutes seules le {day}.",
+        "exportFailed": "Export impossible. Rien n’a été téléchargé : réessaie.",
+        "more": "Autres actions",
+        "edit": "Modifier la personne",
+        "letter": "Écrire sa lettre",
+        "email": "Adresse pro",
+        "source": "D’où vient son adresse",
+        "sourceNote": "C’est écrit en bas de ton premier e-mail."
       },
       "editing": {
         "title": "Modifier le contact",
@@ -698,10 +719,20 @@
         "sourceHint": "Où tu l’as trouvée : elle est imprimée dans le premier e-mail d’une candidature spontanée."
       },
       "removing": {
-        "title": "Supprimer ce contact ?",
-        "text": "{name} disparaît du carnet, avec ses e-mails et ses lettres. Ses candidatures restent, et son nom complet y est effacé ; un prénom seul dans tes notes y reste. Rien ne peut faire revenir cette fiche.",
+        "title": "Supprimer {name} ?",
+        "text": "Ses coordonnées, vos e-mails et les lettres qui lui sont adressées disparaissent. Ses candidatures restent, et son nom complet y est effacé ; un prénom seul dans tes notes y reste. C’est définitif.",
         "action": "Supprimer le contact",
         "failure": "Suppression impossible. Le contact n’a pas bougé : réessaie."
+      },
+      "todo": {
+        "label": "À faire avec cette personne",
+        "write": "Écrire à {name}",
+        "waiting": "En attente de sa réponse",
+        "none": {
+          "title": "Pas encore de candidature",
+          "why": "Un e-mail part toujours d’une candidature : ajoute {name} à l’une d’elles pour lui écrire.",
+          "action": "Voir les candidatures"
+        }
       }
     },
     "cvs": {

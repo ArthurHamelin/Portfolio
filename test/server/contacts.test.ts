@@ -45,13 +45,19 @@ async function call<Body = Record<string, unknown>>(name: keyof typeof ROUTES, r
 }
 
 describe('the book', () => {
-  it('shows the status, the action and the last e-mail of each person, in the order of the names', async () => {
-    const { rows, counts, next } = (await call<ContactList>('list')).body
+  it('shows the status, the action and the last e-mail of each person, the most pressing first', async () => {
+    const { rows, counts, next, waiting } = (await call<ContactList>('list')).body
     expect(counts).toEqual({ 'to-prepare': 4, 'sent': 8, 'answered': 1, 'interview': 1, 'offer': 0, 'closed': 3, 'none': 0 })
     expect(next).toBeNull()
-    expect(rows.map(({ lastName }) => lastName).slice(0, 4)).toEqual(['Bernard', 'Blanc', 'Bonnet', 'Chevalier'])
+    // What is left to do the earliest, then what has no day in the order of the names, and the closed applications last.
+    expect(rows.map(({ lastName }) => lastName).slice(0, 4)).toEqual(['Martin', 'Bernard', 'Dubois', 'Leroy'])
+    expect(rows.slice(-3).map(({ status }) => status)).toEqual(['closed', 'closed', 'closed'])
+    expect(rows.slice(0, -3).some(({ status }) => status === 'closed')).toBe(false)
+    // The seed has no action later today: those of today or late are those of the past.
+    expect(waiting).toBe(rows.filter(({ status, nextActionAt }) => status !== 'closed' && nextActionAt && Date.parse(nextActionAt) <= Date.now()).length)
+    expect(waiting).toBeGreaterThan(0)
     expect(rows.find(({ lastName }) => lastName === 'Dubois')).toEqual({
-      id: contactId(3), firstName: 'Alex', lastName: 'Dubois', role: 'Consultante en recrutement', company: 'Cabinet C', status: 'sent', outcome: null,
+      id: contactId(3), firstName: 'Alex', lastName: 'Dubois', role: 'Consultante en recrutement', company: 'Cabinet C', jobTitle: 'Chef de projet applicatif', status: 'sent', outcome: null,
       nextAction: 'Dernière relance', nextActionAt: '2026-12-20T08:00:00.000Z', lastMail: 'follow-up', lastMailAt: '2026-12-13T08:00:00.000Z',
     })
   })
@@ -72,7 +78,7 @@ describe('the book', () => {
     expect(new Set(seen).size).toBe(47)
     expect((await call('list', { query: { after: 'x' } })).status).toBe(400)
     const { writeCursor } = await import('../../server/utils/listCursor')
-    expect((await call('list', { query: { after: writeCursor(['\0', '', contactId(1)]) } })).status).toBe(400)
+    expect((await call('list', { query: { after: writeCursor([false, '9999-12-31T00:00:00.000Z', '\0', '', contactId(1)]) } })).status).toBe(400)
   })
 
   it('takes one query', async () => {

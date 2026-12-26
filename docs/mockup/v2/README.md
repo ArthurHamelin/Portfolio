@@ -180,6 +180,11 @@ boards with the code, one part at a time:
 - **The frame** (every board of the private area): the side menu names its three groups, “Suivi”, “Documents” and
   “Réglages” (`.mg`); the six phone boards lose the menu button and gain the bar of tabs at their foot (`.tbar`), 64 px
   taller for it. “Plus” opened is not on a board.
+- **The contacts** (`AdminContacts`, `AdminContact`, `AdminContactMobile`; Spec 22): the screen is named “Contacts” on
+  every board. The list stands in three groups, those who wait for a sign first, with a sentence that counts them; the
+  quick-add line and the filters are gone, “Nouveau contact” opens a dialog (not on a board). The sheet opens on one
+  card that says what comes next with the person, then “Vos échanges”, then “La personne”; two buttons at the top,
+  the second opens the other actions.
 - **Not on a board:** the line that follows a change of status (“Marquée : Proposition.” with “Annuler”) and the red
   of “Supprimer la candidature” in “Autres actions” are drawn in the prototype only; they show after a click, which
   no board holds.
