@@ -29,7 +29,8 @@ test.afterEach(async () => {
 
 test('a letter is created for an application, found, and copied for another', async ({ page }) => {
   await enter(page, '/admin/lettres')
-  await expect(page.getByRole('row')).toHaveCount(4)
+  const copies = page.getByRole('button', { name: /^Dupliquer la lettre/ })
+  await expect(copies).toHaveCount(3)
   await page.getByRole('button', { name: 'Nouvelle lettre' }).click()
   const dialog = page.getByRole('dialog')
   // Entreprise A has its letter: it is not offered.
@@ -42,10 +43,10 @@ test('a letter is created for an application, found, and copied for another', as
   await expect(page.getByRole('heading', { name: `Lettre pour ${free.company}` })).toBeVisible()
   await expect(page.getByLabel('Accroche')).toHaveValue(new RegExp(free.company))
   await page.getByRole('main').getByRole('link', { name: 'Lettres' }).click()
-  await expect(page.getByRole('row')).toHaveCount(5)
+  await expect(copies).toHaveCount(4)
 
   await page.getByRole('searchbox').fill(free.company)
-  await expect(page.getByRole('row')).toHaveCount(2)
+  await expect(copies).toHaveCount(1)
   await page.getByRole('button', { name: `Dupliquer la lettre pour ${free.company}` }).click()
   await dialog.getByLabel('Chercher une candidature').fill(other.company)
   await dialog.getByRole('button', { name: `Choisir ${other.jobTitle}, ${other.company}` }).click()
@@ -53,10 +54,14 @@ test('a letter is created for an application, found, and copied for another', as
   expect(await database!.$count(letters)).toBe(5)
 
   await page.getByRole('main').getByRole('link', { name: 'Lettres' }).click()
-  await page.getByRole('button', { name: /^Envoyées/ }).click()
-  await expect(page).toHaveURL('/admin/lettres?etat=sent')
-  await expect(page.getByRole('row')).toHaveCount(2)
-  await page.getByRole('link', { name: 'Agence E' }).click()
+  // The letter to finish is said first; the list is in groups, and a letter ready to leave is marked from its line.
+  await expect(page.getByRole('region', { name: 'À faire maintenant' }).getByRole('heading')).toHaveText(/^Finir ta lettre pour /)
+  await expect(page.getByRole('rowheader')).toHaveText([/^À finir/, /^Prêtes à partir/, /^Envoyées/])
+  await page.getByRole('button', { name: 'Je l’ai envoyée : la lettre pour Entreprise D' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Marquer envoyée' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'La lettre pour Entreprise D est marquée envoyée.' })).toBeVisible()
+  await expect(page.getByRole('rowheader')).toHaveText([/^À finir/, /^Envoyées/])
+  await page.getByRole('link', { name: 'Agence E', exact: true }).click()
   await expect(page).toHaveURL(`/admin/lettres/${boards.boardLetters[2]!.id}`)
   await page.getByRole('main').getByRole('link', { name: /^Agence E/ }).click()
   await expect(page).toHaveURL(`/admin/candidatures/${boards.applicationId(5)}`)
@@ -111,7 +116,7 @@ test('a letter is written, printed on one page and marked as sent', async ({ pag
   await page.getByRole('button', { name: 'Supprimer' }).click()
   await page.getByRole('button', { name: 'Supprimer la lettre' }).click()
   await expect(page).toHaveURL('/admin/lettres')
-  await expect(page.getByRole('row')).toHaveCount(3)
+  await expect(page.getByRole('button', { name: /^Dupliquer la lettre/ })).toHaveCount(2)
 })
 
 for (const style of ['site', 'plain'] as const) {
@@ -314,7 +319,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([])
     }
-    await expect(page.getByText('Camille Martin')).toBeVisible()
+    await expect(page.getByText('Chef de projet IT, pour Camille Martin')).toBeVisible()
     await check('letters')
     await page.getByRole('button', { name: 'Dupliquer la lettre pour Entreprise A' }).click()
     await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(5)

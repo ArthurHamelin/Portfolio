@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, ne, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { letterPlaceAndDate } from '../../shared/admin/letterDocument'
 import { letterIssues } from '../../shared/admin/letterIssues'
@@ -15,8 +15,14 @@ import type { Transaction } from './applicationPeople'
 /** How many letters a page of the list holds. */
 const PAGE_LENGTH = 20
 
-/** The sort keys of a letter: the last changed first. */
-const cursorKeys = z.tuple([z.iso.datetime(), z.uuid()])
+/**
+ * The sort keys of a letter: those to finish, then those ready to leave, then those sent, so that the groups of the list
+ * never mix (Spec 26, “The list”); in each, the last changed first.
+ */
+const cursorKeys = z.tuple([z.int().min(0).max(LETTER_STATES.length - 1), z.iso.datetime(), z.uuid()])
+
+/** Where a state stands in the list: the order of `LETTER_STATES`. */
+const stateKey = sql<number>`array_position(array[${sql.join(LETTER_STATES.map(state => sql`${state}`), sql`, `)}]::text[], ${letters.state}::text) - 1`
 
 // To the millisecond, as the cursor carries it.
 const changedKey = sql<Date>`date_trunc('milliseconds', ${letters.updatedAt})`.mapWith(letters.updatedAt)
@@ -33,23 +39,23 @@ export async function listLetters(filter: LetterFilter = {}) {
   const byState = database.select({ state: letters.state, total: count().as('total') }).from(letters)
     .innerJoin(applications, eq(applications.id, letters.applicationId)).where(isFound).groupBy(letters.state).as('by_state')
   const totals = database.select({ counts: sql<Partial<Record<LetterState, number>> | null>`json_object_agg(${byState.state}, ${byState.total})`.as('counts') }).from(byState).as('totals')
-  const [changedAt, id] = filter.after ? readCursor(filter.after, cursorKeys) : []
+  const [rank, changedAt, id] = filter.after ? readCursor(filter.after, cursorKeys) : []
   const page = database.select({
     id: letters.id, applicationId: letters.applicationId, company: applications.company, jobTitle: applications.jobTitle,
     contact: sql<string | null>`${contacts.firstName} || ' ' || ${contacts.lastName}`.as('contact'),
-    language: letters.language, style: letters.style, state: letters.state, updatedAt: changedKey.as('changed_at'), exportedAt: letters.exportedAt, sentAt: letters.sentAt,
+    language: letters.language, style: letters.style, state: letters.state, rank: stateKey.as('rank'), updatedAt: changedKey.as('changed_at'), exportedAt: letters.exportedAt, sentAt: letters.sentAt,
   }).from(letters)
     .innerJoin(applications, eq(applications.id, letters.applicationId))
     .leftJoin(contacts, eq(contacts.id, letters.contactId))
-    .where(and(isFound, filter.state && eq(letters.state, filter.state), id ? sql`(${changedKey}, ${letters.id}) < (${changedAt}::timestamptz, ${id}::uuid)` : undefined))
-    .orderBy(desc(changedKey), desc(letters.id)).limit(PAGE_LENGTH + 1).as('page')
-  const lines = await database.select({ counts: totals.counts, page: page._.selectedFields }).from(totals).leftJoin(page, sql`true`).orderBy(desc(page.updatedAt), desc(page.id))
+    .where(and(isFound, filter.state && eq(letters.state, filter.state), id ? sql`(${stateKey} > ${rank} or (${stateKey} = ${rank} and (${changedKey}, ${letters.id}) < (${changedAt}::timestamptz, ${id}::uuid)))` : undefined))
+    .orderBy(asc(stateKey), desc(changedKey), desc(letters.id)).limit(PAGE_LENGTH + 1).as('page')
+  const lines = await database.select({ counts: totals.counts, page: page._.selectedFields }).from(totals).leftJoin(page, sql`true`).orderBy(asc(page.rank), desc(page.updatedAt), desc(page.id))
   const found = lines.flatMap(({ page: row }) => row ? [row] : [])
   const rows = found.slice(0, PAGE_LENGTH)
   const last = rows.at(-1)
   return {
-    rows,
-    next: last && found.length > PAGE_LENGTH ? writeCursor([last.updatedAt, last.id]) : null,
+    rows: rows.map(({ rank: _rank, ...row }) => row),
+    next: last && found.length > PAGE_LENGTH ? writeCursor([last.rank, last.updatedAt, last.id]) : null,
     counts: Object.fromEntries(LETTER_STATES.map(state => [state, lines[0]?.counts?.[state] ?? 0])) as Record<LetterState, number>,
   }
 }

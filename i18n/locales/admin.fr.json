@@ -863,15 +863,8 @@
         "letters": "Lettres",
         "blocks": "Paragraphes types"
       },
-      "search": "Rechercher une lettre",
+      "search": "Chercher une lettre",
       "searchHint": "Entreprise ou poste",
-      "filters": "Lettres par état",
-      "all": "Toutes",
-      "filter": {
-        "draft": "Brouillons",
-        "exported": "Exportées",
-        "sent": "Envoyées"
-      },
       "state": {
         "draft": "Brouillon",
         "exported": "Exportée",
@@ -887,11 +880,11 @@
       },
       "column": {
         "application": "Candidature",
-        "contact": "Contact",
+        "standing": "Où elle en est",
+        "look": "Langue et style",
+        "action": "Action",
         "language": "Langue",
         "style": "Style",
-        "state": "État",
-        "last": "Dernier geste",
         "duplicate": "Dupliquer"
       },
       "last": {
@@ -902,7 +895,6 @@
         "sentToday": "Envoyée à {time}",
         "sent": "Envoyée le {day}"
       },
-      "noContact": "Aucun",
       "duplicate": "Dupliquer la lettre pour {company}",
       "shown": "{shown} lettre affichée sur {total} | {shown} lettres affichées sur {total}",
       "next": "Suivantes",
@@ -1045,7 +1037,8 @@
         "text": "Pour une lettre que tu as déposée ou envoyée toi-même. Le site n’envoie rien.",
         "day": "Envoyée le",
         "action": "Marquer envoyée",
-        "failure": "La lettre n’a pas été marquée. Réessaie."
+        "failure": "La lettre n’a pas été marquée. Réessaie.",
+        "done": "La lettre pour {company} est marquée envoyée."
       },
       "removing": {
         "open": "Supprimer",
@@ -1081,6 +1074,39 @@
           "cap": "Tes 20 brouillons du jour sont utilisés. Les suivants reviennent demain.",
           "stale": "Cette lettre a changé ailleurs. Ferme cette fenêtre et recharge la page.",
           "failed": "Aucun brouillon reçu. Ta lettre n’a pas changé : réessaie, ou écris-la toi-même."
+        }
+      },
+      "group": {
+        "draft": "À finir",
+        "exported": "Prêtes à partir",
+        "sent": "Envoyées"
+      },
+      "for": "{job}, pour {contact}",
+      "act": {
+        "draft": "Reprendre",
+        "exported": "Je l’ai envoyée",
+        "sent": "Ouvrir"
+      },
+      "actFor": {
+        "draft": "Reprendre la lettre pour {company}",
+        "exported": "Je l’ai envoyée : la lettre pour {company}",
+        "sent": "Ouvrir la lettre pour {company}"
+      },
+      "todo": {
+        "label": "À faire maintenant",
+        "finish": {
+          "title": "Finir ta lettre pour {company}",
+          "action": "Reprendre la lettre"
+        },
+        "send": {
+          "title": "Envoyer ta lettre à {company}",
+          "why": "Elle ne part pas du site : c’est toi qui l’envoies.",
+          "open": "Ouvrir la lettre",
+          "action": "Je l’ai envoyée"
+        },
+        "none": {
+          "title": "Aucune lettre en attente",
+          "why": "Une lettre se commence depuis une candidature : le poste et l’entreprise y sont déjà."
         }
       }
     },

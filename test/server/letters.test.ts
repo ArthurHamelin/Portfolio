@@ -4,6 +4,7 @@ import { applicationId, boardLetters, contactId } from '../../server/database/bo
 import { applicationContacts, applicationEvents, applications, contacts, letterBlocks, letters } from '../../server/database/schema'
 import { seedDatabase } from '../../server/database/seed'
 import type { LetterBlock, LetterDraft, LetterList, OpenedLetter } from '../../shared/admin/letterRows'
+import { LETTER_STATES } from '../../shared/admin/vocabulary'
 import type { Browser } from './areaRequests'
 import { area, openBrowser, useAreaDatabase } from './signedIn'
 
@@ -61,7 +62,7 @@ async function call<Body = Record<string, unknown>>(name: keyof typeof ROUTES, r
 const open = async (id: string) => (await call<OpenedLetter>('open', { params: { id } })).body
 
 describe('the list', () => {
-  it('shows the last changed first, with its application and its contact', async () => {
+  it('shows those to finish first, then those ready, then those sent, with their application and their contact', async () => {
     const { rows, counts, next } = (await call<LetterList>('list')).body
     expect(counts).toEqual({ draft: 1, exported: 1, sent: 1 })
     expect(next).toBeNull()
@@ -84,8 +85,8 @@ describe('the list', () => {
     const many = Array.from({ length: 41 }, (_unused, index) => ({ id: crypto.randomUUID(), jobTitle: `Poste ${index}`, company: 'Entreprise Z', kind: 'offer' as const }))
     await area.test.database.insert(applications).values(many)
     const { id: _id, applicationId: _applicationId, ...text } = boardLetters[0]!
-    // At the same moment: the id settles their order.
-    await area.test.database.insert(letters).values(many.map(({ id }) => ({ ...text, contactId: null, applicationId: id })))
+    // At the same moment: the id settles their order. In the three states, so that a page ends inside a group and between two.
+    await area.test.database.insert(letters).values(many.map(({ id }, index) => ({ ...text, contactId: null, applicationId: id, state: LETTER_STATES[index % 3]! })))
     const seen: string[] = []
     let after: string | null = null
     do {
@@ -95,6 +96,9 @@ describe('the list', () => {
     } while (after)
     expect(seen).toHaveLength(44)
     expect(new Set(seen).size).toBe(44)
+    const states = (await area.test.database.select({ id: letters.id, state: letters.state }).from(letters))
+    const ranks = seen.map(id => LETTER_STATES.indexOf(states.find(letter => letter.id === id)!.state))
+    expect(ranks).toEqual(ranks.toSorted((first, second) => first - second))
   })
 })
 
