@@ -72,9 +72,19 @@ const mutedOnGrey: KnownDifference[] = [
 export const shellPairs: Pair[] = [
   { name: 'menu', board: '.sb', site: page => page.locator('#admin-menu') },
   { name: 'wordmark', board: '.sb .wm', site: page => page.locator('#admin-menu .admin-wordmark') },
-  { name: 'menu entry', board: '.sb nav a', site: page => page.getByRole('navigation').getByRole('link') },
+  { name: 'menu group', board: '.sb .mg', site: page => page.locator('#admin-menu [role=group] > p') },
+  { name: 'menu entry', board: '.sb nav a', site: page => page.locator('#admin-menu nav').getByRole('link') },
   { name: 'sign-out', board: '.ses .ub', site: page => page.locator('#admin-menu').getByRole('button', { name: 'Se déconnecter' }) },
   { name: 'title', board: 'h1', site: page => page.getByRole('heading', { level: 1 }) },
+]
+
+/** The bar of tabs at the bottom of a phone (ergonomics of 2026-12-26); “Plus” is a button on the site. */
+export const tabPairs: Pair[] = [
+  // The bar stands at the foot of the screen on both sides; on a board that foot follows the height of the texts above,
+  // hence the fonts of the machine: where it stands is not compared.
+  { name: 'tabs', board: '.tbar', site: page => page.getByRole('navigation', { name: 'Navigation' }), ignored: ['y'] },
+  { name: 'tab', board: '.tbar a', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('a, button'), ignored: ['y'] },
+  { name: 'current tab', board: '.tbar .cur', site: page => page.getByRole('navigation', { name: 'Navigation' }).locator('[aria-current]'), ignored: ['y'] },
 ]
 
 /** The note of the board, which is not part of the screen. */
@@ -148,7 +158,7 @@ export const adminEntries: Entry[] = [
     }),
     pairs: [
       ...shellPairs,
-      { name: 'current entry', board: '.sb nav .cur', site: page => page.getByRole('navigation').locator('[aria-current]') },
+      { name: 'current entry', board: '.sb nav .cur', site: page => page.locator('#admin-menu [aria-current]') },
       { name: 'passkeys', board: '.pn >> nth=0', site: panel('Clés d’accès') },
       { name: 'passkeys title', board: '.pn h2', site: page => page.getByRole('heading', { name: 'Clés d’accès' }) },
       { name: 'passkey', board: '.rw', site: page => page.getByRole('main').getByRole('listitem') },
