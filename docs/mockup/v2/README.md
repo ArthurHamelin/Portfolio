@@ -185,6 +185,9 @@ boards with the code, one part at a time:
   quick-add line and the filters are gone, “Nouveau contact” opens a dialog (not on a board). The sheet opens on one
   card that says what comes next with the person, then “Vos échanges”, then “La personne”; two buttons at the top,
   the second opens the other actions.
+- **The letters** (`AdminLettres`, 188 px taller; Spec 26): the letter that waits stands first in a framed card, “Nouvelle
+  lettre” stands back; the list is in three groups, each line ends with what to do with it and “Dupliquer”; the filters
+  by state are gone. “Je l’ai envoyée” opens a dialog (not on a board).
 - **Not on a board:** the line that follows a change of status (“Marquée : Proposition.” with “Annuler”) and the red
   of “Supprimer la candidature” in “Autres actions” are drawn in the prototype only; they show after a click, which
   no board holds.
