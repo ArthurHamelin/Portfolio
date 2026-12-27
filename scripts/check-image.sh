@@ -41,5 +41,8 @@ for name in cv-fr cv-en cv-complet-fr cv-full-en cv-ats-fr cv-ats-en cv-ats-comp
 done
 packed=$(docker exec portfolio-check sh -c 'ls .output/server/chunks/raw | grep -c "^arthur-hamelin-cv.*mjs$" || true')
 [ "$packed" -eq 8 ] && echo "ok   the CVs are in the server" || { echo "FAIL $packed CVs in the server, 8 expected"; failed=1; }
+# The image is public: no map of the source in it (Spec 15). The dependencies are public packages, maps included.
+maps=$(docker exec portfolio-check find .output -name '*.map' -not -path '*/node_modules/*' | wc -l)
+[ "$maps" -eq 0 ] && echo "ok   no source map" || { echo "FAIL $maps source maps in the image"; failed=1; }
 [ "$(docker exec portfolio-check id -un)" = node ] || { echo "FAIL runs as root"; failed=1; }
 exit "$failed"
