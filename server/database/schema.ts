@@ -203,6 +203,8 @@ export const mails = pgTable('mails', {
   text: text('text').notNull().default(''),
   cvFile: text('cv_file'),
   state: text('state', { enum: MAIL_STATES }).notNull().default('draft'),
+  // Whom it left to, as the list of objections keeps an address: the person's own may change afterwards.
+  recipientHash: text('recipient_hash'),
   providerMessageId: text('provider_message_id'),
   createdAt: createdAt(),
   // When the last send began: a send without an answer counts in the daily cap too.

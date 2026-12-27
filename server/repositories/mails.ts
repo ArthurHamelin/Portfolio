@@ -3,9 +3,10 @@ import type { SQL } from 'drizzle-orm'
 import type { MailDraftInput, MailNext } from '../../shared/admin/mailInputs'
 import { carriesLetter, letterCopyRefusal } from '../../shared/admin/letterMail'
 import { nextStatus } from '../../shared/admin/statusRules'
-import { applicationContacts, applicationEvents, applications, contacts, letters, mails, passkeys, suppressions } from '../database/schema'
+import { applicationContacts, applicationEvents, applications, contacts, letters, mails, suppressions } from '../database/schema'
 import { useDatabase } from '../utils/database'
 import { touchPerson } from './applicationPeople'
+import { holdSignIns } from './signIns'
 import type { Transaction } from './applicationPeople'
 
 /** An e-mail with its application, its person, and what the refusals read. */
@@ -113,8 +114,8 @@ async function lockPerson(transaction: Transaction, id: string): Promise<void> {
 }
 
 /**
- * Takes an e-mail out of the drafts before the mail server is called. One sending at a time holds the passkeys,
- * which every session needs, so that the daily cap is counted with those that are leaving: the advisory locks of
+ * Takes an e-mail out of the drafts before the mail server is called. One sending at a time holds the ways
+ * to sign in, which every session needs, so that the daily cap is counted with those that are leaving: the advisory locks of
  * PostgreSQL are not reliable at Scaleway (Spec 21), those on rows are; the person is locked too, so that an objection comes before or after.
  * @param id The e-mail.
  * @param hashEmail Writes an address as the list of objections keeps it.
@@ -125,7 +126,7 @@ export async function reserveSending<Prepared extends { stored: { html: string, 
   id: string, hashEmail: (email: string) => string, prepare: (context: MailContext) => Promise<Prepared>,
 ): Promise<Prepared & { attemptedAt: Date } | undefined> {
   return useDatabase().transaction(async (transaction) => {
-    await transaction.select({ id: passkeys.id }).from(passkeys).orderBy(passkeys.id).for('no key update')
+    await holdSignIns(transaction)
     await lockPerson(transaction, id)
     await transaction.select({ id: mails.id }).from(mails).where(eq(mails.id, id)).for('update')
     const context = await readMailContext(id, hashEmail, transaction)
@@ -133,7 +134,7 @@ export async function reserveSending<Prepared extends { stored: { html: string, 
     const prepared = await prepare(context)
     const { stored, objectionTokenHash } = prepared
     const attemptedAt = new Date()
-    await transaction.update(mails).set({ ...stored, state: 'sending', attemptedAt, error: null }).where(eq(mails.id, id))
+    await transaction.update(mails).set({ ...stored, recipientHash: hashEmail(context.contact.email), state: 'sending', attemptedAt, error: null }).where(eq(mails.id, id))
     if (objectionTokenHash) await transaction.update(contacts).set({ objectionTokenHash }).where(eq(contacts.id, context.contact.id))
     return { ...prepared, attemptedAt }
   })

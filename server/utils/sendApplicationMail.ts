@@ -51,7 +51,7 @@ async function messageOf(context: MailContext, rendered: RenderedMail, to: Mailb
 }
 
 /** How a sending ended: `sending` when the answer of the mail server was lost. */
-export interface SendingResult { state: 'sent' | 'sending' | 'failed', email: string }
+export interface SendingResult { state: 'sent' | 'sending' | 'failed' }
 
 /**
  * Sends an e-mail that he has just confirmed (Spec 22). Everything is checked again inside the transaction that takes it
@@ -80,7 +80,6 @@ export async function sendApplicationMail(mailId: string, seen: string, next: Ma
   })
   if (!reserved) throw createError({ status: 404, message: 'Not found' })
   const { attemptedAt } = reserved
-  const email = reserved.message.to.address
   let providerMessageId: string
   try {
     providerMessageId = (await send(reserved.message)).id
@@ -89,21 +88,21 @@ export async function sendApplicationMail(mailId: string, seen: string, next: Ma
     const reason = error instanceof Error ? error.message : 'Unknown error'
     if (error instanceof MailNotSent) {
       await recordFailure(mailId, attemptedAt, reason)
-      return { state: 'failed', email }
+      return { state: 'failed' }
     }
     await recordDoubt(mailId, attemptedAt, reason)
-    return { state: 'sending', email }
+    return { state: 'sending' }
   }
   try {
     const isRecorded = await recordSending(mailId, attemptedAt, { providerMessageId, cvBuiltOn: (await countCvs()).builtOn }, next)
     // The person was deleted, or he answered for it himself, while it was leaving: the screen reads again what is left.
-    if (!isRecorded) return { state: 'sending', email }
+    if (!isRecorded) return { state: 'sending' }
   }
   catch {
     // It left, but the database did not take the news: he says so himself on the screen.
-    return { state: 'sending', email }
+    return { state: 'sending' }
   }
-  return { state: 'sent', email }
+  return { state: 'sent' }
 }
 
 /**

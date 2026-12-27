@@ -93,6 +93,7 @@ describe('the request', () => {
 
   it.each([
     ['Jean', 'DUPONT', 'Jean Dupont'], ['Jean', 'Dupont', 'jean dupont'], ['Jean', 'Dupont', 'Jean-Dupont'], ['Jean', 'Dupont', 'Dupont Jean'],
+    ...['\u2010', '\u2011', '\u2013', '\u2212', '\u00AD', '/'].map(hyphen => ['Zoé', 'Durand-Lemaire', `Zoé Durand${hyphen}Lemaire`] as const),
     ['Marie-Claire', 'Le Gall', 'Marie Claire LEGALL'], ['Élodie', 'Lévêque', 'Elodie Leveque'], ['Elodie', 'Leveque', 'Élodie Lévêque'.normalize('NFD')],
   ])('takes out a name however it is written: %s %s as “%s”', (firstName, lastName, written) => {
     for (const isConcerned of [true, false]) {

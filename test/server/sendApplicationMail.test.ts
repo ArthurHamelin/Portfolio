@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { and, eq, ne } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applicationId, contactId } from '../../server/database/boardData'
-import { applicationContacts, applicationEvents, applications, auditLog, contacts, letters, mails, sessions } from '../../server/database/schema'
+import { applicationContacts, applicationEvents, applications, auditLog, contacts, letters, mails, passkeys, passwordSignIns, sessions, suppressions } from '../../server/database/schema'
 import { seedDatabase } from '../../server/database/seed'
 import type { OutgoingMail } from '../../server/utils/sendMail'
 import { DAILY_MAIL_CAP, proposedTemplate, SENDING_LENGTH } from '../../shared/admin/mails'
@@ -158,7 +158,7 @@ describe('a sending', () => {
     const steps = await area.test.database.select().from(applicationEvents).where(and(eq(applicationEvents.applicationId, offer), eq(applicationEvents.mailId, id)))
     expect(steps).toEqual([expect.objectContaining({ type: 'sent', contactId: person, status: 'sent' })])
     const [entry] = (await area.test.database.select().from(auditLog).where(eq(auditLog.action, 'mail.sent')).orderBy(auditLog.id)).slice(-1)
-    expect(entry).toMatchObject({ target: 'c…@entreprise-a.example', result: 'ok' })
+    expect(entry).toMatchObject({ target: null, result: 'ok' })
     expect((await call<SentMail>('read', id)).body).toMatchObject({ subject: typed.subject, name: 'Camille Martin', jobTitle: 'Product owner', html: mail.html })
     expect((await call('send', id, { seen, ...next })).data).toEqual({ reason: 'already' })
   })
@@ -168,6 +168,21 @@ describe('a sending', () => {
     const answers = await Promise.all([call('send', id, { seen, ...next }), call('send', id, { seen, ...next })])
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 409])
     expect(await caught()).toHaveLength(1)
+  })
+
+  it('remembers every address it left to when the person objects, even one changed since', async () => {
+    const { id, seen } = await save()
+    await call('send', id, { seen, ...next })
+    await area.test.database.update(contacts).set({ email: 'camille@ailleurs.example' }).where(eq(contacts.id, person))
+    const { hashedObjectionToken, objectionTokenOf } = await import('../../server/utils/objectionToken')
+    const { recordObjection } = await import('../../server/repositories/objections')
+    const { hashedEmail, isSuppressed } = await import('../../server/utils/suppressions')
+    const tokenHash = hashedObjectionToken(objectionTokenOf(person))
+    await area.test.database.update(contacts).set({ objectionTokenHash: tokenHash }).where(eq(contacts.id, person))
+    expect(await recordObjection(tokenHash, hashedEmail)).toBe(true)
+    for (const address of ['camille.martin@entreprise-a.example', 'camille@ailleurs.example']) expect(await isSuppressed(address), address).toBe(true)
+    // The list is kept from one seed to the next only by the tests that ask for it.
+    await area.test.database.delete(suppressions)
   })
 
   it('waits for whoever holds the person, without blocking them on the e-mail', async () => {
@@ -300,7 +315,12 @@ describe('what is refused', () => {
     expect((await save()).refusals).toEqual(['objected'])
   })
 
-  it('beyond the daily cap, and one of two sent at once at the twentieth', async () => {
+  it.each(['a passkey', 'the password alone'])('beyond the daily cap, and one of two sent at once at the twentieth, with %s', async (way) => {
+    if (way === 'the password alone') {
+      await area.test.database.insert(passwordSignIns).values({ sealed: 'made-up' })
+      await area.test.database.update(sessions).set({ passkeyId: null })
+      await area.test.database.delete(passkeys)
+    }
     await sendToday(DAILY_MAIL_CAP - 1)
     const [first, second] = [await save(), await save({ template: 'follow-up' }, applicationId(1))]
     const answers = await Promise.all([first, second].map(({ id, seen }) => call('send', id, { seen, ...next })))

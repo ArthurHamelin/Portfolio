@@ -1,8 +1,9 @@
 import { and, eq, sql } from 'drizzle-orm'
-import { applicationContacts, applications, auditLog, contacts, letters, passkeys } from '../database/schema'
+import { applicationContacts, applications, auditLog, contacts, letters } from '../database/schema'
 import { useDatabase } from '../utils/database'
 import type { Transaction } from './applicationPeople'
 import { insertAuditEntry } from './audit'
+import { holdSignIns } from './signIns'
 
 // The first drafts by the language model (Spec 26): what a request is made of, and how many left today.
 
@@ -20,7 +21,7 @@ const draftsOfToday = and(
 export const countDrafts = (database: Transaction | ReturnType<typeof useDatabase> = useDatabase()): Promise<number> => database.$count(auditLog, draftsOfToday)
 
 /**
- * Takes one of the drafts of the day, before the model is asked. One at a time holds the passkeys, as for the e-mails
+ * Takes one of the drafts of the day, before the model is asked. One at a time holds the ways to sign in, as for the e-mails
  * (`reserveSending`), so that two requests at once cannot both take the last one.
  * @param entry What the audit log keeps of it, never its content.
  * @param cap The most in a day.
@@ -28,7 +29,7 @@ export const countDrafts = (database: Transaction | ReturnType<typeof useDatabas
  */
 export async function reserveDraft(entry: typeof auditLog.$inferInsert, cap: number): Promise<boolean> {
   return useDatabase().transaction(async (transaction) => {
-    await transaction.select({ id: passkeys.id }).from(passkeys).orderBy(passkeys.id).for('no key update')
+    await holdSignIns(transaction)
     if (await countDrafts(transaction) >= cap) return false
     await insertAuditEntry(entry, transaction)
     return true
