@@ -100,11 +100,17 @@ export default defineNuxtConfig({
     '/mail/**': { headers: { 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } },
     ...privateAreaRules,
   },
+  // No source map in the browser files nor in the server's: the image is public, and a map gives back the layout, the file
+  // names and the identifiers of the source (Spec 15).
+  sourcemap: { client: false, server: false },
   // No app manifest: the site has no client-side route rules and checks for no new deployment, and the manifest
   // costs a request and its code on every visit (Spec 18 budgets, decision 64).
   experimental: { appManifest: false },
   compatibilityDate: '2026-12-18',
   nitro: {
+    // Same reason: the server files lose their comments and local names. A stack trace of production then says little; run
+    // the build without this line to read one.
+    minify: true,
     // Pages, scripts and styles also written as .br and .gz at build; the server sends the one the browser accepts
     // (GreenIT, issue 49): nothing compresses in front of the container.
     compressPublicAssets: { gzip: true, brotli: true },
