@@ -104,8 +104,9 @@ skills:
     projects: [studies]
   - id: zsh
     category: languages
-    label: "Zsh"
-    blurb: { fr: "ark, ma boîte à outils pour macOS.", en: "ark, my toolbox for macOS." }
+    # Arthur, 2026-12-27: "Zsh et Bash ensemble" (decision 124).
+    label: "Zsh / Bash"
+    blurb: { fr: "Mes scripts, dont ark, ma boîte à outils pour macOS.", en: "My scripts, including ark, my toolbox for macOS." }
     icon: zsh
     projects: [personal]
   - id: nuxt
@@ -216,6 +217,12 @@ skills:
     blurb: { fr: "Cache et files de traitement de SetAi.", en: "SetAi’s cache and processing queues." }
     icon: redis
     projects: [setai]
+  # Arthur, 2026-12-27 (decision 124). He did not say where he used it: neutral sentence.
+  - id: rabbitmq
+    category: data
+    label: "RabbitMQ"
+    blurb: { fr: "Des files de messages pour faire communiquer des services sans qu’ils s’attendent.", en: "Message queues that let services talk without waiting for each other." }
+    icon: rabbitmq
   - id: spark
     category: data
     label: "Spark"
@@ -406,6 +413,17 @@ skills:
     label: "Figma"
     blurb: { fr: "Lire les maquettes et préparer les écrans, à Miami puis au travail.", en: "Reading mockups and preparing screens, in Miami and then at work." }
     icon: figma
+  # Arthur, 2026-12-27 (decision 124). He did not say where he used them: neutral sentences.
+  - id: fusion-360
+    category: project-management
+    label: "Fusion 360"
+    blurb: { fr: "Dessiner une pièce en 3D et préparer sa fabrication.", en: "Drawing a part in 3D and preparing it for manufacture." }
+    icon: fusion-360
+  - id: inventor
+    category: project-management
+    label: "Inventor"
+    blurb: { fr: "La conception mécanique en 3D, des pièces à l’assemblage.", en: "Mechanical design in 3D, from parts to assembly." }
+    icon: inventor
   # Arthur, 2026-12-22: "Rajoute odoo", then "Odoo pour le dj". Dates are his to give.
   - id: odoo
     category: project-management
@@ -512,6 +530,13 @@ skills:
     label: "Event-driven"
     blurb: { fr: "Chez Enedis, des composants qui communiquent par événements plutôt que par appels directs.", en: "At Enedis, components that talk through events rather than direct calls." }
     icon: event-driven
+  # Arthur, 2026-12-27 (decision 124). The queues of SetAi are in its project sheet.
+  - id: worker
+    category: architecture
+    label: "Worker architecture"
+    blurb: { fr: "Les tâches longues attendent dans une file et des processus à part les traitent, comme les analyses de SetAi.", en: "Long tasks wait in a queue and separate processes handle them, like the analyses of SetAi." }
+    icon: worker
+    projects: [setai]
   - id: design-patterns
     category: architecture
     label: "Design patterns"

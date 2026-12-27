@@ -10,7 +10,7 @@ const sets = {
   'simple-icons': require('@iconify-json/simple-icons/icons.json'),
   'lucide': require('@iconify-json/lucide/icons.json'),
 }
-// The `icon` keys of content/skills.yaml. AWS, Codex and Evidence have no free mark, SQL, RAG, BMAD
+// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360 and Inventor have no free mark, SQL, RAG, BMAD
 // and the architecture methods are not brands: neutral pictograms (mockup v8). A tile for two tools shows the first one's mark. ub-mode has none: its initials are shown.
 const marks = {
   'typescript': 'simple-icons:typescript',
@@ -43,6 +43,7 @@ const marks = {
   'evidence': 'lucide:chart-column',
   'snowflake': 'simple-icons:snowflake',
   'redis': 'simple-icons:redis',
+  'rabbitmq': 'simple-icons:rabbitmq',
   'spark': 'simple-icons:apachespark',
   'neo4j': 'simple-icons:neo4j',
   'docker': 'simple-icons:docker',
@@ -78,6 +79,8 @@ const marks = {
   'traefik': 'simple-icons:traefikproxy',
   'railway': 'simple-icons:railway',
   'figma': 'simple-icons:figma',
+  'fusion-360': 'lucide:box',
+  'inventor': 'lucide:drafting-compass',
   'claude': 'simple-icons:claude',
   'codex': 'lucide:square-terminal',
   'cursor': 'simple-icons:cursor',
@@ -95,6 +98,7 @@ const marks = {
   'normal-forms': 'lucide:table',
   'ddd': 'lucide:shapes',
   'event-driven': 'lucide:zap',
+  'worker': 'lucide:cog',
   'design-patterns': 'lucide:puzzle',
   'tdd': 'lucide:flask-conical',
   'solid': 'lucide:square-stack',
