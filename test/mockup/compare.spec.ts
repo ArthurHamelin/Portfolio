@@ -22,7 +22,9 @@ async function moveToCorner(page: Page, selector: string) {
 // Mockup fidelity (Spec 18, issue 220): the measures of each pair, then the pixels of the screen, against the board
 // drawn on this same machine. A difference is fixed, or accepted by Arthur: never by the author of the pull request.
 const REPORT = '.mockup/report'
-mkdirSync(REPORT, { recursive: true })
+// Each side alone, for the page Arthur goes through (scripts/mockup/sheet.mjs).
+const SIDES = '.mockup/sides'
+for (const folder of [REPORT, SIDES]) mkdirSync(folder, { recursive: true })
 
 /**
  * Writes the style that takes the scene away.
@@ -57,7 +59,10 @@ for (const entry of manifest) {
     const reference = testInfo.snapshotPath(snapshot)
     mkdirSync(dirname(reference), { recursive: true })
     writeFileSync(reference, image)
-    writeFileSync(`${REPORT}/${snapshot}`, await sideBySide(page, image, await sitePart.screenshot({ animations: 'allow' })))
+    const siteImage = await sitePart.screenshot({ animations: 'allow' })
+    writeFileSync(`${SIDES}/${entry.board}-board.png`, image)
+    writeFileSync(`${SIDES}/${entry.board}-site.png`, siteImage)
+    writeFileSync(`${REPORT}/${snapshot}`, await sideBySide(page, image, siteImage))
 
     const fresh = differences.filter(difference => !explain(entry.board, difference) && !isKnown(entry.known ?? [], difference)).map(describe)
     // Read by audit.spec.ts, once every board is compared.
