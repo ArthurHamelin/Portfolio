@@ -35,17 +35,26 @@ const OPENING = 450
  * from the height it had, button included, so the sections below slide instead of jumping (Spec 05, decision 99): the
  * one animation of a height on the site, short enough for its shifts not to count (CLS, Spec 18). The browser's scroll
  * anchoring waits meanwhile: a recent Safari sometimes follows an element the opening moves, and the page jumps by the
- * button's height.
+ * button's height. It lets go of that element only once it has drawn a frame without anchoring, hence the two frames
+ * before anything moves: the first callback still runs before that drawing.
  */
 async function showAll() {
   const grid = cards.value
   const section = grid?.parentElement
-  if (!grid || !section) return
+  // A second press while the frames go by.
+  if (!grid || !section || unfolded.value) return
   const moves = !motionReduced()
-  const folded = moves ? section.offsetHeight : 0
   const page = document.documentElement.style
-  if (moves) page.overflowAnchor = 'none'
   unfolded.value = moves
+  if (moves) {
+    page.overflowAnchor = 'none'
+    for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame)
+    if (!grid.isConnected) {
+      page.removeProperty('overflow-anchor')
+      return
+    }
+  }
+  const folded = moves ? section.offsetHeight : 0
   expanded.value = true
   await nextTick()
   grid.querySelectorAll<HTMLElement>('.project-card__open')[FIRST]?.focus({ preventScroll: true })
