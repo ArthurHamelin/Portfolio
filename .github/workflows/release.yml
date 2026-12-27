@@ -45,6 +45,8 @@ jobs:
         with:
           install_args: node pnpm
       - run: pnpm install --frozen-lockfile
+      # A known high or critical vulnerability stops here (Spec 21).
+      - run: pnpm audit --prod --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

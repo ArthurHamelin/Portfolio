@@ -222,7 +222,7 @@ export async function exportContact(id: string) {
     person,
     applications: positions,
     steps,
-    mails: sent.map(({ id: _id, applicationId: _applicationId, contactId: _contactId, ...mail }) => mail),
+    mails: sent.map(({ id: _id, applicationId: _applicationId, contactId: _contactId, recipientHash: _recipientHash, ...mail }) => mail),
     letters: written.map(({ id: _id, applicationId: _applicationId, contactId: _contactId, ...letter }) => letter),
   }
 }

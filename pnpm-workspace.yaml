@@ -9,3 +9,12 @@ permissions:
     skills: true
   nuxt-schema-org:
     skills: true
+# Versions without a known vulnerability, below packages that still ask for an older one (`pnpm audit`, Spec 21). To take
+# out as soon as those packages follow.
+overrides:
+  'domutils@<4.1.0': ^4.1.2
+  'tar@<8.0.2': ^8.0.2
+audit:
+  ignore:
+    # zod 3 of @nuxt/content, which reads content/ at build time: nothing a visitor sends reaches it, and the server has zod 4.
+    - GHSA-mrhx-c7xc-m3w5

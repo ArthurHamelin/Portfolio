@@ -19,8 +19,8 @@ const HOUR = 3_600_000
 /** How many refusals an hour, from anywhere, before the next ones are refused without a look: it bounds what guessing costs. */
 const REFUSALS_PER_HOUR = 100
 
-/** How many checks an instance runs at once: each one takes 32 MB and a fifth of a second of work. */
-const CHECKS_AT_ONCE = 4
+/** How many checks an instance runs at once: each one takes 32 MB, of the 256 of the container, and a fifth of a second of work. */
+const CHECKS_AT_ONCE = 2
 
 /** The checks under way. */
 let checksUnderWay = 0

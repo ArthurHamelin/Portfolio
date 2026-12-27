@@ -94,10 +94,3 @@ export async function mailRefusals(context: MailContext, rendered: RenderedMail)
   const cv = await cvRefusal(context)
   return cv ? [...found, cv] : found
 }
-
-/**
- * Shortens an address for the audit log, which must not say who was written to (Spec 21).
- * @param email The address.
- * @returns “c…@entreprise-a.example”.
- */
-export const shortAddress = (email: string): string => `${email.slice(0, 1)}…${email.slice(email.indexOf('@'))}`

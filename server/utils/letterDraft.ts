@@ -97,6 +97,9 @@ const CONTACT_DETAILS = [
   /(?:\+|\b)\(?\d(?:[ \t().\-/]{0,3}\d){8,14}(?!\d)/g,
 ]
 
+/** What stands between two parts of a name: spaces, any hyphen or dash, the minus sign, a hidden hyphen, a slash. */
+const NAME_SEPARATOR = /^[\s\p{Pd}\u2212\u00AD/'’.]{1,2}$/u
+
 /**
  * Reduces a name to what makes it the same name: its letters, without capitals, accents, spaces or hyphens.
  * @param text The name, or words that may be one.
@@ -124,7 +127,7 @@ function withoutNames(text: string, people: DraftPerson[]): string {
     let last = -1
     // The longest group wins: the whole name before the first name alone.
     for (let next = first; next < words.length && key.length < longest; next++) {
-      if (next > first && !/^[\s\-'’.]{1,2}$/.test(text.slice(words[next - 1]!.end, words[next]!.start))) break
+      if (next > first && !NAME_SEPARATOR.test(text.slice(words[next - 1]!.end, words[next]!.start))) break
       key += words[next]!.key
       if (names.has(key)) last = next
     }
