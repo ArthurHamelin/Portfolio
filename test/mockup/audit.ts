@@ -30,6 +30,7 @@ export const audit: AuditRow[] = [
       'setting note': ['colour'],
       'text size share': ['colour'],
       'note': ['colour'],
+      'picture caption': ['colour'],
       'format details': ['colour'],
       'project kind': ['colour'],
     },
