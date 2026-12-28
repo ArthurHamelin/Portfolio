@@ -9,20 +9,32 @@ test.use({ locale: 'fr-FR' })
 interface Frame { phase: string, shown: string }
 
 /**
- * Writes down, at each frame, the wave's phase with the title and the language of the page.
+ * Writes down, at each frame and at each change of phase, the wave's phase with the title and the language of the page.
+ * Frames alone are not enough: on a slow machine the first one can come after the whole rise.
  * @param page The Playwright page.
  */
 async function record(page: Page) {
   await page.evaluate(() => {
     const frames: Frame[] = []
     Object.assign(window, { frames })
+    /**
+     * Reads the wave's phase.
+     * @returns The phase, 'none' without a wave.
+     */
+    const currentPhase = () => document.querySelector('.page-wave')?.className.match(/is-(\w+)/)?.[1] ?? 'none'
+    /** Writes down what is on the page now. */
+    const write = () => {
+      frames.push({ phase: currentPhase(), shown: `${document.documentElement.lang} ${document.querySelector('h1')?.textContent?.trim()}` })
+    }
     /** Reads one frame. */
     const read = () => {
-      const phase = document.querySelector('.page-wave')?.className.match(/is-(\w+)/)?.[1] ?? 'none'
-      frames.push({ phase, shown: `${document.documentElement.lang} ${document.querySelector('h1')?.textContent?.trim()}` })
+      write()
       requestAnimationFrame(read)
     }
     read()
+    new MutationObserver(() => {
+      if (currentPhase() !== frames.at(-1)!.phase) write()
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
   })
 }
 
