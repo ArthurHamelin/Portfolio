@@ -85,7 +85,7 @@ git tag v1.0.0 && git push origin v1.0.0
 ```
 
 `.github/workflows/release.yml` checks the code, builds the image with the strict placeholder guard, checks it running
-(`scripts/check-image.sh`) and pushes `ghcr.io/arthuros120/portfolio:<version>` and `:sha-<commit>`. To publish an
+(`scripts/check-image.sh`) and pushes `ghcr.io/hamelinarthur/portfolio:<version>` and `:sha-<commit>`. To publish an
 existing tag again, run the workflow by hand with that tag. The repository variable `UMAMI_WEBSITE_ID` turns analytics
 on; without it the site ships without them. Pull requests and branch pushes build the image but never push it.
 

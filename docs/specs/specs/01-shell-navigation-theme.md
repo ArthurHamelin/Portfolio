@@ -11,7 +11,7 @@ Provide the persistent site chrome: header, main landmark, footer, language cont
   - The dropdown is a disclosure button with a list of links; it closes with Esc, a click outside or a choice, and does not trap focus.
   - **Open state (Must, Arthur 2026-12-16):** a header control whose menu or panel is open **looks selected** (filled) for as long as it stays open, and exposes `aria-expanded`.
   - Full navigation from 75rem; below, a menu button. **Phone header validated by Arthur (2026-12-16):** wordmark, theme, accessibility, menu; language, Contact and CV are in the menu.
-- Footer with copyright line, public social links (GitHub, LinkedIn and Instagram, given by Arthur on 2026-12-16; Spec 10), a “Source code” link (the repository is public, Arthur 2026-12-16), **legal notice link** (Spec 17), sober spacing, sky/slate palette, pill controls.
+- Footer with copyright line (year and name only: Arthur had the sentence about the static site and its cookie removed on 2026-12-28, decision 131), public social links (GitHub, LinkedIn and Instagram, given by Arthur on 2026-12-16; Spec 10), a “Source code” link (the repository is public, Arthur 2026-12-16), **legal notice link** (Spec 17), sober spacing, sky/slate palette, pill controls.
 - Header **Should** expose a compact “CV” action (Spec 16) on desktop; on mobile it lives in the menu. **Validated by Arthur (2026-12-16):** “CV” alone in the header, format and size written in the contact section and the menu; the full label stays its accessible name.
 - Accessibility panel trigger (Spec 13) is part of the header controls.
 - No clutter, no glow, liquid-glass only if used lightly on header backdrop (**Recommendation:** subtle translucent header on scroll).

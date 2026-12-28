@@ -27,7 +27,7 @@ Show GitHub, LinkedIn, Instagram (professional DJ), and a curated area of select
 ```yaml
 # illustrative shape only
 social:
-  github: https://github.com/Arthuros120
+  github: https://github.com/hamelinArthur
   linkedin: https://www.linkedin.com/in/arthur-hamelin          # given by Arthur, 2026-12-16
   instagram: https://www.instagram.com/la_couleuvre_night/     # DJ account, given by Arthur, 2026-12-16
 linkedinPosts:                 # empty array allowed

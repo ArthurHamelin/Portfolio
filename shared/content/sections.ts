@@ -2,11 +2,15 @@ import { z } from 'zod'
 import { httpsUrl, isoDate, localized, marker, publicFile, slug, text } from './base'
 import { repeatedPost } from './posts'
 
+/** The size of an image or poster in pixels, read from its file at build (modules/content-transform.ts), never written in the YAML. */
+const size = { width: z.number().optional(), height: z.number().optional() }
 const image = z.strictObject({
+  ...size,
   image: publicFile('projects', 'avif|webp|png|jpg|svg'),
   alt: localized,
 })
 const video = z.strictObject({
+  ...size,
   video: publicFile('projects', 'mp4|webm'),
   poster: publicFile('projects', 'avif|webp|png|jpg'),
   captions: z.strictObject({ fr: publicFile('projects', 'vtt').optional(), en: publicFile('projects', 'vtt').optional() }).optional(),
