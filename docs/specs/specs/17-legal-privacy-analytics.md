@@ -49,14 +49,15 @@ Because Arthur offers services as a micro-entrepreneur, the site is treated as a
   |---|---|---|---|
   | The CVs (PDF) | `cv` | `pdf` | `application` |
   | The cover letters (PDF) | `letter` | `pdf` | `application` |
-  | The application e-mails: button and signature (Spec 22) | `email` | `email` | `application` |
+  | The application e-mails: button and signature (Spec 22) | `email` | `email` | `application`, and `utm_content` for the kind |
   | His e-mail signature (brand kit) | `signature` | `email` | `profile` |
   | The QR code of his business card, through `/c` | `card` | `print` | `profile` |
   | His LinkedIn profile | `linkedin` | `social` | `profile` |
   | His GitHub profile | `github` | `social` | `profile` |
   | A LinkedIn post | `linkedin` | `social` | `post` |
 
-  - Lower case, no other tag. **A tag names a kind of document, never a person, a company, an application or a sending**: every copy holds the same address.
+  - **The e-mails tell their kind in `utm_content`** (Arthur, 2026-12-28, decision 138): `application`, `first-contact`, `follow-up` or `thank-you`, the four templates of Spec 22. Never a link per person, nor any tracking of the openings.
+  - Lower case, no other tag. **A tag names a kind of document or e-mail, never a person, a company, an application or a sending**: every copy of the same kind holds the same address.
   - The words of a link keep the bare address. Canonical, `hreflang`, sitemap, Open Graph, structured data, links inside the site and links to a file, the legal notice or the objection page never carry a tag.
   - The site sends the five `utm_*` parameters of the first view and no other parameter (a network's `fbclid` stays out), then takes them out of the address bar, so a copied link is clean. Under Do Not Track, nothing is sent and the address is cleaned all the same.
   - **The QR code of the business card holds `https://arthurhamelin.fr/c`** (Arthur, 2026-12-26: the card was not printed yet), which redirects to the tagged home page: the code stays as light to scan as the bare address, and the tag can change after the printing. **`/c` is printed: it must never stop working.** The address written on the card stays bare.

@@ -8,7 +8,7 @@ import { CV_FILES, cvPath, mainCv } from '../../shared/cv/files'
 import type { CvFile } from '../../shared/cv/files'
 import { fill, inLine } from '../../shared/cv/words'
 import { SITE_URL } from '../../shared/seo'
-import { siteLinkFrom, withoutOrigin } from '../../shared/visitOrigins'
+import { mailLinkFrom, withoutOrigin } from '../../shared/visitOrigins'
 
 /** The content files an e-mail reads. */
 export type MailContent = Pick<Content, 'profile' | 'contact' | 'social' | 'legal' | 'path' | 'skills'> & { cv: Pick<Content['cv'], 'offered'> }
@@ -160,7 +160,7 @@ function linksOf(template: MailTemplate, { language, cvFile }: MailData, content
     return { button: null, cvLink: null, files: files.map(file => ({ ...cvLink(file, words.files[file.style]), format: words.files.format })) }
   }
   return {
-    button: { label: words.path, address: siteLinkFrom('email', language === 'en' ? '/en' : '/') },
+    button: { label: words.path, address: mailLinkFrom(template, language === 'en' ? '/en' : '/') },
     cvLink: offered ? cvLink(CV_FILES.find(file => file.id === cvFile) ?? mainCv(language), words.cv) : null,
     files: [],
   }
@@ -193,7 +193,7 @@ export function buildMail(template: MailTemplate, data: MailData, content: MailC
       role: profile.role[language],
       location: profile.location[language],
       links: [
-        { label: new URL(SITE_URL).host, address: siteLinkFrom('email') },
+        { label: new URL(SITE_URL).host, address: mailLinkFrom(template) },
         ...(social.linkedin ? [{ label: 'LinkedIn', address: social.linkedin }] : []),
         ...(social.github ? [{ label: 'GitHub', address: social.github }] : []),
       ],
