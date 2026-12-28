@@ -816,7 +816,7 @@
           "waiting": "L’IA lit l’offre : cela peut prendre une minute.",
           "done": "Aucune techno choisie. | {count} techno choisie, à relire ci-dessous. | {count} technos choisies, à relire ci-dessous.",
           "pageMissing": "La page n’a pas pu être lue : le choix vient du texte de l’offre seul.",
-          "note": "L’IA ne choisit que dans la liste de ton site. Elle reçoit le texte sans les noms de tes contacts ni leurs coordonnées, et lit la page elle-même, telle qu’elle est publiée. Rien n’est gardé ici. Compte de 0,04 à 0,20 $ par choix (estimation).",
+          "note": "L’IA ne choisit que dans la liste de ton site. Elle reçoit le texte sans les noms complets de tes contacts, ni e-mail, lien ou téléphone, et lit la page elle-même, telle qu’elle est publiée. Rien n’est gardé ici. Compte de 0,04 à 0,20 $ par choix (estimation).",
           "off": "L’IA n’est pas branchée sur cette version : coche toi-même les technos à garder."
         },
         "refusal": {

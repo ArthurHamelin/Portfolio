@@ -21,8 +21,8 @@ function isPublicPage(address: string): boolean {
   return !port && !username && !password && href.length <= PAGE_BOUND && PUBLIC_HOST.test(hostname) && !PRIVATE_ENDING.test(hostname)
 }
 
-/** The offer, the address of a page, or both. */
+/** The offer, the address of a page, or both. What follows a `#` means nothing to a site, so it does not leave. */
 export const cvChoice = z.strictObject({
   offer: z.string().trim().max(OFFER_BOUND).regex(NO_NULL),
-  page: z.union([z.literal(''), z.url({ protocol: /^https?$/ }).max(PAGE_BOUND).refine(isPublicPage, 'Not a public page').transform(address => new URL(address).href)]),
+  page: z.union([z.literal(''), z.url({ protocol: /^https?$/ }).max(PAGE_BOUND).refine(isPublicPage, 'Not a public page').transform(address => new URL(address).href.replace(/#.*$/, ''))]),
 }).refine(({ offer, page }) => offer || page, 'An offer or a page')

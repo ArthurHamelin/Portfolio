@@ -91,6 +91,10 @@ describe('a choice', () => {
     expect(await ask({ page: PAGE })).toMatchObject({ status: 200, body: { tools: ['nuxt'], isPageRead: true } })
     expect(provider.mock.calls.map(([, address]) => new URL(address).host)).toEqual(['api.anthropic.com'])
     expect(provider.mock.calls[0]![0].tools).toEqual([{ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 2, max_content_tokens: 12_000, allowed_domains: ['entreprise-a.fr'] }])
+    // A whole ending is never open, and what follows a # stays here.
+    await ask({ page: 'https://www.fr/offre#jeton' })
+    expect(provider.mock.calls[1]![0].tools).toMatchObject([{ allowed_domains: ['www.fr'] }])
+    expect(JSON.stringify(provider.mock.calls[1]![0].messages)).not.toContain('jeton')
   })
 
   it('goes on with the offer when the page cannot be read, and stops without one', async () => {

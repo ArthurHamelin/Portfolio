@@ -169,7 +169,7 @@ The contacts are personal data of other people: Spec 22 gives the rules of the o
 | Audit log altered after an intrusion | Trigger that refuses it, which the role of the site cannot lift |
 | Forged client address (rate limit, audit) | Address taken from the platform; keyed hash |
 | A pasted job offer that carries instructions for the language model (Spec 26) | The offer is passed as data; the model has no tool and no web access; its answer is plain text that Arthur reads before any export |
-| A company page or an offer that carries instructions, given for a CV (Spec 23) | Passed as data; the model’s only tool reads pages of the host Arthur typed; its answer is a list of ids, and those that are not in `skills.yaml` are dropped |
+| A company page or an offer that carries instructions, given for a CV (Spec 23) | Passed as data; the model’s only tool reads two pages of the site Arthur typed; its answer is a list of ids, and those that are not in `skills.yaml` are dropped. What remains: by the link it makes the model open second, a hostile site could learn a hint about the offer pasted beside its address |
 | An address typed for a CV that points inside the network (SSRF) | The server never requests it: the provider’s tool reads the page, from the provider’s network. IP addresses, ports, credentials and private names are refused before the request |
 | A bill run up through the model draft | Session required, 20 drafts and 20 choices of tools a day, each counted by the server, spend limit at the provider, key used by nothing else |
 | Personal data of a contact sent to the model provider | The request is built from the offer and the content files only; a test checks that no recipient field is in it |

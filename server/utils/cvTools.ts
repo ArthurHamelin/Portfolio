@@ -64,12 +64,22 @@ export function buildChoiceRequest(source: ChoiceSource, skills: Content['skills
 }
 
 /**
+ * Names the site of a page, for the tool of the provider, which reads its subdomains too.
+ * @param page The address he gave.
+ * @returns Its host without `www.`, since a site often sends from one to the other; `www.fr` stays whole, or all of `.fr` would be open.
+ */
+function siteOf(page: string): string {
+  const { hostname } = new URL(page)
+  return hostname.replace(/^www\.(?=[^.]+\.)/, '')
+}
+
+/**
  * Gives the model the web tool of the provider, for one site.
  * @param page The address he gave.
  * @returns The tool, held to that site. This version runs no code on what it reads.
  */
 const pageReader = (page: string): Anthropic.Beta.BetaWebFetchTool20250910 =>
-  ({ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: MOST_PAGES, max_content_tokens: PAGE_TOKENS, allowed_domains: [new URL(page).hostname.replace(/^www\./, '')] })
+  ({ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: MOST_PAGES, max_content_tokens: PAGE_TOKENS, allowed_domains: [siteOf(page)] })
 
 /**
  * Asks the model to choose, once.
