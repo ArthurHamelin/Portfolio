@@ -9,7 +9,7 @@ role:
 location:
   fr: Nantes
   en: Nantes
-# The hero's short sentence (Spec 03), reworded on 2026-12-24 (decision 84).
+# The hero's short sentence (Spec 03), reworded on 2026-12-24 (decision 84); the jobs he looks for come first since 2026-12-28 (decision 133).
 summary:
-  fr: "Mon parcours se visite en bateau, une escale par étape."
-  en: "Tour my career by boat, one port of call per step."
+  fr: "Je cherche un poste de chef de projet, de product owner ou de développeur. Mon parcours se visite en bateau, une escale par étape."
+  en: "I am looking for a project manager, product owner or developer role. Tour my career by boat, one port of call per step."
