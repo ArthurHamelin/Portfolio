@@ -55,6 +55,11 @@ const columns = computed<AdminColumn[]>(() => [
     @retry="load"
   >
     <template #actions>
+      <AdminButton
+        icon="sparkles"
+        to="/admin/cv/offre"
+        :label="t('admin.cvs.offer.open')"
+      />
       <AdminSegment
         v-model="locale"
         :label="t('admin.cvs.language')"

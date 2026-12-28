@@ -21,7 +21,7 @@ export default defineAdminHandler({ params: idParams }, async (_event, { params 
   if (!found) throw createError({ status: 404, message: 'Not found' })
   const { offerText, ...letter } = found
   // Without a key, the button of the first draft is not there.
-  const drafting = useRuntimeConfig().anthropic.apiKey ? { offer: offerText ?? '', today: await countDrafts() } : null
+  const drafting = useRuntimeConfig().anthropic.apiKey ? { offer: offerText ?? '', today: await countDrafts('letter.drafted') } : null
   const now = new Date()
   return { ...letter, drafting, sender: inBoth(language => letterSender(siteContent, language)), facts: inBoth(language => letterFacts(siteContent, language, now)) }
 })
