@@ -626,11 +626,6 @@ skills:
     label: "DCP"
     blurb: { fr: "Les données à caractère personnel : les repérer et les protéger, selon le RGPD.", en: "Personal data: finding it and protecting it, under the GDPR." }
     icon: dcp
-  - id: icp
-    category: security
-    label: "ICP"
-    blurb: { fr: "L’infrastructure à clés publiques : des certificats pour prouver une identité et chiffrer.", en: "Public key infrastructure: certificates to prove an identity and encrypt." }
-    icon: icp
   - id: jira
     category: project-management
     label: "Jira"

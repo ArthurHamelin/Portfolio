@@ -136,7 +136,6 @@ const marks = {
   'trivy': 'simple-icons:trivy',
   'keycloak': 'simple-icons:keycloak',
   'dcp': 'lucide:id-card',
-  'icp': 'lucide:key-round',
   'slack': 'simple-icons:slack',
   'office': 'simple-icons:microsoftoffice',
   'crewai': 'simple-icons:crewai',

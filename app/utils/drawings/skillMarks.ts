@@ -124,7 +124,6 @@ export const SKILL_MARKS = [
   'trivy',
   'keycloak',
   'dcp',
-  'icp',
   'slack',
   'office',
   'crewai',
