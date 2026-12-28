@@ -1,4 +1,3 @@
-import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import type { Language } from '../../shared/admin/contactRows'
 import { OFFER_BOUND } from '../../shared/admin/letterDrafting'
@@ -9,6 +8,8 @@ import { orderedSteps } from '../../shared/content/steps'
 import { inLine } from '../../shared/cv/words'
 import { stepFact } from './letterContent'
 import type { LetterContent } from './letterContent'
+import { askModel, finalText } from './languageModel'
+import type { ModelProvider, ModelRequest } from './languageModel'
 
 // The first draft of a letter by a language model (Spec 26): one request, without a tool, whose answer is plain text.
 
@@ -29,20 +30,11 @@ export interface DraftOffer {
   people: DraftPerson[]
 }
 
-/** What is sent to the model. */
-export interface DraftRequest { system: string, message: string }
-
 /** What the model writes. */
 export interface DraftedText { subject: string, paragraphs: string[] }
 
 /** The content files a draft reads. */
 export type DraftContent = LetterContent & Pick<Content, 'skills'>
-
-/** How long the model may take, in milliseconds. */
-const DRAFT_TIMEOUT = 90_000
-
-/** The most tokens of an answer, its reasoning included: over it, the answer is cut and refused. */
-const DRAFT_TOKENS = 8_000
 
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'French', en: 'British English' }
 
@@ -162,6 +154,25 @@ export function draftFacts(content: DraftContent, language: Language): string[] 
 }
 
 /**
+ * Keeps a text from closing its block, and so from passing for a rule.
+ * @param text The text.
+ * @returns It, without a tag.
+ */
+export const asData = (text: string) => text.replaceAll('<', '‹').replaceAll('>', '›')
+
+/**
+ * Prepares a pasted offer: without the names of the contact book, nor any address, link or phone number.
+ * @param text The offer.
+ * @param people Everyone in the contact book.
+ * @returns What may leave.
+ */
+export function offerData(text: string, people: DraftPerson[]): string {
+  // First in its plain form, so that a look-alike sign is seen for what it is.
+  const plain = text.slice(0, OFFER_BOUND).normalize('NFKC').slice(0, OFFER_BOUND)
+  return asData(withoutNames(CONTACT_DETAILS.reduce((result, pattern) => result.replaceAll(pattern, '…'), plain), people))
+}
+
+/**
  * Writes the request for a draft. Nothing of a contact goes in it: the names of the contact book, and any address, link or
  * phone number, are taken out of the offer. The company keeps its name, even when it is that of a person.
  * @param offer The offer and its application.
@@ -169,22 +180,13 @@ export function draftFacts(content: DraftContent, language: Language): string[] 
  * @param language The language of the letter.
  * @returns The fixed rules, and the message.
  */
-export function buildDraftRequest(offer: DraftOffer, facts: string[], language: Language): DraftRequest {
-  /**
-   * Keeps a pasted text from closing its block, and so from passing for a rule.
-   * @param text The text.
-   * @returns It, without a tag.
-   */
-  const asData = (text: string) => text.replaceAll('<', '‹').replaceAll('>', '›')
-  // First in its plain form, so that a look-alike sign is seen for what it is.
-  const plain = offer.text.slice(0, OFFER_BOUND).normalize('NFKC').slice(0, OFFER_BOUND)
-  const text = withoutNames(CONTACT_DETAILS.reduce((result, pattern) => result.replaceAll(pattern, '…'), plain), offer.people)
+export function buildDraftRequest(offer: DraftOffer, facts: string[], language: Language): ModelRequest {
   return {
     system: RULES,
     message: [
       `<facts>\n${facts.map(asData).join('\n')}\n</facts>`,
       `<job>\nCompany: ${asData(inLine(offer.company))}\nPosition: ${asData(withoutNames(inLine(offer.jobTitle), offer.people))}\n</job>`,
-      `<offer>\n${asData(text)}\n</offer>`,
+      `<offer>\n${offerData(offer.text, offer.people)}\n</offer>`,
       `Write the draft in ${LANGUAGE_NAMES[language]}.`,
     ].join('\n\n'),
   }
@@ -194,36 +196,10 @@ export function buildDraftRequest(offer: DraftOffer, facts: string[], language: 
  * Asks the model for a draft, once.
  * @param request The request.
  * @param provider The key and the model, from the configuration.
- * @param provider.apiKey The key.
- * @param provider.model The model.
- * @returns The text; null when the model refused, was cut, was too slow or could not be reached.
+ * @returns The text; null when there is none to use.
  */
-export async function askDraft(request: DraftRequest, provider: { apiKey: string, model: string }): Promise<DraftedText | null> {
-  try {
-    // Never again by itself: each request may be billed, and counts in the cap of the day.
-    // The address and the log are written here, or variables of the machine would choose them.
-    const client = new Anthropic({ apiKey: provider.apiKey, baseURL: 'https://api.anthropic.com', logLevel: 'off', timeout: DRAFT_TIMEOUT, maxRetries: 0 })
-    const reply = await client.beta.messages.create({
-      model: provider.model,
-      max_tokens: DRAFT_TOKENS,
-      system: request.system,
-      messages: [{ role: 'user', content: request.message }],
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: ANSWER_SCHEMA } },
-      // An offer refused by mistake goes to the model the provider names for it, inside the same request.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-    })
-    // Anything else was refused or cut.
-    if (reply.stop_reason !== 'end_turn') throw new Error(`stopped: ${reply.stop_reason}`)
-    const written = reply.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
-    const { subject, ...parts } = answer.parse(JSON.parse(written))
+export const askDraft = (request: ModelRequest, provider: ModelProvider): Promise<DraftedText | null> =>
+  askModel(request, { schema: ANSWER_SCHEMA, purpose: 'letter' }, provider, (blocks) => {
+    const { subject, ...parts } = answer.parse(JSON.parse(finalText(blocks)))
     return { subject, paragraphs: LETTER_PARTS.map(part => parts[part]) }
-  }
-  catch (error) {
-    // The kind only: a message may quote the offer or the draft (Spec 26, “Security and personal data”).
-    const { name, status } = error as { name?: string, status?: number }
-    const stop = error instanceof Error && error.message.startsWith('stopped: ') ? error.message : ''
-    console.error('[letter] no draft:', [error?.constructor?.name ?? name, status, stop].filter(Boolean).join(' '))
-    return null
-  }
-}
+  })

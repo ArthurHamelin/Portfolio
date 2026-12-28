@@ -1,36 +1,45 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { applicationContacts, applications, auditLog, contacts, letters } from '../database/schema'
+import type { AuditAction } from '../../shared/admin/vocabulary'
 import { useDatabase } from '../utils/database'
 import type { Transaction } from './applicationPeople'
 import { insertAuditEntry } from './audit'
 import { holdSignIns } from './signIns'
 
-// The first drafts by the language model (Spec 26): what a request is made of, and how many left today.
+// The requests to the language model (Specs 23 and 26): what a first draft is made of, and how many left today.
 
-/** The drafts of today, in Paris. The audit log counts them: nobody can take an entry out of it. */
-const draftsOfToday = and(
-  eq(auditLog.action, 'letter.drafted'), eq(auditLog.result, 'ok'),
+/** What the model is asked for, as the audit log names it. */
+export type ModelAction = Extract<AuditAction, 'letter.drafted' | 'cv.tailored'>
+
+/**
+ * Finds the requests of today, in Paris. The audit log counts them: nobody can take an entry out of it.
+ * @param action What was asked.
+ * @returns The condition.
+ */
+const askedToday = (action: ModelAction) => and(
+  eq(auditLog.action, action), eq(auditLog.result, 'ok'),
   sql`${auditLog.createdAt} >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'`,
 )
 
 /**
- * Counts the drafts asked for today.
+ * Counts what the model was asked for today.
+ * @param action What was asked.
  * @param database The transaction that reads them, if any.
  * @returns Their number.
  */
-export const countDrafts = (database: Transaction | ReturnType<typeof useDatabase> = useDatabase()): Promise<number> => database.$count(auditLog, draftsOfToday)
+export const countDrafts = (action: ModelAction, database: Transaction | ReturnType<typeof useDatabase> = useDatabase()): Promise<number> => database.$count(auditLog, askedToday(action))
 
 /**
- * Takes one of the drafts of the day, before the model is asked. One at a time holds the ways to sign in, as for the e-mails
+ * Takes one of the requests of the day, before the model is asked. One at a time holds the ways to sign in, as for the e-mails
  * (`reserveSending`), so that two requests at once cannot both take the last one.
  * @param entry What the audit log keeps of it, never its content.
  * @param cap The most in a day.
  * @returns False when none is left.
  */
-export async function reserveDraft(entry: typeof auditLog.$inferInsert, cap: number): Promise<boolean> {
+export async function reserveDraft(entry: typeof auditLog.$inferInsert & { action: ModelAction }, cap: number): Promise<boolean> {
   return useDatabase().transaction(async (transaction) => {
     await holdSignIns(transaction)
-    if (await countDrafts(transaction) >= cap) return false
+    if (await countDrafts(entry.action, transaction) >= cap) return false
     await insertAuditEntry(entry, transaction)
     return true
   })
@@ -65,3 +74,10 @@ export async function markReviewed(id: string, reviewed: boolean, readAt: Date):
     .where(and(eq(letters.id, id), eq(letters.draftedByModel, true), sql`date_trunc('milliseconds', ${letters.updatedAt}) = ${readAt.toISOString()}::timestamptz`))
     .returning({ id: letters.id })).length > 0
 }
+
+/**
+ * Reads the whole contact book, whose names must not leave with an offer.
+ * @returns The people. Without an application, only their whole names are looked for.
+ */
+export const readPeople = async () => (await useDatabase().select({ firstName: contacts.firstName, lastName: contacts.lastName }).from(contacts))
+  .map(person => ({ ...person, isConcerned: false }))
