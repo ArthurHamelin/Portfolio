@@ -586,7 +586,7 @@ skills:
   - id: japa
     category: quality
     label: "Japa"
-    # Arthur wrote "jamais.dev", 2026-12-29: read as japa.dev, next to Lucid, by the authors of AdonisJS.
+    # Arthur wrote "jamais.dev", 2026-12-29, and confirmed it is japa.dev.
     blurb: { fr: "Le framework de tests de Node.js, celui d’AdonisJS.", en: "The testing framework for Node.js, the one of AdonisJS." }
     icon: japa
   - id: phpunit
@@ -655,6 +655,12 @@ skills:
     label: "DCP"
     blurb: { fr: "Les données à caractère personnel : les repérer et les protéger, selon le RGPD.", en: "Personal data: finding it and protecting it, under the GDPR." }
     icon: dcp
+  - id: gdpr
+    category: security
+    label: "RGPD / GDPR"
+    blurb: { fr: "Collecter le moins de données possible, dire pourquoi et pour combien de temps, comme sur ce site.", en: "Collecting as little data as possible, saying why and for how long, as on this site." }
+    icon: gdpr
+    projects: [portfolio]
   - id: jira
     category: project-management
     label: "Jira"
@@ -824,6 +830,16 @@ skills:
     blurb: { fr: "Pour échanger en direct avec la CNC de mon père, et commander à distance une borne de visio.", en: "For talking live with my father’s CNC, and controlling a video-conferencing kiosk remotely." }
     icon: websocket
     projects: [ecran-cnc, meet-kiosk]
+  - id: ssr
+    category: architecture
+    label: "SSR"
+    blurb: { fr: "Le rendu côté serveur : la page arrive déjà écrite, plus vite lisible et mieux référencée.", en: "Server-side rendering: the page arrives already written, readable sooner and easier to index." }
+    icon: ssr
+  - id: csr
+    category: architecture
+    label: "CSR"
+    blurb: { fr: "Le rendu côté navigateur : l’application se dessine sur place, pratique derrière une connexion.", en: "Client-side rendering: the application draws itself in the browser, handy behind a sign-in." }
+    icon: csr
   - id: pwa
     category: architecture
     label: "PWA"
