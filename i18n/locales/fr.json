@@ -114,7 +114,7 @@
     "keywordList": "Mots clés : {list}",
     "callKind": "Prochaine escale",
     "callTitle": "Et si je faisais escale chez vous ?",
-    "callLine": "Pour un poste ou une mission de chef de projet IT.",
+    "callLine": "Comme chef de projet, product owner ou développeur.",
     "sector": "Secteur : {sector}"
   },
   "projectGrid": {
@@ -385,7 +385,7 @@
   },
   "seo": {
     "title": "{name} — {role} à {location}",
-    "description": "{name}, {role} à {location}, formé à Polytech Nantes (data et IA) : mon parcours, mes projets et mes outils, du besoin à la mise en production.",
+    "description": "{name}, {role} à {location}, formé à Polytech Nantes (data et IA). Je cherche un poste de chef de projet, product owner ou développeur.",
     "imageAlt": "Arthur Hamelin, son bateau et la traversée de son parcours"
   }
 }
