@@ -25,4 +25,4 @@ host:
 # To set to true, with a new `updated` date, in the release that opens the private area (issue 263), not before.
 outreach: false
 # The date of the last change to the legal notice's text, shown at its top.
-updated: "2026-12-24"
+updated: "2026-12-28"
