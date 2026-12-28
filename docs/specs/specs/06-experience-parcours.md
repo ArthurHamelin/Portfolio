@@ -3,6 +3,11 @@
 ## Final need
 Present Arthur’s path (education + experience) clearly, from **one single, simple data source** that feeds the boat scene (Spec 04), the step list under it, and the structured data read by search engines. Adding or removing a step means editing **one entry in one file**, nothing else.
 
+## Key sentence (Must, Arthur 2026-12-28, decision 134)
+- Under the last card, the path section ends on his key sentence, which says what the steps add up to: “Vous ne recrutez pas juste un dev, mais une personnalité qui code comme un dev, pilote comme un chef de projet et ose comme un entrepreneur.” The French wording is his choice; the English one is a translation to confirm.
+- It lives in `content/profile.yaml` (`pitch`), one text per locale. It is a paragraph, not a heading, in the titles’ typeface, centred, larger than any running text; it is part of the static HTML and needs no JavaScript.
+- **Recommendation:** this place, between the path and the projects. It is visible without touching the scene, whose first screen has no room left on a phone (Spec 03).
+
 ## Data model (Must)
 One file, `content/path.yaml`. No second list, no cross-file references to keep in sync. It feeds the boat scene (Spec 04), the step list, the step modal and the structured data (see Semantic web below).
 

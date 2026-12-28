@@ -941,6 +941,8 @@ body{margin:0;background:#ffffff}
 
 /* titres : la police choisie */
 .title,.idn,.dt,.pj-t,.er-w .title,.pj-fg strong,.ft-h{font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl)}
+.pitch{box-sizing:border-box;max-width:54rem;margin:0 auto;padding:0 1rem 3.75rem;color:var(--hi);font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl);font-size:calc(clamp(1.625rem,3.4vw,2.5rem) * var(--fts));line-height:1.2;text-align:center;text-wrap:balance}
+@media (min-width:40rem){.pitch{padding-bottom:5rem}}
 .title{font-size:calc(clamp(2.25rem,4.6vw,3.5rem) * var(--fts));line-height:1.04;margin:0 0 .9rem}
 .idn{font-size:calc(clamp(2.4rem,11.5vw,3.5rem) * var(--fts));line-height:1;letter-spacing:var(--ftl)}
 @media (min-width:75rem){.idn{font-size:calc(clamp(3rem,5vw,4.25rem) * var(--fts))}}
