@@ -11,9 +11,9 @@ test.describe('without JavaScript', () => {
   test('every group and tool is readable in the static HTML', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('#skills')
-    await expect(section.locator('h3')).toHaveText(['Langages', 'Frameworks', 'Données', 'DevOps et outils', 'Cloud et hébergement', 'Qualité et sécurité', 'Gestion de projet et conception', 'IA', 'Électronique et modélisation 3D', 'Architecture et méthodes'])
+    await expect(section.locator('h3')).toHaveText(['Langages', 'Frameworks', 'Bases de données et messages', 'DevOps et outils', 'Cloud et hébergement', 'Services AWS', 'Réseau et supervision', 'Analyse de données', 'Tests et qualité', 'Sécurité', 'Gestion de projet et collaboration', 'IA', 'Électronique et modélisation 3D', 'Architecture et API', 'Conception et méthodes'])
     // Every tool is in the HTML for search engines (decision 76), its sentence too.
-    await expect(section.locator('.skill__tile')).toHaveCount(117)
+    await expect(section.locator('.skill__tile')).toHaveCount(142)
     for (const tool of await section.locator('.skill').all()) {
       const name = await tool.locator('.skill__tile').textContent()
       expect((await tool.textContent())!.length).toBeGreaterThan(name!.length + 10)
@@ -51,10 +51,10 @@ test('every tool shows at once, its mark behind a skeleton until their image is 
   // Not gotoHydrated: WebKit asks for the image with the page, whose load event would wait for it.
   await page.goto('/', { waitUntil: 'commit' })
   const section = page.locator('#skills')
-  await expect(section.locator('.skill__tile')).toHaveCount(117)
+  await expect(section.locator('.skill__tile')).toHaveCount(142)
   await expect(section.getByRole('button', { name: /Voir tous les outils/ })).toHaveCount(0)
   await section.scrollIntoViewIfNeeded()
-  await expect(section.locator('.skill__tile--waiting')).toHaveCount(117)
+  await expect(section.locator('.skill__tile--waiting')).toHaveCount(142)
   release(undefined)
   await expect(section.locator('.skill__tile--waiting')).toHaveCount(0)
   // ub-mode has no free mark: its initials.
@@ -66,7 +66,7 @@ test('the tools show their initials when the image of the marks fails', async ({
   await gotoHydrated(page, '/')
   const section = page.locator('#skills')
   await section.scrollIntoViewIfNeeded()
-  await expect(section.locator('.skill__tile[data-initials]')).toHaveCount(117)
+  await expect(section.locator('.skill__tile[data-initials]')).toHaveCount(142)
   await expect(section.locator('.skill__tile--waiting')).toHaveCount(0)
 })
 

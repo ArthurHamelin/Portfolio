@@ -12,14 +12,19 @@
   "groups": {
     "languages": "Langages",
     "frameworks": "Frameworks",
-    "data": "Données",
+    "databases": "Bases de données et messages",
     "devops": "DevOps et outils",
     "cloud": "Cloud et hébergement",
-    "quality": "Qualité et sécurité",
-    "project-management": "Gestion de projet et conception",
+    "aws": "Services AWS",
+    "network": "Réseau et supervision",
+    "analytics": "Analyse de données",
+    "quality": "Tests et qualité",
+    "security": "Sécurité",
+    "project-management": "Gestion de projet et collaboration",
     "ai": "IA",
     "electronics": "Électronique et modélisation 3D",
-    "architecture": "Architecture et méthodes"
+    "architecture": "Architecture et API",
+    "methods": "Conception et méthodes"
   },
   "continued": "{title} (suite)",
   "present": "aujourd’hui",
