@@ -93,6 +93,9 @@ function unpin() {
     <p class="skills__lead">
       {{ t('skillSection.lead') }}
     </p>
+    <p class="skills__note">
+      {{ t('skillSection.note') }}
+    </p>
     <div class="skills__groups">
       <section
         v-for="(group, groupIndex) in groups"

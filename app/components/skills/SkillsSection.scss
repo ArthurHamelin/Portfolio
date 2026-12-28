@@ -14,6 +14,15 @@
   @include section-lead;
 }
 
+// Darker and bolder than the catchphrase above it: Arthur wants it noticed before the tools (decision 126).
+.skills__note {
+  @include section-lead;
+
+  margin-top: -0.75rem;
+  color: var(--ui-text-highlighted);
+  font-weight: 600;
+}
+
 .skills__groups {
   display: grid;
   gap: 0.75rem;
