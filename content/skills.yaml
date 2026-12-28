@@ -1,8 +1,9 @@
 # Tools of Spec 07, grouped as in the mockup (v8). Sentences and dates come from Arthur's interview of 2026-12-21, his
 # CVs and his repositories. A tool without `since` was used briefly, or its start is not known.
-# Order matters: groups and tools show in this order, the tools of one kind side by side (decision 127), their marks
-# loading group by group behind a skeleton (decision 76). The thirteen tools Arthur picked on 2026-12-28 (decision 130)
-# take their sentences from projects.yaml; PHPUnit and Cypher say what the tool is.
+# Order matters: groups and tools show in this order, the tools of one kind side by side (decisions 127 and
+# 135), their marks loading group by group behind a skeleton (decision 76). The thirteen tools Arthur picked on 2026-12-28 (decision 130)
+# take their sentences from projects.yaml; those of 2026-12-28 evening (decision 135) say what the tool is
+# where he has not said how he used it.
 skills:
   - id: typescript
     category: languages
@@ -45,13 +46,6 @@ skills:
     label: "GraphQL"
     blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
     icon: graphql
-  - id: cypher
-    category: languages
-    label: "Cypher"
-    blurb: { fr: "Le langage de requête de Neo4j, pour interroger des graphes.", en: "The query language of Neo4j, for querying graphs." }
-    icon: cypher
-  # Arthur, 2026-12-24: HTML, CSS, SCSS and Less "chacun individuellement". SCSS and Less: what the tool is, his use
-  # is his to give.
   - id: html
     category: languages
     label: "HTML"
@@ -103,6 +97,12 @@ skills:
     icon: kotlin
     since: "2022"
     projects: [studies]
+  - id: swift
+    category: languages
+    label: "Swift"
+    # Arthur, 2026-12-28: "dit touché un peitt peu mais pas maitrisé".
+    blurb: { fr: "Le langage d’Apple : j’y ai touché un petit peu, sans le maîtriser.", en: "Apple’s language: I have tried it a little, without mastering it." }
+    icon: swift
   - id: csharp
     category: languages
     label: "C#"
@@ -166,6 +166,22 @@ skills:
     label: "Next.js"
     blurb: { fr: "Le framework React du rendu côté serveur.", en: "The React framework for server-side rendering." }
     icon: nextjs
+  - id: stimulus
+    category: frameworks
+    label: "Stimulus"
+    blurb: { fr: "Le petit framework JavaScript qui anime le HTML rendu par le serveur.", en: "The small JavaScript framework that brings server-rendered HTML to life." }
+    icon: stimulus
+  - id: swiftui
+    category: frameworks
+    label: "SwiftUI"
+    blurb: { fr: "Les interfaces d’Apple en Swift : j’y ai touché un petit peu, sans maîtriser.", en: "Apple’s interfaces in Swift: I have tried it a little, without mastering it." }
+    icon: swiftui
+  - id: maplibre
+    category: frameworks
+    label: "MapLibre"
+    blurb: { fr: "La carte de RunningMap, sur un fond OpenStreetMap.", en: "The map of RunningMap, on an OpenStreetMap basemap." }
+    icon: maplibre
+    projects: [runningmap]
   - id: nodejs
     category: frameworks
     label: "Node.js"
@@ -211,14 +227,8 @@ skills:
     icon: tauri
     since: "2025-12"
     projects: [setai]
-  - id: maplibre
-    category: frameworks
-    label: "MapLibre"
-    blurb: { fr: "La carte de RunningMap, sur un fond OpenStreetMap.", en: "The map of RunningMap, on an OpenStreetMap basemap." }
-    icon: maplibre
-    projects: [runningmap]
   - id: postgresql
-    category: data
+    category: databases
     label: "PostgreSQL"
     blurb: { fr: "La base de données de MonOrga.", en: "The database of MonOrga." }
     icon: postgresql
@@ -226,98 +236,62 @@ skills:
     projects: [monorga]
   # Arthur, 2026-12-28 (decision 128): "Rajoute PostGis aussi a lifesapnning et enedis".
   - id: postgis
-    category: data
+    category: databases
     label: "PostGIS"
     blurb: { fr: "Les données géographiques dans PostgreSQL, pour Lifespanning à Miami et chez Enedis.", en: "Geographic data in PostgreSQL, for Lifespanning in Miami and at Enedis." }
     icon: postgis
     projects: [lifespanning, runningmap]
   - id: sqlite
-    category: data
+    category: databases
     label: "SQLite"
     blurb: { fr: "Le stockage local de RunningMap, sur le téléphone.", en: "The local storage of RunningMap, on the phone." }
     icon: sqlite
     projects: [runningmap]
+  - id: sqlcipher
+    category: databases
+    label: "SQLCipher"
+    blurb: { fr: "SQLite, avec un fichier de base entièrement chiffré.", en: "SQLite, with a fully encrypted database file." }
+    icon: sqlcipher
   - id: supabase
-    category: data
+    category: databases
     label: "Supabase"
     # Arthur, 2026-12-22: "Rajoute railway, supabase Scaleway", then "supabase projet perso" (which project: his to say). Dates are his to give.
     blurb: { fr: "La base de données d’un projet personnel.", en: "The database of a personal project." }
     icon: supabase
   # Arthur, 2026-12-24: "MangoDB, S3". What the tool is: his use is his to give.
   - id: mongodb
-    category: data
+    category: databases
     label: "MongoDB"
     blurb: { fr: "La base de données orientée documents.", en: "The document database." }
     icon: mongodb
   - id: neo4j
-    category: data
+    category: databases
     label: "Neo4j"
     blurb: { fr: "Les bases de données en graphe, vues à Polytech.", en: "Graph databases, studied at Polytech." }
     icon: neo4j
   # Arthur, 2026-12-28 (decision 128): "Rajoute OpenSearch et Logdy". What each one is: his use is his to give.
   - id: opensearch
-    category: data
+    category: databases
     label: "OpenSearch"
     blurb: { fr: "Le moteur de recherche et d’analyse open source.", en: "The open-source search and analytics engine." }
     icon: opensearch
-  - id: normal-forms
-    category: data
-    label: "3NF / BCNF"
-    blurb: { fr: "Les formes normales qui évitent la redondance dans une base relationnelle.", en: "The normal forms that keep redundancy out of a relational database." }
-    icon: normal-forms
-  - id: medallion
-    category: data
-    label: "Medallion architecture"
-    blurb: { fr: "Bronze, silver, gold : les trois couches de mon projet DataOps.", en: "Bronze, silver, gold: the three layers of my DataOps project." }
-    icon: medallion
-    projects: [studies]
   - id: redis
-    category: data
+    category: databases
     label: "Redis"
     blurb: { fr: "Cache et files de traitement de SetAi.", en: "SetAi’s cache and processing queues." }
     icon: redis
     projects: [setai]
   # Arthur, 2026-12-28 (decision 124): "pour me former à polytech et projet perso".
   - id: rabbitmq
-    category: data
+    category: databases
     label: "RabbitMQ"
     blurb: { fr: "Pour me former aux files de messages, à Polytech et en projet perso.", en: "For learning message queues, at Polytech and in a personal project." }
     icon: rabbitmq
-  - id: s3
-    category: data
-    label: "S3"
-    blurb: { fr: "Le stockage objet, compatible chez la plupart des hébergeurs.", en: "Object storage, compatible across most hosts." }
-    icon: s3
-  - id: snowflake
-    category: data
-    label: "Snowflake"
-    blurb: { fr: "L’entrepôt de données de mon projet DataOps.", en: "The data warehouse of my DataOps project." }
-    icon: snowflake
-    projects: [studies]
-  - id: duckdb
-    category: data
-    label: "DuckDB"
-    blurb: { fr: "Explorer et croiser des fichiers de données, à Polytech puis au travail.", en: "Exploring and joining data files, at Polytech and then at work." }
-    icon: duckdb
-  - id: dbt
-    category: data
-    label: "dbt"
-    blurb: { fr: "Transformer les données par couches, du brut au rapport.", en: "Transforming data layer by layer, from raw to report." }
-    icon: dbt
-    since: "2025-05"
-    projects: [studies]
-  - id: spark
-    category: data
-    label: "Spark"
-    blurb: { fr: "Le traitement de données distribué, vu à Polytech.", en: "Distributed data processing, studied at Polytech." }
-    icon: spark
-  - id: evidence
-    category: data
-    label: "Evidence"
-    blurb: { fr: "Des rapports écrits en SQL et en Markdown.", en: "Reports written in SQL and Markdown." }
-    icon: evidence
-    since: "2025-05"
-    projects: [studies]
+  - id: normal-forms
+    category: databases
+    label: "3NF / BCNF"
+    blurb: { fr: "Les formes normales qui évitent la redondance dans une base relationnelle.", en: "The normal forms that keep redundancy out of a relational database." }
+    icon: normal-forms
   - id: docker
     category: devops
     label: "Docker"
@@ -380,42 +354,12 @@ skills:
     blurb: { fr: "Les tâches de RunningMap et de ce site, enchaînées et mises en cache.", en: "The tasks of RunningMap and of this site, chained and cached." }
     icon: turborepo
     projects: [runningmap, portfolio]
-  - id: nginx
+  - id: bruno
     category: devops
-    label: "Nginx"
-    blurb: { fr: "Le serveur web et reverse proxy devant mes applications.", en: "The web server and reverse proxy in front of my applications." }
-    icon: nginx
-  # Arthur, 2026-12-24: Caddy and Nginx, Prometheus and Grafana, each on its own tile.
-  - id: caddy
-    category: devops
-    label: "Caddy"
-    blurb: { fr: "Servir mes applications, avec FrankenPHP pour Symfony.", en: "Serving my applications, with FrankenPHP for Symfony." }
-    icon: caddy
-  - id: traefik
-    category: devops
-    label: "Traefik"
-    # Arthur, 2026-12-22: "Rajoute aussi traefik". The sentence says what the tool is (no source yet on his use); dates are his to give.
-    blurb: { fr: "Le reverse proxy qui route le trafic vers les conteneurs.", en: "The reverse proxy that routes traffic to containers." }
-    icon: traefik
-  - id: prometheus
-    category: devops
-    label: "Prometheus"
-    blurb: { fr: "Les métriques de la marketplace, à Miami.", en: "The marketplace’s metrics, in Miami." }
-    icon: prometheus
-    since: "2025-09"
-    projects: [lifespanning]
-  - id: grafana
-    category: devops
-    label: "Grafana"
-    blurb: { fr: "Les tableaux de bord de supervision de la marketplace, à Miami.", en: "The marketplace’s monitoring dashboards, in Miami." }
-    icon: grafana
-    since: "2025-09"
-    projects: [lifespanning]
-  - id: logdy
-    category: devops
-    label: "Logdy"
-    blurb: { fr: "Lire et filtrer des logs en direct dans le navigateur.", en: "Reading and filtering logs live in the browser." }
-    icon: logdy
+    label: "Bruno"
+    blurb: { fr: "Pour documenter et tester les routes de mes API.", en: "For documenting and testing the routes of my APIs." }
+    icon: bruno
+    projects: [setai, lifespanning]
   - id: aws
     category: cloud
     label: "AWS"
@@ -464,6 +408,151 @@ skills:
     # Arthur, 2026-12-22. The sentence says what the tool is, not what he did with it (no source yet); dates are his to give.
     blurb: { fr: "La plateforme pour déployer des applications et leurs bases.", en: "The platform for deploying apps and their databases." }
     icon: railway
+  - id: aws-ec2
+    category: aws
+    label: "EC2"
+    blurb: { fr: "Les serveurs virtuels d’AWS.", en: "The virtual servers of AWS." }
+    icon: aws-ec2
+  - id: aws-ecs
+    category: aws
+    label: "ECS"
+    blurb: { fr: "Les conteneurs de MonOrga, lancés et surveillés par AWS.", en: "The containers of MonOrga, run and watched by AWS." }
+    icon: aws-ecs
+    projects: [monorga]
+  - id: aws-ecr
+    category: aws
+    label: "ECR"
+    blurb: { fr: "Le registre des images Docker de MonOrga.", en: "The registry of MonOrga’s Docker images." }
+    icon: aws-ecr
+    projects: [monorga]
+  - id: aws-rds
+    category: aws
+    label: "RDS"
+    blurb: { fr: "La base de données de MonOrga, gérée par AWS.", en: "The database of MonOrga, managed by AWS." }
+    icon: aws-rds
+    projects: [monorga]
+  - id: s3
+    category: aws
+    label: "S3"
+    blurb: { fr: "Le stockage objet, compatible chez la plupart des hébergeurs.", en: "Object storage, compatible across most hosts." }
+    icon: s3
+  - id: aws-ebs
+    category: aws
+    label: "EBS"
+    blurb: { fr: "Les disques attachés aux serveurs EC2.", en: "The disks attached to EC2 servers." }
+    icon: aws-ebs
+  - id: aws-efs
+    category: aws
+    label: "EFS"
+    blurb: { fr: "Un système de fichiers partagé entre plusieurs machines.", en: "A file system shared between several machines." }
+    icon: aws-efs
+  - id: aws-elb
+    category: aws
+    label: "ELB"
+    blurb: { fr: "Répartir le trafic entre plusieurs serveurs.", en: "Spreading traffic over several servers." }
+    icon: aws-elb
+  - id: aws-alb
+    category: aws
+    label: "ALB"
+    blurb: { fr: "Le répartiteur de charge HTTP : il route selon le domaine ou le chemin.", en: "The HTTP load balancer: it routes by domain or path." }
+    icon: aws-alb
+  - id: aws-cloudfront
+    category: aws
+    label: "CloudFront"
+    blurb: { fr: "Le CDN d’AWS : le contenu servi au plus près du visiteur.", en: "The CDN of AWS: content served close to the visitor." }
+    icon: aws-cloudfront
+  - id: aws-waf
+    category: aws
+    label: "WAF"
+    blurb: { fr: "Le pare-feu qui filtre les requêtes web malveillantes.", en: "The firewall that filters malicious web requests." }
+    icon: aws-waf
+  - id: aws-secrets-manager
+    category: aws
+    label: "Secrets Manager"
+    blurb: { fr: "Garder les mots de passe et les clés hors du code.", en: "Keeping passwords and keys out of the code." }
+    icon: aws-secrets-manager
+  - id: aws-cloudwatch
+    category: aws
+    label: "CloudWatch"
+    blurb: { fr: "Les logs, les métriques et les alertes d’AWS.", en: "The logs, metrics and alerts of AWS." }
+    icon: aws-cloudwatch
+  - id: nginx
+    category: network
+    label: "Nginx"
+    blurb: { fr: "Le serveur web et reverse proxy devant mes applications.", en: "The web server and reverse proxy in front of my applications." }
+    icon: nginx
+  # Arthur, 2026-12-24: Caddy and Nginx, Prometheus and Grafana, each on its own tile.
+  - id: caddy
+    category: network
+    label: "Caddy"
+    blurb: { fr: "Servir mes applications, avec FrankenPHP pour Symfony.", en: "Serving my applications, with FrankenPHP for Symfony." }
+    icon: caddy
+  - id: traefik
+    category: network
+    label: "Traefik"
+    # Arthur, 2026-12-22: "Rajoute aussi traefik". The sentence says what the tool is (no source yet on his use); dates are his to give.
+    blurb: { fr: "Le reverse proxy qui route le trafic vers les conteneurs.", en: "The reverse proxy that routes traffic to containers." }
+    icon: traefik
+  - id: wireshark
+    category: network
+    label: "Wireshark"
+    blurb: { fr: "Capturer et lire les échanges d’un réseau, paquet par paquet.", en: "Capturing and reading network traffic, packet by packet." }
+    icon: wireshark
+  - id: prometheus
+    category: network
+    label: "Prometheus"
+    blurb: { fr: "Les métriques de la marketplace, à Miami.", en: "The marketplace’s metrics, in Miami." }
+    icon: prometheus
+    since: "2025-09"
+    projects: [lifespanning]
+  - id: grafana
+    category: network
+    label: "Grafana"
+    blurb: { fr: "Les tableaux de bord de supervision de la marketplace, à Miami.", en: "The marketplace’s monitoring dashboards, in Miami." }
+    icon: grafana
+    since: "2025-09"
+    projects: [lifespanning]
+  - id: logdy
+    category: network
+    label: "Logdy"
+    blurb: { fr: "Lire et filtrer des logs en direct dans le navigateur.", en: "Reading and filtering logs live in the browser." }
+    icon: logdy
+  - id: snowflake
+    category: analytics
+    label: "Snowflake"
+    blurb: { fr: "L’entrepôt de données de mon projet DataOps.", en: "The data warehouse of my DataOps project." }
+    icon: snowflake
+    projects: [studies]
+  - id: duckdb
+    category: analytics
+    label: "DuckDB"
+    blurb: { fr: "Explorer et croiser des fichiers de données, à Polytech puis au travail.", en: "Exploring and joining data files, at Polytech and then at work." }
+    icon: duckdb
+  - id: dbt
+    category: analytics
+    label: "dbt"
+    blurb: { fr: "Transformer les données par couches, du brut au rapport.", en: "Transforming data layer by layer, from raw to report." }
+    icon: dbt
+    since: "2025-05"
+    projects: [studies]
+  - id: spark
+    category: analytics
+    label: "Spark"
+    blurb: { fr: "Le traitement de données distribué, vu à Polytech.", en: "Distributed data processing, studied at Polytech." }
+    icon: spark
+  - id: evidence
+    category: analytics
+    label: "Evidence"
+    blurb: { fr: "Des rapports écrits en SQL et en Markdown.", en: "Reports written in SQL and Markdown." }
+    icon: evidence
+    since: "2025-05"
+    projects: [studies]
+  - id: medallion
+    category: analytics
+    label: "Medallion architecture"
+    blurb: { fr: "Bronze, silver, gold : les trois couches de mon projet DataOps.", en: "Bronze, silver, gold: the three layers of my DataOps project." }
+    icon: medallion
+    projects: [studies]
   - id: playwright
     category: quality
     label: "Playwright"
@@ -480,35 +569,68 @@ skills:
   - id: phpunit
     category: quality
     label: "PHPUnit"
-    blurb: { fr: "Le framework de tests unitaires de PHP.", en: "The unit testing framework of PHP." }
+    blurb: { fr: "Les tests de tous mes projets PHP, à Lifespanning et chez Enedis.", en: "The tests of all my PHP projects, at Lifespanning and at Enedis." }
     icon: phpunit
-  - id: bruno
-    category: quality
-    label: "Bruno"
-    blurb: { fr: "Pour documenter et tester les routes de mes API.", en: "For documenting and testing the routes of my APIs." }
-    icon: bruno
-    projects: [setai, lifespanning]
+    projects: [lifespanning]
   - id: sonarqube
     category: quality
     label: "SonarQube"
     blurb: { fr: "Pour suivre la qualité du code de mes projets, à chaque version.", en: "For tracking the code quality of my projects, at every version." }
     icon: sonarqube
-  - id: checkmarx
+  - id: accessibility
     category: quality
+    label: "Accessibility"
+    blurb: { fr: "Ce site : navigation au clavier, lecteurs d’écran et réglages d’affichage.", en: "This site: keyboard navigation, screen readers and display settings." }
+    icon: accessibility
+    projects: [portfolio]
+  - id: eco-design
+    category: quality
+    label: "Eco-design"
+    blurb: { fr: "Ce site : une page légère et des budgets de performance vérifiés à chaque version.", en: "This site: a light page and performance budgets checked at every version." }
+    icon: eco-design
+    projects: [portfolio]
+  - id: owasp-top-10
+    category: security
+    label: "OWASP Top 10"
+    blurb: { fr: "Les dix familles de failles web les plus critiques, à vérifier dans chaque projet.", en: "The ten most critical families of web vulnerabilities, to check in every project." }
+    icon: owasp
+  - id: checkmarx
+    category: security
     label: "Checkmarx"
     blurb: { fr: "Pour chercher les failles dans le code avant la mise en production.", en: "For finding security flaws in the code before it goes to production." }
     icon: checkmarx
+  - id: trivy
+    category: security
+    label: "Trivy"
+    blurb: { fr: "Chercher les failles et les réglages risqués, comme dans le Terraform de ce site.", en: "Looking for vulnerabilities and risky settings, as in the Terraform of this site." }
+    icon: trivy
+    projects: [portfolio]
+  - id: keycloak
+    category: security
+    label: "Keycloak"
+    blurb: { fr: "Le serveur open source de connexion unique et de gestion des comptes.", en: "The open source server for single sign-on and account management." }
+    icon: keycloak
   - id: oidc
-    category: quality
+    category: security
     label: "OIDC / Entra ID"
     blurb: { fr: "La connexion unique des applications d’entreprise.", en: "Single sign-on for business applications." }
     icon: oidc
   - id: passkeys
-    category: quality
+    category: security
     label: "Passkeys / WebAuthn"
     blurb: { fr: "La connexion sans mot de passe de CashBah.", en: "The passwordless sign-in of CashBah." }
     icon: passkeys
     projects: [cashba]
+  - id: dcp
+    category: security
+    label: "DCP"
+    blurb: { fr: "Les données à caractère personnel : les repérer et les protéger, selon le RGPD.", en: "Personal data: finding it and protecting it, under the GDPR." }
+    icon: dcp
+  - id: icp
+    category: security
+    label: "ICP"
+    blurb: { fr: "L’infrastructure à clés publiques : des certificats pour prouver une identité et chiffrer.", en: "Public key infrastructure: certificates to prove an identity and encrypt." }
+    icon: icp
   - id: jira
     category: project-management
     label: "Jira"
@@ -519,6 +641,16 @@ skills:
     label: "Confluence"
     blurb: { fr: "La documentation du projet, tenue à jour avec le code.", en: "Project documentation, kept up to date with the code." }
     icon: confluence
+  - id: slack
+    category: project-management
+    label: "Slack"
+    blurb: { fr: "Les échanges de l’équipe, par sujet.", en: "Team conversations, by topic." }
+    icon: slack
+  - id: office
+    category: project-management
+    label: "Office suite"
+    blurb: { fr: "Word, Excel et PowerPoint, pour les documents, les tableaux et les présentations.", en: "Word, Excel and PowerPoint, for documents, spreadsheets and presentations." }
+    icon: office
   - id: figma
     category: project-management
     label: "Figma"
@@ -559,6 +691,11 @@ skills:
     blurb: { fr: "Une méthode agile où des agents d’IA tiennent les rôles de l’équipe.", en: "An agile method where AI agents play the team's roles." }
     icon: bmad
   # Arthur, 2026-12-24 (issue 201): "En IA tu peut rajouter MCP, BMAD Mehtod". Neutral sentences until he says where he used them.
+  - id: crewai
+    category: ai
+    label: "CrewAI"
+    blurb: { fr: "Faire travailler ensemble plusieurs agents d’IA, chacun avec son rôle.", en: "Getting several AI agents to work together, each with its role." }
+    icon: crewai
   - id: mcp
     category: ai
     label: "MCP"
@@ -670,39 +807,33 @@ skills:
     icon: pwa
     projects: [cashba]
   - id: ddd
-    category: architecture
+    category: methods
     label: "DDD"
     blurb: { fr: "Chez Enedis, modéliser le logiciel au plus près du métier et de son vocabulaire.", en: "At Enedis, modelling the software on the business and its vocabulary." }
     icon: ddd
   - id: solid
-    category: architecture
+    category: methods
     label: "SOLID"
     blurb: { fr: "Les cinq principes de la conception orientée objet.", en: "The five principles of object-oriented design." }
     icon: solid
   - id: uml
-    category: architecture
+    category: methods
     label: "UML"
     blurb: { fr: "La conception de mon jeu d’échecs en réseau, au DUT.", en: "The design of my networked chess game, during my DUT." }
     icon: uml
     projects: [studies]
   - id: design-patterns
-    category: architecture
+    category: methods
     label: "Design patterns"
     blurb: { fr: "Singleton, Factory, Builder, Adapter, Decorator, Strategy, Observer, Command, State, Repository et l’injection de dépendances.", en: "Singleton, Factory, Builder, Adapter, Decorator, Strategy, Observer, Command, State, Repository and dependency injection." }
     icon: design-patterns
   - id: tdd
-    category: architecture
+    category: methods
     label: "TDD"
     blurb: { fr: "Écrire le test avant le code, chez Isilog, à Miami et chez Enedis.", en: "Writing the test before the code, at Isilog, at Miami and at Enedis." }
     icon: tdd
   - id: deployment-non-event
-    category: architecture
+    category: methods
     label: "Deployment as a non-event"
     blurb: { fr: "Travailler de façon à ce qu’un déploiement ne soit plus stressant.", en: "Working so that a deployment is no longer stressful." }
     icon: deployment-non-event
-  - id: accessibility
-    category: architecture
-    label: "Accessibility / Eco-design"
-    blurb: { fr: "Ce site : réglages d’accessibilité, page légère et budgets de performance.", en: "This site: accessibility settings, a light page and performance budgets." }
-    icon: accessibility
-    projects: [portfolio]

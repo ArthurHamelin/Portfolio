@@ -145,6 +145,9 @@ function unpin() {
         </ul>
       </section>
     </div>
+    <p class="skills__end">
+      {{ t('skillSection.end') }}
+    </p>
     <!-- One tooltip and one panel for all the tiles, placed on the tile at hand: a pair per tile cost the first load
          a long hydration task (Spec 18). -->
     <LazyUTooltip
