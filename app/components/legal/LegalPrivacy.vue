@@ -77,7 +77,6 @@ const counted = ['Views', 'Origin', 'Cv', 'Mail', 'Project', 'Social'] as const
         <p>{{ t('legal.privacy.countedNote') }}</p>
       </div>
     </div>
-    <p>{{ t('legal.privacy.blocked') }}</p>
   </section>
 </template>
 

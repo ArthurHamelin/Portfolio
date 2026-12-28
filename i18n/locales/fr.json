@@ -257,7 +257,7 @@
       "form": "Aucun formulaire",
       "formText": "« Écrire un e-mail » ouvre votre propre messagerie.",
       "tracking": "Aucun pistage",
-      "trackingText": "La fréquentation est comptée sans cookie ni donnée personnelle."
+      "trackingText": "La fréquentation est comptée sans cookie et sans savoir qui vous êtes."
     },
     "toc": "Sur cette page",
     "publisher": {
@@ -306,8 +306,7 @@
       "countedMail": "le clic sur « Écrire un e-mail »",
       "countedProject": "l’ouverture d’un projet",
       "countedSocial": "le clic vers un réseau",
-      "countedNote": "Avec Umami, sans cookie ni donnée personnelle.",
-      "blocked": "Le site fonctionne de la même façon si cette mesure est bloquée, et il respecte le réglage « Ne pas me pister » de votre navigateur."
+      "countedNote": "Avec Umami, sans cookie. La partie suivante dit comment."
     },
     "cookie": {
       "name": "Nom",
@@ -320,9 +319,39 @@
       "recipient": "Destinataire",
       "recipientText": "Ce site seulement, aucun tiers."
     },
+    "audience": {
+      "title": "La mesure d’audience avec Umami",
+      "intro": "Je compte les visites de ce site avec Umami. Je l’ai réglé pour qu’il ne soit pas intrusif : il ne dépose aucun cookie et ne me dit jamais qui vous êtes.",
+      "what": "Ce que c’est",
+      "whatText": "Un outil de mesure d’audience au code ouvert, édité par Umami Software, Inc. (États-Unis). J’utilise sa version en ligne, Umami Cloud.",
+      "why": "Pourquoi",
+      "whyText": "Savoir combien de personnes passent, d’où elles viennent et ce qu’elles ouvrent, pour améliorer le site. C’est mon intérêt légitime, au sens du RGPD, et le seul usage que j’en fais.",
+      "settings": "Ses réglages",
+      "settingsText": "Le site ne charge aucun script d’Umami. Il lui envoie lui-même les pages vues et les quelques actions listées plus haut, jamais vos défilements ni vos mouvements de souris. Aucune publicité et aucun suivi d’un site à l’autre.",
+      "data": "Ce qu’Umami reçoit",
+      "dataText": "La page vue et celle d’où vous venez, votre langue, la taille de votre écran, votre navigateur et votre adresse IP. Il en déduit le type d’appareil et une localisation approximative.",
+      "ip": "Votre adresse IP",
+      "ipText": "Umami s’en sert pour calculer une empreinte, renouvelée chaque mois, qui évite de compter deux fois le même visiteur. Il ne l’enregistre pas dans les statistiques, mais elle peut figurer un temps dans ses journaux techniques.",
+      "retention": "Durée",
+      "retentionText": "Les statistiques sont gardées six mois.",
+      "recipient": "Destinataires",
+      "recipientText": "Moi, et Umami Software, qui traite ces données pour mon compte et s’engage à ne pas les vendre. Les clauses contractuelles types de la Commission européenne encadrent leur transfert hors d’Europe.",
+      "refuse": "Pour refuser",
+      "refuseText": "Activez « Ne pas me pister » (Do Not Track) ou Global Privacy Control dans votre navigateur : le site n’envoie alors rien à Umami. Il fonctionne aussi de la même façon si vous bloquez cette mesure."
+    },
     "recommendations": {
       "title": "Recommandations",
       "text": "Les noms, rôles, citations et lettres des personnes qui me recommandent sont publiés avec leur accord écrit, sous la forme qu’elles ont choisie. Chacune peut retirer cet accord à tout moment : sa recommandation et sa lettre quittent alors le site sous 30 jours au plus."
+    },
+    "ai": {
+      "title": "L’intelligence artificielle",
+      "intro": "J’ai fait ce site avec Claude, l’IA d’Anthropic.",
+      "made": "Ce qu’elle a fait",
+      "madeText": "Le code a été écrit avec elle. Elle m’a aussi aidé pour les maquettes, les illustrations, les textes et leur traduction.",
+      "mine": "Ce qui vient de moi",
+      "mineText": "L’idée du site, les choix, et le parcours et les projets qu’il présente. Je décide de ce qui est publié et j’en suis responsable.",
+      "visit": "Pendant votre visite",
+      "visitText": "Aucune IA ne tourne sur les pages que vous lisez, et rien de votre visite ne lui est envoyé."
     },
     "question": {
       "title": "Une question ?",
