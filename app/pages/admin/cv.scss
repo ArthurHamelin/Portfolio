@@ -1,0 +1,72 @@
+.cvs__first {
+  margin-bottom: 1rem;
+}
+
+.admin .cvs__file {
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  overflow-wrap: anywhere;
+}
+
+.cvs__acts {
+  display: flex;
+  gap: 0.375rem;
+  justify-content: flex-end;
+
+  @media (width <= 43.75rem) {
+    justify-content: flex-start;
+    margin-top: 0.5rem;
+
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+// What the build checked reads once: one quiet line, which unfolds.
+.cvs__checks {
+  margin-top: 0.875rem;
+  color: var(--ui-text-muted);
+  font-size: 0.8125rem;
+
+  summary {
+    min-height: 1.5rem;
+    cursor: pointer;
+  }
+}
+
+.cvs__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  color: var(--ui-text);
+  list-style: none;
+}
+
+.admin .cvs__about {
+  margin: 0 0 0.75rem;
+}
+
+// The first sheet of the file, at 59 % of its size: the others are below it, out of the frame.
+.cvs__preview {
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 0.375rem;
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+.cvs__sheet {
+  width: 210mm;
+  transform: scale(calc(100cqw / 210mm));
+  transform-origin: 0 0;
+}
+
+.cvs__close {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.875rem;
+}

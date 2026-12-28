@@ -1,5 +1,5 @@
 # Mailbox of the domain, hosted by iCloud+ (Custom Email Domain): the records Apple's setup asks for.
-# TXT values without quotes, like the SPF of modules/email; host names with their final dot.
+# TXT values without quotes, as Scaleway expects them; host names with their final dot.
 resource "scaleway_domain_record" "verification" {
   dns_zone = var.domain
   name     = ""
@@ -36,7 +36,7 @@ resource "scaleway_domain_record" "dkim" {
   ttl      = var.ttl
 }
 
-# Spec 22: DMARC starts at p=none until a test mail shows SPF and DKIM aligned, then moves to quarantine.
+# Spec 22: DMARC starts at p=none until a test mail shows SPF and DKIM aligned, then moves to quarantine: seen at Gmail on 2026-12-26.
 resource "scaleway_domain_record" "dmarc" {
   dns_zone = var.domain
   name     = "_dmarc"

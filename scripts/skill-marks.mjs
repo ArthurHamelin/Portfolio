@@ -1,7 +1,8 @@
-// Writes app/utils/drawings/skillMarks.ts: the SVG bodies of the tools section's marks, taken from the bundled Iconify sets
-// (Simple Icons, CC0; Lucide, ISC). Inline SVG paints cheaply; Nuxt Icon's CSS masks cost the first load about 120 ms
-// of blocking time (issue 34). Run `node scripts/skill-marks.mjs` after changing the list below.
-import { readFileSync, writeFileSync } from 'node:fs'
+// Draws the tools section's marks, taken from the bundled Iconify sets (Simple Icons, CC0; Lucide, ISC), as one sprite,
+// app/assets/drawings/skill-marks.svg, and writes their order in app/utils/drawings/skillMarks.ts. One image for all: a
+// mask per mark made the browser open 87 SVG documents in one long task (issue 231). Run `node scripts/skill-marks.mjs`
+// after changing the list below.
+import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
@@ -9,7 +10,7 @@ const sets = {
   'simple-icons': require('@iconify-json/simple-icons/icons.json'),
   'lucide': require('@iconify-json/lucide/icons.json'),
 }
-// The `icon` keys of content/skills.yaml. AWS, Codex and Evidence have no free mark, SQL, RAG, BMAD
+// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360 and Inventor have no free mark, SQL, RAG, BMAD
 // and the architecture methods are not brands: neutral pictograms (mockup v8). A tile for two tools shows the first one's mark. ub-mode has none: its initials are shown.
 const marks = {
   'typescript': 'simple-icons:typescript',
@@ -42,6 +43,7 @@ const marks = {
   'evidence': 'lucide:chart-column',
   'snowflake': 'simple-icons:snowflake',
   'redis': 'simple-icons:redis',
+  'rabbitmq': 'simple-icons:rabbitmq',
   'spark': 'simple-icons:apachespark',
   'neo4j': 'simple-icons:neo4j',
   'docker': 'simple-icons:docker',
@@ -54,6 +56,8 @@ const marks = {
   'terraform': 'simple-icons:terraform',
   'kubernetes': 'simple-icons:kubernetes',
   'linux': 'simple-icons:linux',
+  'raspberry-pi': 'simple-icons:raspberrypi',
+  'arduino': 'simple-icons:arduino',
   'caddy': 'simple-icons:caddy',
   'nginx': 'simple-icons:nginx',
   'prometheus': 'simple-icons:prometheus',
@@ -75,6 +79,8 @@ const marks = {
   'traefik': 'simple-icons:traefikproxy',
   'railway': 'simple-icons:railway',
   'figma': 'simple-icons:figma',
+  'fusion-360': 'lucide:box',
+  'inventor': 'lucide:drafting-compass',
   'claude': 'simple-icons:claude',
   'codex': 'lucide:square-terminal',
   'cursor': 'simple-icons:cursor',
@@ -87,10 +93,12 @@ const marks = {
   'microservices': 'lucide:boxes',
   'three-tier': 'lucide:server',
   'rest': 'lucide:arrow-left-right',
+  'websocket': 'lucide:cable',
   'graphql': 'simple-icons:graphql',
   'normal-forms': 'lucide:table',
   'ddd': 'lucide:shapes',
   'event-driven': 'lucide:zap',
+  'worker': 'lucide:cog',
   'design-patterns': 'lucide:puzzle',
   'tdd': 'lucide:flask-conical',
   'solid': 'lucide:square-stack',
@@ -98,16 +106,23 @@ const marks = {
   'cqrs': 'lucide:split',
   'deployment-non-event': 'lucide:rocket',
 }
-const lines = Object.entries(marks).map(([key, name]) => {
-  const [set, icon] = name.split(':')
+/** The room of a mark in the sprite: 24 units drawn, 8 empty, so that a neighbour never shows at its edge. */
+const PITCH = 32
+const names = Object.keys(marks)
+const drawings = names.map((key, index) => {
+  const [set, icon] = marks[key].split(':')
   const body = sets[set].icons[icon]?.body
-  if (!body || /['\\]/.test(body)) throw new Error(`no icon ${name}, or one that needs escaping`)
-  return `  '${key}': '${body}',`
+  if (!body) throw new Error(`no icon ${marks[key]}`)
+  return `<g transform="translate(0 ${index * PITCH})">${body}</g>`
 })
-const header = readFileSync(new URL(import.meta.url)).toString().split('\n').slice(0, 3).join('\n')
-writeFileSync(new URL('../app/utils/drawings/skillMarks.ts', import.meta.url), `${header.replaceAll('Writes app/utils/drawings/skillMarks.ts', 'Written by scripts/skill-marks.mjs, do not edit').replaceAll('the list below', 'its list')}
-/** SVG bodies on a 24 × 24 view box, by the \`icon\` key of skills.yaml. */
-export const SKILL_MARKS: Record<string, string> = {
-${lines.join('\n')}
-}
+const height = names.length * PITCH
+writeFileSync(new URL('../app/assets/drawings/skill-marks.svg', import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="${height}" viewBox="0 0 24 ${height}">
+${drawings.join('\n')}
+</svg>
+`)
+writeFileSync(new URL('../app/utils/drawings/skillMarks.ts', import.meta.url), `// Written by scripts/skill-marks.mjs, do not edit.
+/** The marks of app/assets/drawings/skill-marks.svg from top to bottom, by the \`icon\` key of skills.yaml. */
+export const SKILL_MARKS = [
+${names.map(name => `  '${name}',`).join('\n')}
+]
 `)

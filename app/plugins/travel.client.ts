@@ -6,7 +6,7 @@
  * the hash is written at the end. A wheel or a touch hands the page back; a second activation or
  * Esc ends the travel at once. Reduced motion: instant jump, same focus rule.
  */
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
   const trip = useTrip()
   let frame = 0
@@ -101,12 +101,24 @@ export default defineNuxtPlugin(() => {
     travel(id)
   }, { capture: true })
 
+  // Another page: the focus goes where the link led, as a travel does, or a screen reader would hear nothing of the
+  // change. A change of language keeps its place.
+  router.afterEach((to, from, failure) => {
+    const isSamePage = nuxtApp.$routeBaseName(to) === nuxtApp.$routeBaseName(from)
+    if (failure || nuxtApp.isHydrating || isSamePage || isStandalonePage(to.path)) return
+    nuxtApp.hooks.hookOnce('page:finish', () => focusLanding(to.hash.slice(1) || 'top'))
+  })
+
   /** A wheel or a touch hands the page back to the visitor. */
   const handBack = () => {
     if (frame) stop(false)
   }
   addEventListener('wheel', handBack, { passive: true })
   addEventListener('touchstart', handBack, { passive: true })
+  // A mouse on the docked line pulls the page itself (Spec 25): the travel would fight it.
+  addEventListener('pointerdown', (event) => {
+    if ((event.target as Element | null)?.closest?.('.boat-scrollbar')) handBack()
+  }, { passive: true })
   addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape' && frame) stop(true)
   })

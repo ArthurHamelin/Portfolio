@@ -1,6 +1,6 @@
 # Spec 25 — The boat as the page’s scrollbar
 
-> Status: **awaiting Arthur’s review (2026-12-21); one point decided the same day: the boat comes on top of the browser’s scrollbar (decision 70).** Written from his message of 2026-12-21: “Dans la V2 fait en sorte que le bateau qui défile soit comme un ascenseur de la page, il permet de monter et descendre de droite à gauche comme l’ascenseur d’une page, si ça pouvait être l’ascenseur cela serait cool”. V2: nothing of it is coded before he validates it. The mockup V2 (page “V2 : ascenseur”) gives the look. Items marked **Recommendation (V2)** are this spec’s own choices: follow them unless he says otherwise.
+> Status: **validated by Arthur on 2026-12-24 with the V2 plan (decision 95; written on 2026-12-21); one point decided the same day: the boat comes on top of the browser’s scrollbar (decision 70).** Written from his message of 2026-12-21: “Dans la V2 fait en sorte que le bateau qui défile soit comme un ascenseur de la page, il permet de monter et descendre de droite à gauche comme l’ascenseur d’une page, si ça pouvait être l’ascenseur cela serait cool”. V2. The mockup V2 (page “V2 : ascenseur”) gives the look. Items marked **Recommendation (V2)** are this spec’s own choices: follow them unless he says otherwise.
 
 ## Final need
 The small boat that follows the page under the header (Spec 12, “The boat that follows the page”) stops being a picture of the scroll position and becomes a way to change it: pulling it to the right goes down the page, to the left goes back up, as a scrollbar would.
@@ -41,6 +41,14 @@ The small boat that follows the page under the header (Spec 12, “The boat that
 - No new dependency; a few pointer listeners, attached only while the line is docked.
 - While dragging, one scroll write per animation frame at most; nothing is read from the layout inside the pointer handler.
 - Budgets of Spec 18 unchanged; the interaction stays under the 200 ms of a good INP.
+
+## As built (#255)
+- `useHeaderDock.ts` still places the line and the boat; `BoatScrollbar.vue`, created when the line first docks, lies over it and `useBoatScrollbar.ts` turns the pointer into a place in the page.
+- A press on the boat keeps the gap between the pointer and the boat, so taking it moves nothing. A press beside it sails there with the browser’s own smooth scrolling, which any wheel, key or finger stops; a move of the finger after that press pulls the boat.
+- Pulling the boat, or pressing the line, ends a travel of the scene in progress.
+- On phones the line and its boat now start 24 px from each edge, at rest too: the only change to the V1 at rest, asked by “Phones” above.
+- The area of the line is 24 px high for a mouse, less above when a control of the header is closer (very large text): the boat keeps its 44 px for a finger, below the line.
+- Section marks and label are built, shown as described above (README decision 111, to be confirmed by Arthur).
 
 ## Data expected
 - No content file. Labels from the menu’s i18n keys.

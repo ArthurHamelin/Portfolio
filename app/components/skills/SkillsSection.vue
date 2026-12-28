@@ -2,10 +2,10 @@
 import type { Project, Skill } from '~/types/content'
 
 // The tools section (Spec 07, mockup v8): one compartment per group, in columns, each tool a tile with its mark in
-// the site's colour. Every tool is in the page's HTML, for search engines (Arthur, 2026-12-22, decision 76): the marks
-// of the first tools of each group come with the page, the others wait behind a skeleton and appear group by group
-// once the section nears the screen. Hover or focus shows its sentence; a click pins a panel that adds since when and
-// the projects that use it. On a phone the sentence stays under the name.
+// the site's colour. Every tool is in the page's HTML, for search engines (Arthur, 2026-12-22, decision 76); as the
+// section nears the screen, the marks wait behind a skeleton and appear group by group. Hover or focus shows its
+// sentence; a click pins a panel that adds since when and the projects that use it. On a phone the sentence stays under
+// the name.
 const props = defineProps<{ skills: Skill[], projects: Project[] }>()
 
 const { t } = useI18n()
@@ -14,6 +14,8 @@ const lang = useLang()
 
 /** The tip's and the panel's opening, as the mockup's `.sk-tip` slides up (issue 180); the closing stays Nuxt UI's. */
 const TIP_IN = 'site-motion data-[state=delayed-open]:animate-[site-tip-in_150ms_ease] data-[state=instant-open]:animate-[site-tip-in_150ms_ease] data-[state=open]:animate-[site-tip-in_150ms_ease]'
+/** The pinned panel is the same dark bubble as the tip (app.config.ts), with more lines (mockup `.sk-tip.show`). */
+const PANEL = `rounded-lg border-0 bg-inverted text-inverted shadow-none ${TIP_IN}`
 // Groups in the order of their first tool in skills.yaml.
 const groups = computed(() => {
   const byCategory = new Map<string, Skill[]>()
@@ -21,7 +23,7 @@ const groups = computed(() => {
   return [...byCategory].map(([category, skills]) => ({ category, skills }))
 })
 // The section hydrates when it nears the screen (index.vue): that is when the marks left are wanted.
-const { marks, settled } = useSkillMarks(groups)
+const { shown, failed } = useSkillMarks(groups)
 const titles = computed(() => new Map(props.projects.map(project => [project.id, project.title[lang.value]])))
 
 /**
@@ -39,6 +41,8 @@ function sinceOf(since: string | undefined): string {
 type Shown = { skill: Skill, element: HTMLElement }
 const hinted = shallowRef<Shown | null>(null)
 const pinned = shallowRef<Shown | null>(null)
+// The tooltip's code loads with the first hint, then stays: it is 4 KB of the page's JavaScript budget (Spec 18).
+const tipWanted = ref(false)
 let closed: { skill: Skill, at: number } | null = null
 
 /**
@@ -47,6 +51,7 @@ let closed: { skill: Skill, at: number } | null = null
  * @param event The event on its tile.
  */
 function hint(skill: Skill, event: Event) {
+  tipWanted.value = true
   hinted.value = { skill, element: event.currentTarget as HTMLElement }
 }
 
@@ -90,9 +95,10 @@ function unpin() {
     </p>
     <div class="skills__groups">
       <section
-        v-for="group in groups"
+        v-for="(group, groupIndex) in groups"
         :key="group.category"
         class="skills__group"
+        :style="{ '--tools': group.skills.length }"
         :aria-labelledby="`skills-${group.category}`"
       >
         <h3
@@ -110,58 +116,36 @@ function unpin() {
             <button
               type="button"
               class="skill__tile"
-              :class="{ 'skill__tile--pinned': pinned?.skill === skill }"
+              :class="{ 'skill__tile--pinned': pinned?.skill === skill, 'skill__tile--waiting': groupIndex >= shown }"
+              :style="{ '--mark': SKILL_MARKS.indexOf(skill.icon) }"
+              :data-initials="failed || !SKILL_MARKS.includes(skill.icon) ? skill.label.slice(0, 2) : undefined"
               :aria-expanded="pinned?.skill === skill"
               aria-haspopup="dialog"
-              :aria-describedby="`skill-${skill.id}`"
+              :aria-description="skill.blurb[lang]"
               @pointerover="(event: PointerEvent) => event.pointerType === 'mouse' && hint(skill, event)"
               @pointerleave="hinted = null"
               @focusin="(event: FocusEvent) => hint(skill, event)"
               @focusout="hinted = null"
               @click="(event: MouseEvent) => pin(skill, event)"
             >
-              <!-- Build-time SVG from the bundled icon sets (app/utils/drawings/skillMarks.ts), never user content. The mark and
-                   the name sit straight in the button, without wrappers: each element counts in the EcoIndex (issue 146). -->
-              <!-- eslint-disable vue/no-v-html -->
-              <svg
-                v-if="marks[skill.icon]"
-                class="skill__mark"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                v-html="marks[skill.icon]"
-              />
-              <!-- eslint-enable vue/no-v-html -->
-              <span
-                v-else-if="!settled"
-                class="skill__mark skill__mark--waiting"
-                aria-hidden="true"
-              />
-              <span
-                v-else
-                class="skill__mark"
-                aria-hidden="true"
-              >{{ skill.label.slice(0, 2) }}</span>
+              <!-- The style sheet draws the mark, the `--mark`th of the sprite: with it and the sentence below, a tool takes two
+                   elements instead of four or more (EcoIndex, issue 231). -->
               {{ skill.label }}
               <span
                 v-if="skill.status === 'learning'"
                 class="skill__learning"
               >{{ t('skillSection.learning') }}</span>
             </button>
-            <!-- On a phone the sentence is read under the name, no hover there (Spec 07); it describes the tile for
-                 screen readers everywhere. -->
-            <p
-              :id="`skill-${skill.id}`"
-              class="skill__blurb"
-            >
-              {{ skill.blurb[lang] }}
-            </p>
+            <!-- On a phone the sentence is read under the name, no hover there (Spec 07). -->
+            {{ skill.blurb[lang] }}
           </li>
         </ul>
       </section>
     </div>
     <!-- One tooltip and one panel for all the tiles, placed on the tile at hand: a pair per tile cost the first load
          a long hydration task (Spec 18). -->
-    <UTooltip
+    <LazyUTooltip
+      v-if="tipWanted"
       :open="hinted !== null && pinned === null"
       :reference="hinted?.element"
       :text="hinted?.skill.blurb[lang]"
@@ -173,7 +157,7 @@ function unpin() {
       :open="pinned !== null"
       :reference="pinned?.element"
       :content="{ side: 'top', sideOffset: 8 }"
-      :ui="{ content: TIP_IN }"
+      :ui="{ content: PANEL }"
       @update:open="value => value || unpin()"
     >
       <template #content>

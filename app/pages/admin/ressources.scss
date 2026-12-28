@@ -1,0 +1,41 @@
+.resources__head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin: 0.875rem 0 0.25rem;
+}
+
+.admin .resources__title {
+  margin: 0;
+  color: var(--ui-text-highlighted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.resources__count {
+  margin-left: 0.375rem;
+  color: var(--ui-text-muted);
+  font-weight: 400;
+}
+
+.resources__rows {
+  padding: 0.125rem 1rem;
+
+  > :first-child {
+    border-top: 0;
+  }
+}
+
+.admin .resources__note,
+.admin .resources__letters {
+  margin: 0.5rem 0 0;
+  color: var(--ui-text-muted);
+  font-size: 0.8125rem;
+}
+
+.admin .resources__letters {
+  margin-top: 1.25rem;
+}

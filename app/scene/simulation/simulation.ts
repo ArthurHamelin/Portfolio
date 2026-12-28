@@ -25,7 +25,9 @@ export function createSimulation(geometry: Geometry, position: number, night: nu
     boatX,
     camera: boatX,
     progress: clamp(boatX / Math.max(1, geometry.stopX.at(-1) ?? 1), 0, 1),
-    phases: [0, 40, 90, 150, 20],
+    // The boat first rests on a crest, whatever the width: the still scene shown before it can then stand at the same place
+    // (SceneStill.scss).
+    phases: [0, 40, geometry.focusX + boatX, 150, 20],
     gale: 0,
     galeTarget: 0,
     spin: 0,
@@ -86,7 +88,7 @@ export function updateSimulation(view: SceneView, seconds: number, voyage: Voyag
 }
 
 /**
- * Whether nothing moves but the sea at rest: the loop then draws every other frame, about 30 per second (Spec 04).
+ * Whether nothing moves but the sea at rest: the loop then draws about 30 frames per second (Spec 04).
  * @param simulation The simulation.
  * @returns True when the scene is calm.
  */

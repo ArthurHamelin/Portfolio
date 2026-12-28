@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.400
+The screen starts with the sign being milled.
+
+00:00:02.400 --> 00:00:03.750
+It is 800 x 480 pixels.
+
+00:00:03.750 --> 00:00:07.300
+I pick a file and see its toolpath.
+
+00:00:07.300 --> 00:00:09.850
+The digital twin moves like the real CNC.
+
+00:00:09.850 --> 00:00:12.700
+The wheel moves the cutter to the corner of the part.
+
+00:00:12.700 --> 00:00:14.800
+The screen checks that the plate touches the cutter.
+
+00:00:14.800 --> 00:00:16.300
+The cutter goes down and measures the height.
+
+00:00:16.300 --> 00:00:18.450
+The machine traces around the area before cutting.
+
+00:00:18.450 --> 00:00:22.250
+Machining starts and the wood is carved.
+
+00:00:22.250 --> 00:00:24.850
+When paused, the screen turns yellow.
+
+00:00:24.850 --> 00:00:26.050
+The part is finished.
+
+00:00:26.050 --> 00:00:27.750
+In the twin, I press a limit switch.
+
+00:00:27.750 --> 00:00:29.650
+The screen goes into alarm at once.
+
+00:00:29.650 --> 00:00:31.250
+Same cutter? I keep the probing.
+
+00:00:31.250 --> 00:00:32.850
+Preferences lead to the logbook.
+
+00:00:32.850 --> 00:00:35.250
+The logbook can also be read on a phone.
+
+00:00:35.250 --> 00:00:37.650
+The CNC reconnects with one tap.
+
+00:00:37.650 --> 00:00:39.813
+Every screen follows the same logic.

@@ -90,7 +90,7 @@ skills:
     blurb: { fr: "L’agent de bureau de SetAi, et deux autres applications Tauri restées à quai.", en: "SetAi’s desktop agent, and two other Tauri apps that never left the harbour." }
     icon: rust
     since: "2025-12"
-    projects: [setai]
+    projects: [setai, ecran-cnc]
   - id: csharp
     category: languages
     label: "C#"
@@ -104,8 +104,9 @@ skills:
     projects: [studies]
   - id: zsh
     category: languages
-    label: "Zsh"
-    blurb: { fr: "ark, ma boîte à outils pour macOS.", en: "ark, my toolbox for macOS." }
+    # Arthur, 2026-12-27: "Zsh et Bash ensemble" (decision 124).
+    label: "Zsh / Bash"
+    blurb: { fr: "Mes scripts, dont ark, ma boîte à outils pour macOS.", en: "My scripts, including ark, my toolbox for macOS." }
     icon: zsh
     projects: [personal]
   - id: nuxt
@@ -216,6 +217,12 @@ skills:
     blurb: { fr: "Cache et files de traitement de SetAi.", en: "SetAi’s cache and processing queues." }
     icon: redis
     projects: [setai]
+  # Arthur, 2026-12-27 (decision 124). He did not say where he used it: neutral sentence.
+  - id: rabbitmq
+    category: data
+    label: "RabbitMQ"
+    blurb: { fr: "Des files de messages pour faire communiquer des services sans qu’ils s’attendent.", en: "Message queues that let services talk without waiting for each other." }
+    icon: rabbitmq
   - id: spark
     category: data
     label: "Spark"
@@ -258,7 +265,7 @@ skills:
     since: "2023-10"
     projects: [monorga]
   - id: aws
-    category: devops
+    category: cloud
     label: "AWS"
     blurb: { fr: "L’hébergement de MonOrga : ECS, ECR, RDS.", en: "Where MonOrga runs: ECS, ECR, RDS." }
     icon: aws
@@ -276,9 +283,9 @@ skills:
     blurb: { fr: "Tests et images Docker de mes projets personnels.", en: "Tests and Docker images for my personal projects." }
     icon: github-actions
     since: "2024-12"
-    projects: [cashba, setai, runningmap]
+    projects: [cashba, setai, runningmap, ecran-cnc]
   - id: azure
-    category: devops
+    category: cloud
     label: "Azure"
     blurb: { fr: "L’hébergement de l’API de RunningMap.", en: "Where the RunningMap API runs." }
     icon: azure
@@ -306,6 +313,19 @@ skills:
     label: "Linux"
     blurb: { fr: "Sur mes serveurs et dans mes conteneurs, réseau compris.", en: "On my servers and in my containers, networking included." }
     icon: linux
+  # Arthur, 2026-12-26: "Tu peux ajouter Raspberry et Arduino, WebSocket" (decision 118), then for Arduino:
+  # "au lycée et dans des projets perso chez moi", and for Raspberry Pi: "aussi en perso".
+  - id: raspberry-pi
+    category: devops
+    label: "Raspberry Pi"
+    blurb: { fr: "Dans mes projets perso : piloter la CNC de mon père, allumer un PC à distance.", en: "In my personal projects: running my father’s CNC, powering on a PC remotely." }
+    icon: raspberry-pi
+    projects: [ecran-cnc, personal]
+  - id: arduino
+    category: devops
+    label: "Arduino"
+    blurb: { fr: "Au lycée, puis chez moi dans des projets perso.", en: "In high school, then at home in personal projects." }
+    icon: arduino
   # Arthur, 2026-12-24: Caddy and Nginx, Prometheus and Grafana, each on its own tile.
   - id: caddy
     category: devops
@@ -324,14 +344,14 @@ skills:
     blurb: { fr: "Le reverse proxy qui route le trafic vers les conteneurs.", en: "The reverse proxy that routes traffic to containers." }
     icon: traefik
   - id: scaleway
-    category: devops
+    category: cloud
     label: "Scaleway"
     # Arthur, 2026-12-22: "scaleway ce projet". Dates are his to give.
     blurb: { fr: "L’hébergement de ce site, décrit en Terraform.", en: "Where this site runs, described in Terraform." }
     icon: scaleway
     projects: [portfolio]
   - id: railway
-    category: devops
+    category: cloud
     label: "Railway"
     # Arthur, 2026-12-22. The sentence says what the tool is, not what he did with it (no source yet); dates are his to give.
     blurb: { fr: "La plateforme pour déployer des applications et leurs bases.", en: "The platform for deploying apps and their databases." }
@@ -393,6 +413,17 @@ skills:
     label: "Figma"
     blurb: { fr: "Lire les maquettes et préparer les écrans, à Miami puis au travail.", en: "Reading mockups and preparing screens, in Miami and then at work." }
     icon: figma
+  # Arthur, 2026-12-27 (decision 124). He did not say where he used them: neutral sentences.
+  - id: fusion-360
+    category: project-management
+    label: "Fusion 360"
+    blurb: { fr: "Dessiner une pièce en 3D et préparer sa fabrication.", en: "Drawing a part in 3D and preparing it for manufacture." }
+    icon: fusion-360
+  - id: inventor
+    category: project-management
+    label: "Inventor"
+    blurb: { fr: "La conception mécanique en 3D, des pièces à l’assemblage.", en: "Mechanical design in 3D, from parts to assembly." }
+    icon: inventor
   # Arthur, 2026-12-22: "Rajoute odoo", then "Odoo pour le dj". Dates are his to give.
   - id: odoo
     category: project-management
@@ -473,13 +504,19 @@ skills:
     label: "REST"
     blurb: { fr: "Des API construites sur les ressources et les verbes HTTP.", en: "APIs built on resources and HTTP verbs." }
     icon: rest
+  - id: websocket
+    category: architecture
+    label: "WebSocket"
+    blurb: { fr: "Pour échanger en direct avec la CNC de mon père, et commander à distance une borne de visio.", en: "For talking live with my father’s CNC, and controlling a video-conferencing kiosk remotely." }
+    icon: websocket
+    projects: [ecran-cnc, meet-kiosk]
   - id: graphql
     category: architecture
     label: "GraphQL"
     blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
     icon: graphql
   - id: normal-forms
-    category: architecture
+    category: data
     label: "3NF / BCNF"
     blurb: { fr: "Les formes normales qui évitent la redondance dans une base relationnelle.", en: "The normal forms that keep redundancy out of a relational database." }
     icon: normal-forms
@@ -493,6 +530,13 @@ skills:
     label: "Event-driven"
     blurb: { fr: "Chez Enedis, des composants qui communiquent par événements plutôt que par appels directs.", en: "At Enedis, components that talk through events rather than direct calls." }
     icon: event-driven
+  # Arthur, 2026-12-27 (decision 124). The queues of SetAi are in its project sheet.
+  - id: worker
+    category: architecture
+    label: "Worker architecture"
+    blurb: { fr: "Les tâches longues attendent dans une file et des processus à part les traitent, comme les analyses de SetAi.", en: "Long tasks wait in a queue and separate processes handle them, like the analyses of SetAi." }
+    icon: worker
+    projects: [setai]
   - id: design-patterns
     category: architecture
     label: "Design patterns"

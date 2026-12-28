@@ -19,7 +19,8 @@
 
 // The last section is the port: the near sea under the text, and its crest the colour of the port's sky.
 .contact-section {
-  background: var(--scene-sea3);
+  // Deeper under the text, as the sea away from the shore.
+  background: linear-gradient(180deg, transparent clamp(13rem, 23vw, 30rem), var(--site-sea-depth)) var(--scene-sea3);
 
   &::before {
     background: var(--port-sky);
@@ -44,20 +45,34 @@
 
 // Until a section is first drawn it takes this estimate. WebKit has no scroll anchoring, so a wrong one moves what is
 // on screen when the section above is drawn, and a click lands beside its target. Content heights (the padding
-// adds to them) measured at 1280 and 390 px wide.
+// adds to them) measured at 1280, 768 and 390 px wide, with the 94 tools of 2026-12-27: measure again when a section
+// changes size, `test/e2e/anchors.spec.ts` compares them.
 #skills > * {
-  contain-intrinsic-size: auto 51rem;
+  contain-intrinsic-size: auto 90.5rem;
 
-  @media (width < 48rem) {
-    contain-intrinsic-size: auto 200rem;
+  @media (width < 64rem) {
+    contain-intrinsic-size: auto 136rem;
+  }
+
+  @media (width < 40rem) {
+    contain-intrinsic-size: auto 634.5rem;
+
+    // The English sentences are shorter.
+    &:lang(en) {
+      contain-intrinsic-size: auto 619rem;
+    }
   }
 }
 
 #about > * {
-  contain-intrinsic-size: auto 40rem;
+  contain-intrinsic-size: auto 47rem;
 
-  @media (width < 48rem) {
-    contain-intrinsic-size: auto 95rem;
+  @media (width < 64rem) {
+    contain-intrinsic-size: auto 77rem;
+  }
+
+  @media (width < 40rem) {
+    contain-intrinsic-size: auto 118rem;
   }
 }
 
@@ -65,16 +80,18 @@
 .hero-role {
   margin: 0 0 0.4rem;
   color: var(--ui-primary);
+  font-size: 1.0625rem;
+  font-weight: 500;
 }
 
 .hero-name {
   margin: 0 0 0.65rem;
   color: var(--ui-text-highlighted);
-  font-size: clamp(2.125rem, 11vw, 3.25rem);
-  line-height: 1.05;
+  font-size: clamp(2.4rem, 11.5vw, 3.5rem);
+  line-height: 1;
 
   @media (min-width: 75rem) {
-    font-size: clamp(3rem, 4.6vw, 4rem);
+    font-size: clamp(3rem, 5vw, 4.25rem);
   }
 }
 
@@ -124,6 +141,11 @@
   :deep(a) {
     min-height: 2.75rem;
   }
+}
+
+.hero-cv-details {
+  color: var(--ui-text-muted);
+  font-weight: 400;
 }
 
 // The floating return to the scene (mockup board Main `.totop`): bottom right, under the dialogs and the sea crossing,

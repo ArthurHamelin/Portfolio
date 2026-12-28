@@ -73,6 +73,7 @@
 
 :root {
   --site-font-title: "Chewy", ui-rounded, system-ui, sans-serif;
+  --site-weight-title: 400;
   --site-font-text: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
   /* Primary text and buttons in sky-700 (AA on every light ground); sky-500 stays for drawings (--site-sail). */
@@ -91,7 +92,11 @@
   --site-crew-3: var(--scene-day-crew-3);
   --site-crew-4: var(--scene-day-crew-4);
   --site-deep: #0069a8; /* the deep sea, at the footer */
-  /* Texts and lines on the deep sea, the same in both themes (mockup `.ft`). */
+  --site-sea-depth: rgb(0 105 168 / 30%); /* what the near sea turns to under the contact (mockup `--ct-deep`) */
+  /* What a window lays over the page, and the picture viewer over that (mockup `.ovl`, `.ovl.lb`). */
+  --site-veil: rgb(4 18 37 / 60%);
+  --site-veil-deep: rgb(2 6 24 / 96%);
+  /* Texts and lines on the deep sea (mockup `.ft`). */
   --site-on-deep: #e8f4ff;
   --site-on-deep-muted: #d8ecfb;
   --site-on-deep-strong: #fff;
@@ -298,6 +303,9 @@
   --scene-night-bolt-core: #ffffff;
   /* One wave, repeated along a line (mockup v9). */
   --site-wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='12'%3E%3Cpath d='M0 7q12.5-6 25 0t25 0V0H0z'/%3E%3C/svg%3E");
+  /* The same wave as a line (mockup patterns #wv and #wv2): the way ahead, then the way done. */
+  --site-wave-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='12'%3E%3Cpath d='M0 7q12.5-6 25 0t25 0' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --site-wave-line-done: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='12'%3E%3Cpath d='M0 7q12.5-6 25 0t25 0' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 .dark {
@@ -315,6 +323,9 @@
   --site-crew-3: var(--scene-night-crew-3);
   --site-crew-4: var(--scene-night-crew-4);
   --site-deep: #0a1222;
+  --site-sea-depth: rgb(6 16 34 / 55%);
+  --site-on-deep-muted: var(--ui-text-muted);
+  --site-on-deep-line: var(--ui-border);
   --site-sail: var(--ui-color-primary-400);
   --site-shadow: rgb(0 0 0 / 60%);
   --site-header: rgb(15 23 43 / 78%);
@@ -366,7 +377,7 @@
   h2,
   h3 {
     font-family: var(--font-title);
-    font-weight: 400;
+    font-weight: var(--site-weight-title);
   }
 }
 
@@ -387,3 +398,13 @@
 }
 html.reduce-motion .site-motion,
 html.reduce-motion .to-scene { animation: none !important; }
+
+/* The mark of a network before its name, in the footer and the contact: `--glyph` is its drawing (networkMask()). */
+.network-link::before {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentcolor;
+  content: '';
+  mask: var(--glyph) center / contain no-repeat;
+}

@@ -19,7 +19,7 @@ The site is one landing experience. Richer views open as modals. URLs are **repr
 - Locale prefix composes naturally: `/en?project=monorga&image=2`.
 - Unknown or invalid ids: do not open anything, remove the invalid parameter with `replace` (no new history entry), no error, no crash.
 - Canonical URL of the page ignores modal parameters (Spec 15).
-- **V2 (Spec 29, awaiting Arthur’s review, 2026-12-22):** a deep link keeps its address and gains its own preview when it is shared (the title and the summary of the project or of the step, and for a project its own image). Nothing above changes.
+- **V2 (Spec 29, validated on 2026-12-24):** a deep link keeps its address and gains its own preview when it is shared (the title and the summary of the project or of the step, and for a project its own image). Nothing above changes.
 
 ## Interactions & states
 - **Must:** opening a detail view uses a modal, not a separate content page.
@@ -39,6 +39,15 @@ The site is one landing experience. Richer views open as modals. URLs are **repr
 - Transform and opacity only, no layout animation, no added library (Spec 18).
 - **Built (issue 180, decision 75, mockup board Main `travel` and `.totop`):** the scene's own anchor (`#path`, the “Parcours” link) is a return to the scene too, so it raises the sea as well. On the home page, once the path section is above the screen, a floating “Retour à la scène” pill shows at the bottom right (boat and label; the boat alone on phones, the name kept for assistive technology) and travels back to `#path`. Dialogs and menus open as in the mockup (`.ovl`, `.dlg`, `.pp`): the backdrop fades in and the panel rises a little in 0.16 s; a tool's tip slides up (`.sk-tip`). Everything stops under reduced motion. The header marks the link of the section being read (`.navl.cur`, `aria-current`; “Plus” when the section is under it); the floating return steps aside over the footer, which has its own link.
 
+## Wave between two pages (Must, Arthur 2026-12-26)
+- **Arthur's words: “add a wave animation when the page changes”.** The sea of the travels rises over the whole window, the page changes behind it, then the sea falls on the new page.
+- **Built (decision 117), to confirm by Arthur:** it plays for every change of address on the public site: home page, legal notice, the way out of an error page, and the change of language. Anchors and dialogs stay on the page and have none; the private area and the pages to print have none.
+- The page never changes in plain sight: the navigation waits for the wave (about 0.6 s), while the next page loads. The wave falls (0.6 s) once the new page is painted, or after 5 s on a slow network.
+- Every link between two public pages goes through the router (`NuxtLink`): the footer, the header, the phone menu and the wordmark too. A plain link loads the whole site again and shows no wave. The focus then lands on the title the link led to, or on the page's content.
+- Back and Forward play it too, except when the browser has drawn its own animation (the swipe of Safari).
+- Decorative: hidden from assistive technology, no pointer. Reduced motion (system setting or the panel's toggle, Spec 13): no wave, no wait.
+- Transform only, no added library (Spec 18).
+
 ## Mobile / touch / keyboard
 - Full-screen sheet under a breakpoint (**Recommendation**).
 - Focus trap while open; restore focus to opener on close.
@@ -56,6 +65,7 @@ The site is one landing experience. Richer views open as modals. URLs are **repr
 - Copying the address bar at any time reproduces the same view.
 - Dialog semantics (`role="dialog"`, labelled) for screen readers.
 - A Contact action plays the travel and ends on the Contact section with focus on its title; “Back to the scene” ends at the top of the page; under reduced motion both jump at once.
+- Between two public pages the wave hides the change, then goes away; under reduced motion the page changes at once.
 - Covered by Playwright smoke tests (Spec 18).
 
 ## Dependencies

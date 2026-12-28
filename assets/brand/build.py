@@ -1,21 +1,32 @@
 """Brand kit of the portfolio: composes the visuals from the shapes of the boat scene.
 
-Usage: python3 build.py <chewy.woff2> <output folder>, then node render.cjs <output folder>.
-Needs fonttools and brotli. Titles are written as outlines, so the SVG files need no font installed.
+Usage: python3 build.py <chewy.woff2> <figtree-500.woff2> <output folder>, then node render.cjs <output folder>.
+Needs fonttools, brotli, pyyaml and segno (QR code). Texts are written as outlines, so the SVG files need no font installed.
 The drawings (boat, sailor, lighthouse, buoy) are copied from assets/illustrations.
 """
+import json
+import math
+import os
 import random
+import re
+import shutil
 import sys
+from html import escape
 from pathlib import Path
 
+import segno
+import yaml
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-FONT = TTFont(sys.argv[1])
-OUT = Path(sys.argv[2])
-GLYPHS, CMAP, HMTX = FONT.getGlyphSet(), FONT.getBestCmap(), FONT['hmtx']
-UNITS = FONT['head'].unitsPerEm
+CHEWY, FIGTREE = TTFont(sys.argv[1]), TTFont(sys.argv[2])  # titles; contact lines of the business card
+OUT = Path(sys.argv[3])
+CONTENT = Path(__file__).parents[2] / 'content'
+
+# What render.cjs drew from earlier shapes goes: a card printed with the phone number must not be left beside new files.
+for stale in ('png', 'pdf', 'apercus'):
+    shutil.rmtree(OUT / stale, ignore_errors=True)
 
 DAY = dict(
     sky=('#f9fcff', '#f0f8ff', '#dcf0ff'), cloud='#e3f1fd', far='#bdd1e3', near='#97b0c9', bird='#62748e',
@@ -28,18 +39,34 @@ NIGHT = dict(
     tower='#cad5e2', ring='#45556c', buoy='#0f172b', buoyTop='#45556c', foam=.45, streak=.5,
     sea=(('#162e48', '#14263f'), ('#183a58', '#162f4a'), ('#1b486a', '#183a58'), ('#1c567c', '#1a4466'), ('#1e6593', '#1c4f75')))
 LIGHT = '#ffc233'
+POOL = '#ffe9b3'  # the same light, spread: pale enough for a QR code
 
 
-def text(string, pos_x, pos_y, size, fill, anchor='start'):
-    """Writes a line in Chewy as one outlined path; pos_y is the baseline."""
-    scale, pen, cursor = size / UNITS, SVGPathPen(GLYPHS, ntos=lambda number: f'{number:.1f}'.rstrip('0').rstrip('.')), 0
-    names = [CMAP[ord(letter)] for letter in string]
-    width = sum(HMTX[glyph][0] for glyph in names) * scale
+def text(string, pos_x, pos_y, size, fill, anchor='start', font=CHEWY):
+    """Writes a line as one outlined path, in Chewy unless told otherwise; pos_y is the baseline."""
+    glyphs, characters, metrics = font.getGlyphSet(), font.getBestCmap(), font['hmtx']
+    scale, cursor = size / font['head'].unitsPerEm, 0
+    pen = SVGPathPen(glyphs, ntos=lambda number: f'{number:.2f}'.rstrip('0').rstrip('.') if font is FIGTREE else f'{number:.1f}'.rstrip('0').rstrip('.'))
+    names = [characters[ord(letter)] for letter in string]
+    width = sum(metrics[glyph][0] for glyph in names) * scale
     pos_x -= {'start': 0, 'middle': width / 2, 'end': width}[anchor]
     for name in names:
-        GLYPHS[name].draw(TransformPen(pen, (scale, 0, 0, -scale, pos_x + cursor, pos_y)))
-        cursor += HMTX[name][0] * scale
+        glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, pos_x + cursor, pos_y)))
+        cursor += metrics[name][0] * scale
     return f'<path d="{pen.getCommands()}" fill="{fill}"/>'
+
+
+def fitted(string, pos_x, pos_y, sizes, room, fill):
+    """Writes a line at the largest size that fits the room, from the usual one down to the floor; below it, stops."""
+    if not string:
+        return ''
+    usual, floor = sizes
+    characters, metrics = CHEWY.getBestCmap(), CHEWY['hmtx']
+    width = sum(metrics[characters[ord(letter)]][0] for letter in string) / CHEWY['head'].unitsPerEm
+    size = min(usual, room / width)
+    if size < floor:
+        sys.exit(f'"{string}" does not fit its place in the sharing image: shorten it in content/projects.yaml')
+    return text(string, pos_x, pos_y, size, fill)
 
 
 def boat(theme, pos_x, pos_y, scale=1, sailor=True, tilt=0):
@@ -132,11 +159,16 @@ def save(name, svg):
     path.write_text(svg)
 
 
+PROFILE = yaml.safe_load((CONTENT / 'profile.yaml').read_text(encoding='utf-8'))
+ROLE = PROFILE['role']
 WORDS = {
-    'fr': dict(line=('Du besoin', 'à la mise en production'), job='Chef de projet IT', place='Chef de projet IT à Nantes'),
-    'en': dict(line=('From gathering needs', 'to going live'), job='IT project manager', place='IT project manager in Nantes'),
+    'fr': dict(line=('Du besoin', 'à la mise en production'), job=ROLE['fr'], place=f"{ROLE['fr']} à {PROFILE['location']['fr']}"),
+    'en': dict(line=('From gathering needs', 'to going live'), job=ROLE['en'], place=f"{ROLE['en']} in {PROFILE['location']['en']}"),
 }
 SITE = 'arthurhamelin.fr'
+CARD_PATH = '/c'  # CARD_PATH of shared/visitOrigins.ts: redirects to the home page and tells Umami the visit comes from the card
+EMAIL = 'arthur.hamelin12@icloud.com'
+LINKEDIN = 'linkedin.com/in/arthur-hamelin'
 
 
 def linkedin(theme, lang, site):
@@ -151,13 +183,19 @@ def linkedin(theme, lang, site):
     return scene(theme, 1584, 396, 180, 1.2, sky, {2: boat(theme, 1055, 233, 1.12, tilt=-2), 3: buoy(theme, 770, 272, .95)}, quiet=(480, 0, 1010, 160))
 
 
-def share(theme, lang):
-    """1200 x 630: the picture LinkedIn, Slack and others show for a link to the site."""
-    words = WORDS[lang]
+def share(theme, name, line, signature='', size=(1200, 630, 1.5)):
+    """1200 x 630 unless told otherwise: the picture LinkedIn, Slack and others show for a link to the site, or to a project,
+    which the name signs. size is the width, the height and the scale of the scene."""
+    # Left of the sail; the sizes are those of Spec 29, 102 down to 66 px and 50 down to 36 px, at 1.5 px per unit.
+    room = 424
+    # The tail of a g or a p would run into the line under it.
+    raised = 11 if set(name) & set('gjpqy') else 0
     sky = (star(theme, 98, 58, 22) + cloud(theme, 640, 62, .9) + isle(theme, -60, 252, 330, 32, 'i1') + isle(theme, 590, 252, 250, 28, 'i2', True)
            + lighthouse(theme, 728, 236, 1.05) + birds(theme, (400, 60), (426, 78))
-           + text('Arthur Hamelin', 60, 172, 68, theme['ink']) + text(words['job'], 61, 212, 33, theme['soft']))
-    return scene(theme, 1200, 630, 254, 1.5, sky, {2: boat(theme, 560, 309, 1.35, tilt=-2), 3: buoy(theme, 235, 346)}, quiet=(40, 100, 480, 230))
+           + fitted(name, 60, 172 - raised, (68, 44), room, theme['ink']) + fitted(line, 61, 212, (33, 24), room, theme['soft']))
+    width, height, scale = size
+    return scene(theme, width, height, 254, scale, sky, {2: boat(theme, 560, 309, 1.35, tilt=-2), 3: buoy(theme, 235, 346)},
+                 text(signature, 40, 404, 20, theme['ink']) if signature else '', quiet=(40, 100, 480, 230))
 
 
 def avatar(theme):
@@ -191,13 +229,124 @@ def mark(theme):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-92 -161 190 190">{boat(theme, 0, 0, sailor=False)}</svg>'
 
 
+def frame(theme):
+    """800 x 800: the ground of the avatar around a round hole, for a photo that LinkedIn or GitHub crops as a circle."""
+    ground = scene(theme, 800, 800, 128, 4, star(theme, 48, 34, 9))
+    ring = '<mask id="ring"><rect width="200" height="200" fill="#fff"/><circle cx="100" cy="100" r="82" fill="#000"/></mask><g mask="url(#ring)">'
+    return re.sub(r'(<svg[^>]*>)(.*)</svg>', lambda parts: f'{parts[1]}{ring}{parts[2]}</g></svg>', ground, flags=re.S)
+
+
+def plain(theme):
+    """The same drawing in one colour, the ink of the theme: for a stamp, an engraving or a page printed in black."""
+    return {name: theme['ink'] if isinstance(value, str) else value for name, value in theme.items()}
+
+
+def qr_code(address, pos_x, pos_y, size):
+    """The QR code of an address, dark modules only: it needs a light ground at least three modules wider all round."""
+    modules = [list(line) for line in segno.make(address, error='m', micro=False).matrix]
+    step = size / len(modules)
+    squares = ''.join(f'M{pos_x+column*step:.2f} {pos_y+line*step:.2f}h{step+.02:.2f}v{step+.02:.2f}h-{step+.02:.2f}z'
+                      for line, cells in enumerate(modules) for column, dark in enumerate(cells) if dark)
+    return f'<path d="{squares}" fill="{DAY["ink"]}"/>'
+
+
+def dots(*points):
+    """Stars placed by hand, as (x, y, radius): one on the cut or behind the text would look like a printing flaw."""
+    return ''.join(f'<circle cx="{pos_x}" cy="{pos_y}" r="{radius}" fill="#cad5e2"/>' for pos_x, pos_y, radius in points)
+
+
+def spotlight(lamp_x, lamp_y, centre_x, centre_y, radius):
+    """The light of the lighthouse thrown on the sky: a cone that touches a round pool of light."""
+    direction = math.atan2(centre_y - lamp_y, centre_x - lamp_x) + math.pi
+    spread = math.acos(radius / math.hypot(centre_x - lamp_x, centre_y - lamp_y))
+    (first_x, first_y), (last_x, last_y) = ((centre_x + radius * math.cos(angle), centre_y + radius * math.sin(angle)) for angle in (direction + spread, direction - spread))
+    return (f'<linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="{lamp_x}" y1="{lamp_y}" x2="{centre_x}" y2="{centre_y}"><stop stop-color="{LIGHT}"/><stop offset="1" stop-color="{POOL}"/></linearGradient>'
+            f'<circle cx="{centre_x}" cy="{centre_y}" r="{radius+5}" fill="{LIGHT}" opacity=".14"/>'
+            f'<path d="M{lamp_x} {lamp_y}L{first_x:.1f} {first_y:.1f}L{centre_x} {centre_y}L{last_x:.1f} {last_y:.1f}Z" fill="url(#ray)" opacity=".95"/>'
+            f'<circle cx="{centre_x}" cy="{centre_y}" r="{radius}" fill="{POOL}"/>')
+
+
+# Business card: 85 x 55 mm, plus 3 mm to cut off on each side; 4 scene units per millimetre. Both sides show the same
+# night, on the same horizon. The texts and the QR code stand at least 4 mm inside the cut.
+CARD = dict(out_width=1092, out_height=732, horizon=174, scale=3, quiet=(-1, -1, 400, 174))
+
+
+def card_front(theme):
+    """The front of the card: the name, the job in French and in English, the boat."""
+    sky = (dots((30, 30, 1), (96, 26, 1.5), (150, 44, .8), (196, 24, 1.2), (262, 58, .8), (338, 40, 1.4), (330, 104, .8), (214, 128, .8))
+           + star(theme, 232, 44, 9) + isle(theme, -40, 174, 210, 20, 'i1') + text('Arthur Hamelin', 31.7, 88.8, 34.9, theme['ink'])
+           + text(WORDS['fr']['job'], 32.8, 116.5, 15.9, theme['soft']) + text(WORDS['en']['job'], 32.8, 136.6, 15.9, theme['soft']))
+    return scene(theme, sky=sky, afloat={2: boat(theme, 284, 216, 1.02, tilt=-2)}, **CARD)
+
+
+def card_back(theme, phone=''):
+    """The back of the card: the lighthouse throws the site's QR code on the sky. The phone takes a line only when given."""
+    lines = [line for line in (phone, EMAIL, LINKEDIN) if line]
+    contacts = ''.join(text(line, 31.7, 79.8 + 18 * index, 11.64, theme['ink'], font=FIGTREE) for index, line in enumerate(lines))
+    tower = re.sub('<linearGradient.*?</linearGradient><path.*?/>', '', lighthouse(theme, 224, 167, .7))  # its usual beam gives way to the cone
+    sky = (dots((24, 28, 1), (172, 24, 1.4), (206, 40, .8), (196, 76, 1), (20, 150, .8), (338, 150, 1), (262, 150, .8), (150, 150, .8))
+           + isle(theme, 156, 175, 170, 22, 'i1', True) + spotlight(224, 109.25, 288, 75, 51) + tower + qr_code(f'https://{SITE}{CARD_PATH}', 256, 43, 64)
+           + text(SITE, 31.7, 51.7, 20.1, theme['ink']) + contacts + text('Nantes, France', 31.7, 79.8 + 18 * len(lines), 11.64, theme['soft'], font=FIGTREE))
+    return scene(theme, sky=sky, afloat={1: boat(theme, 140, 198, .4, tilt=-2)}, **CARD)
+
+
+def both_sides(*sides):
+    """The two sides of the card in one drawing, one above the other; each keeps its own gradients."""
+    width, height, gap = 1092, 732, 48
+    drawings = ''.join(re.sub(r'(id="|url\(#)', rf'\g<1>s{index}-', side).replace('<svg ', f'<svg y="{index*(height+gap)}" ', 1) for index, side in enumerate(sides))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height*2+gap}">{drawings}</svg>'
+
+
 for name_suffix, colours in (('clair', DAY), ('sombre', NIGHT)):
     for lang in WORDS:
         save(f'linkedin/banniere-{lang}-{name_suffix}', linkedin(colours, lang, False))
         save(f'linkedin/banniere-{lang}-{name_suffix}-avec-adresse', linkedin(colours, lang, True))
-        save(f'partage/partage-{lang}-{name_suffix}', share(colours, lang))
+        save(f'partage/partage-{lang}-{name_suffix}', share(colours, 'Arthur Hamelin', WORDS[lang]['job']))
     save(f'avatar/avatar-{name_suffix}', avatar(colours))
     save(f'linkedin/fond-post-{name_suffix}', post(colours))
     save(f'visio/fond-visio-{name_suffix}', call(colours))
     save(f'logo/logo-{name_suffix}', logo(colours))
     save(f'logo/voilier-{name_suffix}', mark(colours))
+    save(f'logo/logo-une-couleur-{name_suffix}', logo(plain(colours)))
+    save(f'logo/voilier-une-couleur-{name_suffix}', mark(plain(colours)))
+    save(f'avatar/cadre-photo-{name_suffix}', frame(colours))
+    save(f'linkedin/image-post-{name_suffix}', share(colours, '', '', size=(1200, 627, 1.5)))
+    for lang in WORDS:
+        save(f'linkedin/exemple-post-{lang}-{name_suffix}', share(colours, WORDS[lang]['line'][0], WORDS[lang]['line'][1], 'Arthur Hamelin', size=(1200, 627, 1.5)))
+        save(f'github/github-{lang}-{name_suffix}', share(colours, 'Arthur Hamelin', WORDS[lang]['job'], size=(1280, 640, 1.6)))
+
+# One per project and per language, by day only. The title of the drawing goes with it into the PNG: the build compares it
+# with the content, and stops when the image no longer says the same (modules/content-guard/shareImages.ts).
+for project in yaml.safe_load((CONTENT / 'projects.yaml').read_text(encoding='utf-8'))['projects']:
+    for lang in WORDS:
+        name, kind = project['title'][lang], project.get('kind', {}).get(lang, '')
+        drawing = share(DAY, name, kind, 'Arthur Hamelin').replace('><', f'><title>{escape(f"{name} — {kind}" if kind else name)}</title><', 1)
+        save(f'og/project-{project["id"]}-{lang}', drawing)
+
+# One card for both languages. The repository is public: the phone number is never written here, it comes from the
+# CARD_PHONE variable when the files for the printer are made.
+front, back = card_front(NIGHT), card_back(NIGHT, os.environ.get('CARD_PHONE', ''))
+save('carte/carte-recto', front)
+save('carte/carte-verso', back)
+save('carte/carte-de-visite', both_sides(front, back))
+
+
+def signature(lang):
+    """The signature of an e-mail, for a table layout that every mail app reads; no picture, which many of them block."""
+    words = WORDS[lang]
+    # The tag Umami counts (Spec 17), the same in every e-mail; the text version keeps the bare address.
+    tag = '?utm_source=signature&amp;utm_medium=email&amp;utm_campaign=profile'
+    links = f'<a href="https://{SITE}/{tag}" style="color:#0069a8;text-decoration:none">{SITE}</a> &nbsp;·&nbsp; <a href="https://www.{LINKEDIN}" style="color:#0069a8;text-decoration:none">LinkedIn</a>'
+    return (f'<table cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#314158"><tr>'
+            f'<td style="padding:2px 0 2px 14px;border-left:3px solid #00a6f4"><strong style="font-size:16px;color:#0f172b">Arthur Hamelin</strong><br>{words["place"]}<br>{links}</td></tr></table>\n')
+
+
+texts = OUT / 'texte'
+texts.mkdir(parents=True, exist_ok=True)
+for lang in WORDS:
+    (texts / f'signature-{lang}.html').write_text(signature(lang), encoding='utf-8')
+    (texts / f'signature-{lang}.txt').write_text(f"-- \nArthur Hamelin\n{WORDS[lang]['place']}\nhttps://{SITE}\nhttps://www.{LINKEDIN}\n", encoding='utf-8')
+
+# What the drawings say: a test compares it with the content, and fails once the kit has to be
+# drawn again, or when it was drawn with the phone number, which stays out of the repository.
+(OUT / 'textes.json').write_text(json.dumps(dict(role=ROLE, location=PROFILE['location'], hasPhone='CARD_PHONE' in os.environ), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

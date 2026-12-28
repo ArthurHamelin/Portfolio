@@ -8,10 +8,15 @@ const anchor = useHomeAnchor()
 
 const direct = ['path', 'projects', 'skills'] as const
 const more = useShownSections(['about', 'recommendations', 'posts'] as const)
-useHeaderDock(useTemplateRef<HTMLElement>('header'))
+const dockedLine = useHeaderDock(useTemplateRef<HTMLElement>('header'), useTemplateRef<HTMLElement>('dock'))
+// The boat pulled along the line grows a little under the hand (Spec 25).
+const { docked } = dockedLine
+const held = ref(false)
 const moreOpen = ref(false)
 // The section being read: its link is marked, and "Plus" when it holds it (mockup board Main, issue 180).
-const current = useCurrentSection()
+const { current, starts } = useCurrentSection()
+// Not a prop of the phone menu: one that changes as the page scrolls would load its code before the first touch.
+provide('current-section', current)
 const moreCurrent = computed(() => more.value.some(id => id === current.value))
 </script>
 
@@ -24,29 +29,31 @@ const moreCurrent = computed(() => more.value.some(id => id === current.value))
     ref="header"
     class="site-header relative z-20 border-b border-default bg-(--site-header) sm:sticky sm:backdrop-blur-sm sm:top-0"
   >
-    <div class="mx-auto flex min-h-14 w-full max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-3 py-0.5 lg:min-h-16 lg:gap-x-6 lg:px-4">
-      <a
-        :href="anchor('top')"
-        class="inline-flex min-h-11 items-center font-mono text-[1.0625rem] font-semibold tracking-tight whitespace-nowrap text-highlighted"
+    <div class="mx-auto flex min-h-14 w-full max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-3 py-0.5 sm:min-h-16 sm:gap-x-6 sm:px-4">
+      <NuxtLink
+        :to="anchor('top')"
+        :prefetch="false"
+        class="inline-flex min-h-11 items-center font-mono text-[1.0625rem] font-semibold tracking-tight whitespace-nowrap text-highlighted before:text-primary before:content-['~/'/'']"
         :aria-label="t('header.home')"
-      ><span
-        class="text-primary"
-        aria-hidden="true"
-      >~/</span>arthur-hamelin</a>
+      >arthur-hamelin</NuxtLink>
 
       <nav
         class="hidden gap-1 nav-full:flex"
         :aria-label="t('nav.label')"
       >
-        <a
+        <NuxtLink
           v-for="id in direct"
           :key="id"
-          :href="anchor(id)"
+          :to="anchor(id)"
+          :prefetch="false"
           class="nav-link"
           :class="{ 'is-current': current === id }"
           :aria-current="current === id ? 'true' : undefined"
-        >{{ t(`nav.${id}`) }}</a>
-        <UPopover v-model:open="moreOpen">
+        >{{ t(`nav.${id}`) }}</NuxtLink>
+        <UPopover
+          v-model:open="moreOpen"
+          :content="{ align: 'start' }"
+        >
           <button
             type="button"
             class="nav-link gap-1"
@@ -65,15 +72,16 @@ const moreCurrent = computed(() => more.value.some(id => id === current.value))
               :aria-label="t('nav.moreLabel')"
               class="flex w-52 flex-col gap-0.5 p-1.5"
             >
-              <a
+              <NuxtLink
                 v-for="id in more"
                 :key="id"
-                :href="anchor(id)"
-                class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-elevated hover:text-highlighted"
+                :to="anchor(id)"
+                :prefetch="false"
+                class="flex min-h-11 items-center rounded-lg px-3 text-sm/normal font-medium hover:bg-elevated hover:text-highlighted"
                 :class="{ 'bg-elevated text-highlighted': current === id }"
                 :aria-current="current === id ? 'true' : undefined"
                 @click="moreOpen = false"
-              >{{ t(`nav.${id}`) }}</a>
+              >{{ t(`nav.${id}`) }}</NuxtLink>
             </div>
           </template>
         </UPopover>
@@ -82,11 +90,13 @@ const moreCurrent = computed(() => more.value.some(id => id === current.value))
       <div class="flex flex-1 flex-wrap items-center justify-end gap-1 lg:gap-x-3">
         <div class="hidden items-center gap-1 nav-full:flex">
           <UButton
-            to="#contact"
+            :to="anchor('contact')"
+            :prefetch="false"
             variant="outline"
             color="neutral"
-            :label="t('nav.contact')"
-          />
+          >
+            {{ t('nav.contact') }}
+          </UButton>
           <UButton
             v-if="cvLink"
             :to="cvLink.file"
@@ -107,22 +117,33 @@ const moreCurrent = computed(() => more.value.some(id => id === current.value))
       </div>
     </div>
     <div
+      ref="dock"
       class="hp"
       aria-hidden="true"
     >
       <div class="hp-in">
-        <WaveStroke class="block w-full" />
-        <span class="hp-d"><WaveStroke done /></span>
-        <span class="hp-b"><SvgoBoat class="block" /></span>
+        <!-- Its own box: the boat grows under the hand while the box sails. -->
+        <span
+          class="hp-b"
+          :class="{ 'is-held': held }"
+        ><SvgoBoat class="block" /></span>
+        <!-- Drawn at the first docking. Its 1 KB comes with the page: apart, it took two requests (issue 231). -->
+        <BoatScrollbar
+          v-if="docked"
+          v-model:held="held"
+          :dock="dockedLine"
+          :starts="starts"
+          :current="current"
+        />
       </div>
     </div>
   </header>
 </template>
 
 <style lang="scss" scoped>
-// The docked wave line (mockup v7 `.hp`), driven by useHeaderDock.
+// The docked wave line (mockup v7 `.hp`), driven by useHeaderDock. The boat moves with `transform` and the line
+// behind it with `clip-path`: a change of `left` or `width` would lay the header out at each scroll frame (Spec 18).
 $wave: 12px;
-$along: calc(4% + var(--hp-p, 0) * 92%);
 
 .hp {
   display: none;
@@ -164,30 +185,44 @@ $along: calc(4% + var(--hp-p, 0) * 92%);
   @media (min-width: 40rem) {
     transform: translateY(calc(var(--hp-y, 0px) + 13px * (1 - var(--hp-o, 1))));
   }
-}
 
-.hp-d {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: $along;
-  height: $wave;
-  overflow: hidden;
+  // The way ahead, then the way done over it, as on the sections' wave lines.
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: var(--ui-border-accented);
+    content: "";
+    mask: var(--site-wave-line) 0 0 / 50px $wave repeat-x;
+  }
 
-  :deep(svg) {
-    display: block;
-    width: 100vw;
+  &::after {
+    background: var(--site-sail);
+    mask-image: var(--site-wave-line-done);
+    clip-path: inset(0 calc(100% - var(--hp-s, 0px)) 0 0);
   }
 }
 
 .hp-b {
   position: absolute;
   bottom: 1px;
-  left: $along;
+  left: 0;
+  z-index: 1;
   width: 2.1rem;
-  margin-left: -1.05rem;
+  height: auto;
   transform-origin: 50% 100%;
-  transform: scale(var(--hp-k, 0.55));
+  transform: translateX(var(--hp-b, 0px)) scale(var(--hp-k, 0.55));
+
+  :deep(svg) {
+    transform-origin: 50% 100%;
+    transition: transform 0.15s;
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  &.is-held :deep(svg) {
+    transform: scale(1.3);
+  }
 }
 
 .nav-link {
@@ -199,7 +234,7 @@ $along: calc(4% + var(--hp-p, 0) * 92%);
   color: var(--ui-text-muted);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25rem;
+  line-height: 1.5;
   cursor: pointer;
 
   &:hover,

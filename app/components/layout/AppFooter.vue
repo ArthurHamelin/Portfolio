@@ -7,7 +7,8 @@ const { data: profile } = useContentData('profile')
 
 const links = useSocialLinks()
 const repository = 'https://github.com/Arthuros120/Portfolio'
-const year = new Date().getFullYear()
+// The year in Paris, on the server as in the browser: near New Year their clocks disagree.
+const year = todayInParis().slice(0, 4)
 // "Back to the scene" only where the scene is: the annex pages have their own way home (Spec 17).
 const annex = useAnnexPage()
 </script>
@@ -16,64 +17,56 @@ const annex = useAnnexPage()
   <footer class="site-footer bg-deep text-on-deep">
     <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 pt-7 pb-6">
       <div>
-        <p class="font-mono text-[1.0625rem] font-semibold tracking-tight text-on-deep-strong">
-          <span
-            class="text-accent"
-            aria-hidden="true"
-          >~/</span>arthur-hamelin
+        <!-- The empty alternative text keeps the prompt's mark out of screen readers. -->
+        <p class="flex font-mono text-[1.0625rem] font-semibold tracking-tight text-on-deep-strong before:text-accent before:content-['~/'/'']">
+          arthur-hamelin
         </p>
         <p
           v-if="profile"
-          class="mt-0.5 text-sm text-on-deep-muted"
+          class="mt-0.5 text-sm/normal text-on-deep-muted"
         >
           {{ t('hero.roleIn', { role: profile.role[lang], city: profile.location[lang] }) }}
         </p>
       </div>
-      <ul
+      <!-- Short rows of links, not lists: each item counted in the page's EcoIndex (issue 231). -->
+      <p
         v-if="links.length"
         class="flex flex-wrap gap-x-5"
+        role="group"
         :aria-label="t('footer.social')"
       >
-        <li
+        <a
           v-for="link in links"
           :key="link.key"
-        >
-          <a
-            class="footer-link"
-            :href="link.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="`${link.label}, ${t('footer.newTab')}`"
-          ><UIcon
-            :name="link.icon"
-            class="size-4.5"
-          />{{ link.label }}</a>
-        </li>
-      </ul>
-      <ul class="flex flex-wrap gap-x-5">
-        <li>
-          <a
-            class="footer-link"
-            :href="t('footer.legalPath')"
-          >{{ t('footer.legal') }}</a>
-        </li>
-        <li>
-          <a
-            class="footer-link"
-            :href="repository"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="`${t('footer.source')}, ${t('footer.sourceHint')}`"
-          >{{ t('footer.source') }}</a>
-        </li>
-        <li v-if="!annex">
-          <a
-            class="footer-link"
-            href="#top"
-          >{{ t('footer.backToScene') }}</a>
-        </li>
-      </ul>
-      <p class="mt-2 basis-full border-t border-on-deep-line pt-3.5 text-sm text-on-deep-muted">
+          class="footer-link network-link"
+          :style="{ '--glyph': networkMask(link.key) }"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="`${link.label}, ${t('footer.newTab')}`"
+        >{{ link.label }}</a>
+      </p>
+      <p class="flex flex-wrap gap-x-5">
+        <!-- No prefetch: every visit would load a page that few open (Spec 18). -->
+        <NuxtLink
+          class="footer-link footer-link--page"
+          :to="t('footer.legalPath')"
+          :prefetch="false"
+        >{{ t('footer.legal') }}</NuxtLink>
+        <a
+          class="footer-link footer-link--page"
+          :href="repository"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="`${t('footer.source')}, ${t('footer.sourceHint')}`"
+        >{{ t('footer.source') }}</a>
+        <a
+          v-if="!annex"
+          class="footer-link footer-link--page"
+          href="#top"
+        >{{ t('footer.backToScene') }}</a>
+      </p>
+      <p class="mt-2 basis-full border-t border-on-deep-line pt-3.5 text-base/normal text-on-deep-muted">
         {{ t('footer.copyright', { year }) }}
       </p>
     </div>
@@ -106,7 +99,12 @@ const annex = useAnnexPage()
   color: var(--site-on-deep-strong);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25rem;
+  line-height: 1.5;
+
+  // The pages of the site weigh more than the networks (mockup `.more` beside `.soc`).
+  &--page {
+    font-weight: 600;
+  }
 
   &:hover {
     text-decoration: underline;

@@ -1,7 +1,7 @@
 @use "~/assets/scss/mixins" as *;
 
 // Mockup v8 `.sk-gs`, `.sk-g`, `.sk`: compartments in one, two then three columns; a last group alone on its row
-// takes the full width. On a phone the tiles become rows with their sentence below.
+// takes the full width. On a phone the groups lose their box and the tiles become rows with their sentence below.
 .skills {
   @include section-frame;
 }
@@ -22,11 +22,13 @@
 }
 
 .skills__group {
-  padding: 0.8rem 0.55rem 0.55rem;
-  border: 1px solid var(--ui-border);
-  border-radius: 0.75rem;
-  background: var(--ui-bg);
-  box-shadow: 0 10px 20px -18px var(--site-shadow);
+  @media (min-width: 40rem) {
+    padding: 0.8rem 0.55rem 0.55rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 0.75rem;
+    background: var(--ui-bg);
+    box-shadow: 0 10px 20px -18px var(--site-shadow);
+  }
 
   &:last-child {
     @media (min-width: 40rem) and (max-width: 63.99rem) {
@@ -49,12 +51,16 @@
 
 .skills__group-title {
   margin: 0;
-  padding: 0 0.45rem 0.45rem;
+  padding: 0 0 0.5rem;
   color: var(--ui-text-highlighted);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
+
+  @media (min-width: 40rem) {
+    padding: 0 0.45rem 0.45rem;
+  }
 }
 
 .skills__tiles {
@@ -64,22 +70,57 @@
   padding: 0;
   list-style: none;
 
+  // On a phone the section is some ten screens of sentences: laid out group by group, or the scroll that reaches it
+  // holds one long task (issue 232). A group not yet drawn takes the height of its tools, measured at 390 px;
+  // on the tiles, so the group keeps its place on the board.
+  @media (max-width: 39.99rem) {
+    // That containment clips: room for the focus ring of the tools.
+    margin: -0.25rem;
+    padding: 0.25rem;
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--tools) * 6.5rem - 1.7rem);
+
+    // The English sentences are shorter.
+    &:lang(en) {
+      contain-intrinsic-size: auto calc(var(--tools) * 6.38rem - 1.7rem);
+    }
+  }
+
   @media (min-width: 40rem) {
     grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
     gap: 0.5rem;
   }
 }
 
+// A tool: its tile, then its sentence as bare text. On a phone they share one frame, the text beside the mark's column.
 .skill {
   min-width: 0;
+  padding: 0 0.7rem 0.6rem 3.65rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 0.5rem;
+  background: var(--ui-bg);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+
+  // Larger, the tile fills the frame and the sentence, cut off, is read in the tip; screen readers still have it.
+  @media (min-width: 40rem) {
+    height: 5.25rem;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
 }
 
 .skill__tile {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  width: 100%;
+  // Over the frame of the tool, sides and border included.
+  width: calc(100% + 4.35rem + 2px);
   min-height: 3.25rem;
+  margin: -1px calc(-0.7rem - 1px) 0 calc(-3.65rem - 1px);
   padding: 0.5rem 0.7rem 0.15rem;
   border: 1px solid var(--ui-border);
   border-bottom: 0;
@@ -97,7 +138,9 @@
     flex-direction: column;
     justify-content: center;
     gap: 0.5rem;
-    height: 5.5rem;
+    width: 100%;
+    height: 5.25rem;
+    margin: 0;
     padding: 0.5rem 0.25rem;
     border: 1px solid transparent;
     border-radius: 0.5rem;
@@ -113,19 +156,54 @@
     outline: none;
     background: var(--site-tint);
   }
-}
 
-.skill__mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  color: var(--ui-primary);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  // The tool's mark (Spec 07: one colour, the site's).
+  &::before {
+    --mark-size: 1.75rem;
+
+    flex: none;
+    width: var(--mark-size);
+    height: var(--mark-size);
+    background: var(--ui-primary);
+    content: "";
+    // The marks stand one under the other, a third of a mark apart (scripts/skill-marks.mjs).
+    mask: url("~/assets/drawings/skill-marks.svg") 0 calc(var(--mark) * var(--mark-size) * -4 / 3) / var(--mark-size) auto no-repeat;
+
+    @media (min-width: 40rem) {
+      --mark-size: 2rem;
+    }
+  }
+
+  // No free mark: its initials.
+  &[data-initials]::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    color: var(--ui-primary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    content: attr(data-initials) / "";
+    mask: none;
+  }
+
+  // A mark still on its way: a soft block that breathes, in place of the logo (decision 76).
+  &--waiting::before {
+    border-radius: 0.375rem;
+    background: var(--ui-bg-accented);
+    content: "";
+    mask: none;
+    animation: skill-waiting 1.2s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    html.reduce-motion & {
+      animation: none;
+    }
+  }
 }
 
 .skill__learning {
@@ -142,34 +220,18 @@
   }
 }
 
-.skill__blurb {
-  margin: 0;
-  padding: 0 0.7rem 0.6rem 3.4rem;
-  border: 1px solid var(--ui-border);
-  border-top: 0;
-  border-radius: 0 0 0.5rem 0.5rem;
-  background: var(--ui-bg);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-
-  @media (min-width: 40rem) {
-    display: none;
-  }
-}
-
 .skill__panel {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  max-width: 16rem;
-  padding: 0.6rem 0.75rem;
+  max-width: 15rem;
+  padding: 0.5rem 0.7rem;
   font-size: 0.8125rem;
   line-height: 1.4;
 }
 
 .skill__panel-blurb {
   margin: 0;
-  color: var(--ui-text-highlighted);
 }
 
 .skill__panel-row {
@@ -181,27 +243,13 @@
     flex: none;
     width: 3.6rem;
     font-weight: 600;
+    opacity: 0.72;
   }
 
   a {
-    color: var(--ui-primary);
+    color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.18em;
-  }
-}
-
-// A mark still on its way: a soft block that breathes, in place of the logo (decision 76).
-.skill__mark--waiting {
-  border-radius: 0.375rem;
-  background: var(--ui-bg-accented);
-  animation: skill-waiting 1.2s ease-in-out infinite alternate;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-
-  :global(html.reduce-motion) & {
-    animation: none;
   }
 }
 

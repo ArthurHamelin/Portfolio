@@ -1,16 +1,6 @@
 import { z } from 'zod'
-import { httpsUrl, isoDate, localized, marker, text } from './base'
+import { httpsUrl, isoDate, localized, marker, publicFile, slug, text } from './base'
 import { repeatedPost } from './posts'
-
-const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'expected a lowercase slug')
-/**
- * A path to a file under `public/`.
- * @param folder The folder under `public/`.
- * @param extensions The allowed extensions, as a regular expression alternation.
- * @returns The schema of that path.
- */
-const publicFile = (folder: string, extensions: string) =>
-  z.string().regex(new RegExp(`^/${folder}/[\\w./-]+\\.(${extensions})$`), `expected a file under /${folder}/`)
 
 const image = z.strictObject({
   image: publicFile('projects', 'avif|webp|png|jpg|svg'),

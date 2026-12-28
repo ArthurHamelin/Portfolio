@@ -23,7 +23,7 @@ Production-ready static output, solid SEO, friendly errors, and CI that builds, 
 - Legal notice page and error pages: `noindex`.
 - **Recommendation:** once the domain is live, verify it in Google Search Console and Bing Webmaster Tools by DNS record (no verification file or meta tag in the repo) and submit the sitemap. That is Arthur’s action, outside CI.
 - Performance budgets of Spec 18 are part of SEO (Core Web Vitals). **Lighthouse SEO = 100.**
-- **V2 (Spec 29, awaiting Arthur’s review, 2026-12-22):** a shared link to a project or to a step shows the preview of that view (its title and description, and for a project its own image) while its canonical stays the home page; the rules for titles and meta descriptions cover every public view; the private area and the objection page expose nothing. Until he validates it, the lines above stand.
+- **V2 (Spec 29, validated on 2026-12-24):** a shared link to a project or to a step shows the preview of that view (its title and description, and for a project its own image) while its canonical stays the home page; the rules for titles and meta descriptions cover every public view; the private area and the objection page expose nothing. Until he validates it, the lines above stand.
 
 ## Errors
 - Error pages on-brand (sober, sailing-compatible), in the active language, with a pill button home.
@@ -41,6 +41,7 @@ Defined in **Spec 19** (two-layer CSP via `nuxt-security` + headers set by the i
 - Tags: semantic version + commit SHA (not `latest`-only **Should**).
 - **As built (#47, decision 53):** `Dockerfile` in two stages, `nuxt build` (Nitro `node-server`, public pages prerendered) then `node:26-alpine` with `.output` only, user `node`, health check on `/robots.txt`; runs with `--read-only` (a tmpfs on `/tmp`). Cache rules in `routeRules`: `/_nuxt/**` one year `immutable`, pages `no-cache`, `/cv`, `/projects`, `/about`, `/og` one day. `server/error-pages.ts` answers 403, 5xx and 503 with the static pages of #41 (`no-store`), before Nuxt's handler; the 404 stays Nuxt's. The `image` job of `checks.yml` builds the image without pushing it and runs `scripts/check-image.sh` against it. The server-side language redirect of `/` moved to issue 137.
 - **Publication only when Arthur explicitly asks:** triggered by a version tag he creates or a manual workflow dispatch; pull requests and branch pushes run checks but never publish.
+- **Nothing of the source beyond what runs (Arthur, 2026-12-27):** the image is public, so the build writes no source map and minifies the server files: no comment, no local name (`sourcemap` and `nitro.minify` in `nuxt.config.ts`). `scripts/check-image.sh` fails on a source map. This makes the code of the image hard to read, not impossible, and hides nothing that the public repository shows.
 - **As built (#48, decision 56):** `.github/workflows/release.yml`, on a `vX.Y.Z` tag or a manual run on an existing tag only; lint, typecheck, unit tests, strict image build, `scripts/check-image.sh`, then push of that same image to `ghcr.io/arthuros120/portfolio` as `:<version>` and `:sha-<commit>`. Optional repository variable `UMAMI_WEBSITE_ID`.
 - Dependency audit and secret scanning before release (**Recommendation:** GitHub Dependabot + secret scanning, already free for public repos).
 - No Compose/orchestration config in this repository.
