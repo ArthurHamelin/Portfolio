@@ -10,7 +10,7 @@ const sets = {
   'simple-icons': require('@iconify-json/simple-icons/icons.json'),
   'lucide': require('@iconify-json/lucide/icons.json'),
 }
-// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360, Inventor, Logdy, MJML, PHPUnit, Cypher, SQLCipher, SwiftUI, PostGIS and some AWS services have no free mark, SQL, RAG, BMAD
+// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360, Inventor, Logdy, MJML, PHPUnit, Cypher, SQLCipher, Lucid, Japa, SwiftUI, PostGIS and some AWS services have no free mark, SQL, RAG, BMAD
 // and the architecture methods are not brands: neutral pictograms (mockup v8). A tile for two tools shows the first one's mark. ub-mode has none: its initials are shown.
 const marks = {
   'typescript': 'simple-icons:typescript',
@@ -120,10 +120,14 @@ const marks = {
   'cypher': 'lucide:waypoints',
   'latex': 'simple-icons:latex',
   'sqlite': 'simple-icons:sqlite',
+  'prisma': 'simple-icons:prisma',
+  'lucid-orm': 'lucide:table-properties',
+  'japa': 'lucide:test-tubes',
   'medallion': 'lucide:medal',
   'turborepo': 'simple-icons:turborepo',
   'vitest': 'simple-icons:vitest',
   'phpunit': 'lucide:badge-check',
+  'lighthouse': 'simple-icons:lighthouse',
   'passkeys': 'simple-icons:webauthn',
   'pwa': 'simple-icons:pwa',
   'uml': 'simple-icons:uml',

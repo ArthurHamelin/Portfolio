@@ -170,7 +170,7 @@ skills:
   - id: nextjs
     category: frameworks
     label: "Next.js"
-    blurb: { fr: "Le framework React du rendu côté serveur.", en: "The React framework for server-side rendering." }
+    blurb: { fr: "Le framework React du rendu côté serveur, chez Enedis et dans mes projets perso.", en: "The React framework for server-side rendering, at Enedis and in my personal projects." }
     icon: nextjs
   - id: stimulus
     category: frameworks
@@ -258,6 +258,17 @@ skills:
     label: "SQLCipher"
     blurb: { fr: "SQLite, avec un fichier de base entièrement chiffré.", en: "SQLite, with a fully encrypted database file." }
     icon: sqlcipher
+  - id: prisma
+    category: databases
+    label: "Prisma"
+    # Arthur, 2026-12-29: "Rajoute prisma et nexjs : Enedis et perso".
+    blurb: { fr: "L’ORM qui relie TypeScript à la base de données, chez Enedis et dans mes projets perso.", en: "The ORM that links TypeScript to the database, at Enedis and in my personal projects." }
+    icon: prisma
+  - id: lucid
+    category: databases
+    label: "Lucid"
+    blurb: { fr: "L’ORM d’AdonisJS, pour les bases de données SQL.", en: "The ORM of AdonisJS, for SQL databases." }
+    icon: lucid-orm
   - id: supabase
     category: databases
     label: "Supabase"
@@ -572,6 +583,12 @@ skills:
     blurb: { fr: "Les tests unitaires de ce site.", en: "The unit tests of this site." }
     icon: vitest
     projects: [portfolio]
+  - id: japa
+    category: quality
+    label: "Japa"
+    # Arthur wrote "jamais.dev", 2026-12-29: read as japa.dev, next to Lucid, by the authors of AdonisJS.
+    blurb: { fr: "Le framework de tests de Node.js, celui d’AdonisJS.", en: "The testing framework for Node.js, the one of AdonisJS." }
+    icon: japa
   - id: phpunit
     category: quality
     label: "PHPUnit"
@@ -583,6 +600,12 @@ skills:
     label: "SonarQube"
     blurb: { fr: "Pour suivre la qualité du code de mes projets, à chaque version.", en: "For tracking the code quality of my projects, at every version." }
     icon: sonarqube
+  - id: lighthouse
+    category: quality
+    label: "Lighthouse"
+    blurb: { fr: "Les performances et l’accessibilité de ce site, mesurées à chaque version.", en: "The performance and accessibility of this site, measured at every version." }
+    icon: lighthouse
+    projects: [portfolio]
   - id: accessibility
     category: quality
     label: "Accessibility"
