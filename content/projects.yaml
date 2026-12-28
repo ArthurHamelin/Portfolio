@@ -88,7 +88,7 @@ projects:
         - Introduced coding conventions to improve quality and maintainability.
 
         The screenshots come from a local demo: fictional locations and accounts, OpenStreetMap basemap in place of Google Maps.
-    stack: [symfony, php, postgresql, github-actions]
+    stack: [symfony, php, postgresql, postgis, github-actions]
     step: lifespanningrx
     media:
       - video: /projects/lifespanning/tour.mp4
