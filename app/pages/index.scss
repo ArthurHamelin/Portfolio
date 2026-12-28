@@ -48,18 +48,18 @@
 // adds to them) measured at 1280, 768 and 390 px wide, with the 94 tools of 2026-12-28: measure again when a section
 // changes size, `test/e2e/anchors.spec.ts` compares them.
 #skills > * {
-  contain-intrinsic-size: auto 96.25rem;
+  contain-intrinsic-size: auto 99.625rem;
 
   @media (width < 64rem) {
-    contain-intrinsic-size: auto 142rem;
+    contain-intrinsic-size: auto 159.25rem;
   }
 
   @media (width < 40rem) {
-    contain-intrinsic-size: auto 639.75rem;
+    contain-intrinsic-size: auto 641.75rem;
 
     // The English sentences are shorter.
     &:lang(en) {
-      contain-intrinsic-size: auto 625.5rem;
+      contain-intrinsic-size: auto 627.5rem;
     }
   }
 }

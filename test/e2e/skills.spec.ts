@@ -11,7 +11,7 @@ test.describe('without JavaScript', () => {
   test('every group and tool is readable in the static HTML', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('#skills')
-    await expect(section.locator('h3')).toHaveText(['Langages', 'Frameworks', 'Données', 'DevOps et outils', 'Cloud et hébergement', 'Qualité et sécurité', 'Gestion de projet et conception', 'IA', 'Architecture et méthodes'])
+    await expect(section.locator('h3')).toHaveText(['Langages', 'Frameworks', 'Données', 'DevOps et outils', 'Cloud et hébergement', 'Qualité et sécurité', 'Gestion de projet et conception', 'IA', 'Électronique et modélisation 3D', 'Architecture et méthodes'])
     // Every tool is in the HTML for search engines (decision 76), its sentence too.
     await expect(section.locator('.skill__tile')).toHaveCount(94)
     for (const tool of await section.locator('.skill').all()) {
