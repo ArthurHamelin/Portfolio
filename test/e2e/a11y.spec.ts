@@ -68,7 +68,8 @@ for (const { path, open, choice } of [{ path: '/', open: 'Accessibilité', choic
     await page.addInitScript(() => localStorage.setItem('a11y', JSON.stringify({ dys: false, size: 2, hc: false, rm: null })))
     await gotoHydrated(page, path)
     await expect(page.locator('html')).toHaveClass(/\bfs2\b/)
-    await page.getByRole('button', { name: open }).click()
+    // Exact: a tool of the skills section starts with the same word in English.
+    await page.getByRole('button', { name: open, exact: true }).click()
     const boxes = page.locator('.a11y-size')
     await expect(boxes).toHaveCount(3)
     await expect(page.getByRole('button', { name: choice.replace(' %', '\u00A0%'), pressed: true })).toHaveCount(1)
