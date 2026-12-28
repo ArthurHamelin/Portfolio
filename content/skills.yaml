@@ -217,11 +217,11 @@ skills:
     blurb: { fr: "Cache et files de traitement de SetAi.", en: "SetAi’s cache and processing queues." }
     icon: redis
     projects: [setai]
-  # Arthur, 2026-12-27 (decision 124). He did not say where he used it: neutral sentence.
+  # Arthur, 2026-12-28 (decision 124): "pour me former à polytech et projet perso".
   - id: rabbitmq
     category: data
     label: "RabbitMQ"
-    blurb: { fr: "Des files de messages pour faire communiquer des services sans qu’ils s’attendent.", en: "Message queues that let services talk without waiting for each other." }
+    blurb: { fr: "Pour me former aux files de messages, à Polytech et en projet perso.", en: "For learning message queues, at Polytech and in a personal project." }
     icon: rabbitmq
   - id: spark
     category: data
@@ -413,16 +413,16 @@ skills:
     label: "Figma"
     blurb: { fr: "Lire les maquettes et préparer les écrans, à Miami puis au travail.", en: "Reading mockups and preparing screens, in Miami and then at work." }
     icon: figma
-  # Arthur, 2026-12-27 (decision 124). He did not say where he used them: neutral sentences.
+  # Arthur, 2026-12-28 (decision 124): "fusion360 en projet perso et inventor 2020 au lycée pour modéliser et faire de la RDM".
   - id: fusion-360
     category: project-management
     label: "Fusion 360"
-    blurb: { fr: "Dessiner une pièce en 3D et préparer sa fabrication.", en: "Drawing a part in 3D and preparing it for manufacture." }
+    blurb: { fr: "La modélisation 3D de mes projets perso.", en: "The 3D modelling of my personal projects." }
     icon: fusion-360
   - id: inventor
     category: project-management
     label: "Inventor"
-    blurb: { fr: "La conception mécanique en 3D, des pièces à l’assemblage.", en: "Mechanical design in 3D, from parts to assembly." }
+    blurb: { fr: "Au lycée, pour modéliser des pièces en 3D et calculer leur résistance (RDM).", en: "In high school, for modelling parts in 3D and working out their strength." }
     icon: inventor
   # Arthur, 2026-12-22: "Rajoute odoo", then "Odoo pour le dj". Dates are his to give.
   - id: odoo
