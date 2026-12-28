@@ -1,4 +1,4 @@
-import type { Step } from '#shared/content/path'
+import type { Step } from '../../shared/content/path'
 
 /** One end of a step as a page writes it, with its machine-readable date when there is one. */
 export interface DateEdge {

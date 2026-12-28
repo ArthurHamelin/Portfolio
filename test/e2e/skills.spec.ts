@@ -69,3 +69,15 @@ test('the tools show their initials when the image of the marks fails', async ({
   await expect(section.locator('.skill__tile[data-initials]')).toHaveCount(94)
   await expect(section.locator('.skill__tile--waiting')).toHaveCount(0)
 })
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the tools fit the screen, with groups still to be drawn below', async ({ page }) => {
+    await gotoHydrated(page, '/')
+    const tile = page.locator('#skills .skill__tile').first()
+    await tile.scrollIntoViewIfNeeded()
+    const right = await tile.evaluate(element => element.getBoundingClientRect().right)
+    expect(right).toBeLessThanOrEqual(390)
+  })
+})

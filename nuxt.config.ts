@@ -4,6 +4,7 @@ import { contentLastChange } from './config/contentLastChange'
 import { inlineScripts } from './config/inlineScripts'
 import { privateAreaRules } from './config/privateArea'
 import { security } from './config/security'
+import { LLMS_PATH } from './modules/llms-txt/text'
 import { OG_IMAGE, SITE_URL } from './shared/seo'
 import { CARD_PATH, siteLinkFrom } from './shared/visitOrigins'
 
@@ -77,8 +78,9 @@ export default defineNuxtConfig({
   // The legal notice is noindex (Spec 15): the robots module tags it and the sitemap leaves it out.
   routeRules: {
     // lastmod is the content's last change (Spec 15). With one sitemap per locale, a route rule is what reaches both.
-    '/': { sitemap: { lastmod: contentLastChange() } },
-    '/en': { sitemap: { lastmod: contentLastChange() } },
+    // The header names the llms.txt that describes the page, the way llmstxt.org asks for.
+    '/': { sitemap: { lastmod: contentLastChange() }, headers: { link: `<${LLMS_PATH.fr}>; rel="describedby"` } },
+    '/en': { sitemap: { lastmod: contentLastChange() }, headers: { link: `<${LLMS_PATH.en}>; rel="describedby"` } },
     '/mentions-legales': { robots: false },
     '/en/legal-notice': { robots: false },
     // The QR code of the printed business card (Spec 17); a temporary redirect, so that its tag may change one day. The
