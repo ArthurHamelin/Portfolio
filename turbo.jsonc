@@ -18,7 +18,7 @@
       "!.nuxt/**", "!.output/**", "!.data/**", "!dist/**", "!.cache/**", "!coverage/**",
       "!test-results/**", "!playwright-report/**", "!.lighthouseci/**", "!.mockup/**",
       "!docs/**", "!infra/**", "!*.md", "!Dockerfile", "!.dockerignore", "!.gitignore",
-      "!.github/**", "!.husky/**", "!.claude/**", "!.idea/**", "!.vscode/**", "!**/.DS_Store", "!**/*.log"
+      "!.husky/**", "!.claude/**", "!.idea/**", "!.vscode/**", "!**/.DS_Store", "!**/*.log"
     ]
   },
   "tasks": {

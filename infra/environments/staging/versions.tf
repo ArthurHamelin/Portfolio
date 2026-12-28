@@ -5,7 +5,8 @@ terraform {
   }
 
   # Credentials come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (a Scaleway
-  # API key); the skip_* flags turn off checks that only exist on AWS.
+  # API key); the skip_* flags turn off checks that only exist on AWS. A key reaches the buckets of its own project
+  # only: `-backend-config=bucket=…` names the one of staging once staging has its project (preview.yml).
   backend "s3" {
     bucket                      = "arthurhamelin-tfstate"
     key                         = "staging/terraform.tfstate"
