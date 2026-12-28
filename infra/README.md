@@ -132,9 +132,9 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 
 **First sign-in, or every passkey lost:**
 
-1. `openssl rand -hex 32` gives a setup token. Keep it at hand, and put `{"NUXT_ADMIN_SETUP_TOKEN":"<token>"}`, beside `NUXT_ANTHROPIC_API_KEY` if it is used, in the secret `PRIVATE_AREA_SECRETS` of the GitHub environment `production`, which no pull request can read.
-2. Run the workflow on `main` and approve it, then open `/admin/setup`, paste the token and register the passkey (or, there too, a password with its six-digit codes).
-3. Take the token out of the secret and run the workflow again: the page answers 404 from then on. The secret is one JSON object, which GitHub never shows again: when it also holds `NUXT_ANTHROPIC_API_KEY` or `NUXT_MAIL_PASSWORD`, write it again with those alone; delete it only when the token was all it held.
+1. On the Mac, once: store the password of the mailbox, and the key of the Claude Console if it is used, in the Keychain (the two commands are at the top of `infra/scripts/private-area-secrets.sh`). Then `infra/scripts/private-area-secrets.sh with-token` draws a setup token, copies it, and writes it with the two others in the secret `PRIVATE_AREA_SECRETS` of the GitHub environment `production`, which no pull request can read.
+2. Run the workflow on `main` and approve it, then open `/admin/setup`, paste the token and register the passkey (or, there too, a password with its six-digit codes). Keep the page open or the token at hand: it is written nowhere else, and running step 1 again draws another one.
+3. `infra/scripts/private-area-secrets.sh without-token`, then run the workflow again: the page answers 404 from then on.
 
 **Secrets**, all in Secret Manager under `/portfolio-production`, and in the Terraform state, whose bucket is private:
 
