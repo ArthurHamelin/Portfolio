@@ -38,6 +38,12 @@ skills:
     icon: sql
     since: "2021-09"
     projects: [studies, monorga]
+  # Arthur, 2026-12-28: "Pourquoi graphQL est dans méthode alors que c'est un langage" (decision 127).
+  - id: graphql
+    category: languages
+    label: "GraphQL"
+    blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
+    icon: graphql
   # Arthur, 2026-12-24: HTML, CSS, SCSS and Less "chacun individuellement". SCSS and Less: what the tool is, his use
   # is his to give.
   - id: html
@@ -183,10 +189,17 @@ skills:
   - id: postgresql
     category: data
     label: "PostgreSQL"
-    blurb: { fr: "La base de données de MonOrga, et PostGIS pour les données géographiques.", en: "The database of MonOrga, and PostGIS for geographic data." }
+    blurb: { fr: "La base de données de MonOrga.", en: "The database of MonOrga." }
     icon: postgresql
     since: "2023-10"
     projects: [monorga]
+  # Arthur, 2026-12-28 (decision 128): "Rajoute PostGis aussi a lifesapnning et enedis".
+  - id: postgis
+    category: data
+    label: "PostGIS"
+    blurb: { fr: "Les données géographiques dans PostgreSQL, pour Lifespanning à Miami et chez Enedis.", en: "Geographic data in PostgreSQL, for Lifespanning in Miami and at Enedis." }
+    icon: postgis
+    projects: [lifespanning, runningmap]
   - id: supabase
     category: data
     label: "Supabase"
@@ -204,6 +217,12 @@ skills:
     label: "Neo4j"
     blurb: { fr: "Les bases de données en graphe, vues à Polytech.", en: "Graph databases, studied at Polytech." }
     icon: neo4j
+  # Arthur, 2026-12-28 (decision 128): "Rajoute OpenSearch et Logdy". What each one is: his use is his to give.
+  - id: opensearch
+    category: data
+    label: "OpenSearch"
+    blurb: { fr: "Le moteur de recherche et d’analyse open source.", en: "The open-source search and analytics engine." }
+    icon: opensearch
   - id: normal-forms
     category: data
     label: "3NF / BCNF"
@@ -280,6 +299,13 @@ skills:
     label: "Linux"
     blurb: { fr: "Sur mes serveurs et dans mes conteneurs, réseau compris.", en: "On my servers and in my containers, networking included." }
     icon: linux
+  # Arthur, 2026-12-28 (decision 128): "Rajoute aussi l'env IOS/MACOS". Uses taken from projects.yaml.
+  - id: apple
+    category: devops
+    label: "iOS / macOS"
+    blurb: { fr: "RunningMap, mon application iOS, et ark, ma boîte à outils pour macOS.", en: "RunningMap, my iOS app, and ark, my toolbox for macOS." }
+    icon: apple
+    projects: [runningmap, personal]
   - id: git
     category: devops
     label: "Git"
@@ -336,6 +362,11 @@ skills:
     icon: grafana
     since: "2025-09"
     projects: [lifespanning]
+  - id: logdy
+    category: devops
+    label: "Logdy"
+    blurb: { fr: "Lire et filtrer des logs en direct dans le navigateur.", en: "Reading and filtering logs live in the browser." }
+    icon: logdy
   - id: aws
     category: cloud
     label: "AWS"
@@ -350,6 +381,12 @@ skills:
     icon: azure
     since: "2026-08"
     projects: [runningmap]
+  # Arthur, 2026-12-28 (decision 128): "Digilal Ocean, OVH, GCP, Hostinger". What each one is: his use is his to give.
+  - id: google-cloud
+    category: cloud
+    label: "Google Cloud"
+    blurb: { fr: "Le cloud de Google : calcul, stockage et données.", en: "Google’s cloud: computing, storage and data." }
+    icon: google-cloud
   - id: scaleway
     category: cloud
     label: "Scaleway"
@@ -357,6 +394,21 @@ skills:
     blurb: { fr: "L’hébergement de ce site, décrit en Terraform.", en: "Where this site runs, described in Terraform." }
     icon: scaleway
     projects: [portfolio]
+  - id: ovhcloud
+    category: cloud
+    label: "OVHcloud"
+    blurb: { fr: "L’hébergeur français, du nom de domaine au serveur.", en: "The French host, from domain names to servers." }
+    icon: ovhcloud
+  - id: digitalocean
+    category: cloud
+    label: "DigitalOcean"
+    blurb: { fr: "Des serveurs et des bases gérées, pensés pour les développeurs.", en: "Servers and managed databases, made for developers." }
+    icon: digitalocean
+  - id: hostinger
+    category: cloud
+    label: "Hostinger"
+    blurb: { fr: "L’hébergement web et les serveurs privés virtuels.", en: "Web hosting and virtual private servers." }
+    icon: hostinger
   - id: railway
     category: cloud
     label: "Railway"
@@ -533,11 +585,12 @@ skills:
     label: "REST"
     blurb: { fr: "Des API construites sur les ressources et les verbes HTTP.", en: "APIs built on resources and HTTP verbs." }
     icon: rest
-  - id: graphql
+  # Arthur, 2026-12-28 (decision 128): "mais rajoute le concept que rajoute graphql par rapport au rest".
+  - id: declarative-fetching
     category: architecture
-    label: "GraphQL"
-    blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
-    icon: graphql
+    label: "Declarative data fetching"
+    blurb: { fr: "L’idée de GraphQL face à REST : le client décrit les champs qu’il veut, sur un schéma typé, et les reçoit en une seule requête.", en: "GraphQL’s idea compared with REST: the client describes the fields it wants, on a typed schema, and gets them in a single request." }
+    icon: declarative-fetching
   - id: websocket
     category: architecture
     label: "WebSocket"
