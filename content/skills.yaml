@@ -46,6 +46,12 @@ skills:
     label: "GraphQL"
     blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
     icon: graphql
+  - id: cypher
+    category: languages
+    label: "Cypher"
+    # Arthur, 2026-12-29: "Met Cypher, le langage de Graph aussi".
+    blurb: { fr: "Le langage des graphes, pour interroger une base Neo4j.", en: "The language of graphs, to query a Neo4j database." }
+    icon: cypher
   - id: html
     category: languages
     label: "HTML"

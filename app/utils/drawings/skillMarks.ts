@@ -105,6 +105,7 @@ export const SKILL_MARKS = [
   'deployment-non-event',
   'react-native',
   'maplibre',
+  'cypher',
   'latex',
   'sqlite',
   'medallion',
