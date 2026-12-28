@@ -16,7 +16,7 @@ branch: chore/106-infrastructure
 - `infra/bootstrap`: state bucket (Scaleway Object Storage, versioned)
 - `infra/modules`: `site` (Serverless Container from the GHCR image), `dns` (domain transferred to Scaleway, ALIAS on the apex), `database` (Serverless SQL Database + IAM key, lot 2), `email` (Transactional Email + SPF, DKIM, DMARC, lot 2)
 - `infra/environments`: `production` (arthurhamelin.fr, www) and `staging` (staging.arthurhamelin.fr, not indexed)
-- Workflow `terraform.yml`, only on changes under `infra/`: fmt, validate, TFLint, Trivy; plan on request (never on a pull request since decision 135); apply only on `main`, behind the `production` environment approval
+- Workflow `terraform.yml`, only on changes under `infra/`: fmt, validate, TFLint, Trivy; plan on request (never on a pull request since decision 137); apply only on `main`, behind the `production` environment approval
 - Specs: GLOBAL and 15 no longer send deployment to a separate repository; 17 names the host
 
 ## Acceptance criteria

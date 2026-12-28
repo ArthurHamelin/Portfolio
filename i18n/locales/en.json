@@ -145,6 +145,7 @@
     "title": "My on-board tools",
     "lead": "The toolbox I take on every crossing.",
     "note": "Yes, that is a lot of tools! I am not equally good at all of them, but I am curious and passionate, and I try anything that makes me want to learn.",
+    "end": "Can’t see your technology? Don’t worry: I learn fast, and in the end they are all alike.",
     "learning": "in progress",
     "since": "Since {date}",
     "duration": "Duration",
@@ -152,14 +153,19 @@
     "groups": {
       "languages": "Languages",
       "frameworks": "Frameworks",
-      "data": "Data",
+      "databases": "Databases and messaging",
       "devops": "DevOps and tools",
       "cloud": "Cloud and hosting",
-      "quality": "Quality and security",
-      "project-management": "Project management and design",
+      "aws": "AWS services",
+      "network": "Networking and monitoring",
+      "analytics": "Data analysis",
+      "quality": "Testing and quality",
+      "security": "Security",
+      "project-management": "Project management and collaboration",
       "ai": "AI",
       "electronics": "Electronics and 3D modelling",
-      "architecture": "Architecture and methods"
+      "architecture": "Architecture and APIs",
+      "methods": "Design and methods"
     }
   },
   "recs": {

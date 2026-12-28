@@ -10,7 +10,7 @@ const sets = {
   'simple-icons': require('@iconify-json/simple-icons/icons.json'),
   'lucide': require('@iconify-json/lucide/icons.json'),
 }
-// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360, Inventor, Logdy, MJML, PHPUnit, Cypher and PostGIS have no free mark, SQL, RAG, BMAD
+// The `icon` keys of content/skills.yaml. AWS, Codex, Evidence, Fusion 360, Inventor, Logdy, MJML, PHPUnit, SQLCipher, SwiftUI, PostGIS and some AWS services have no free mark, SQL, RAG, BMAD
 // and the architecture methods are not brands: neutral pictograms (mockup v8). A tile for two tools shows the first one's mark. ub-mode has none: its initials are shown.
 const marks = {
   'typescript': 'simple-icons:typescript',
@@ -117,7 +117,6 @@ const marks = {
   'deployment-non-event': 'lucide:rocket',
   'react-native': 'simple-icons:expo',
   'maplibre': 'simple-icons:maplibre',
-  'cypher': 'lucide:waypoints',
   'latex': 'simple-icons:latex',
   'sqlite': 'simple-icons:sqlite',
   'medallion': 'lucide:medal',
@@ -128,6 +127,32 @@ const marks = {
   'pwa': 'simple-icons:pwa',
   'uml': 'simple-icons:uml',
   'accessibility': 'lucide:accessibility',
+  'swift': 'simple-icons:swift',
+  'swiftui': 'lucide:smartphone',
+  'stimulus': 'simple-icons:stimulus',
+  'sqlcipher': 'lucide:lock',
+  'wireshark': 'simple-icons:wireshark',
+  'owasp': 'simple-icons:owasp',
+  'trivy': 'simple-icons:trivy',
+  'keycloak': 'simple-icons:keycloak',
+  'dcp': 'lucide:id-card',
+  'icp': 'lucide:key-round',
+  'slack': 'simple-icons:slack',
+  'office': 'simple-icons:microsoftoffice',
+  'crewai': 'simple-icons:crewai',
+  'eco-design': 'lucide:leaf',
+  'aws-ecs': 'simple-icons:amazonecs',
+  'aws-ecr': 'lucide:package',
+  'aws-ec2': 'simple-icons:amazonec2',
+  'aws-rds': 'simple-icons:amazonrds',
+  'aws-ebs': 'lucide:hard-drive',
+  'aws-efs': 'lucide:folder-tree',
+  'aws-elb': 'simple-icons:awselasticloadbalancing',
+  'aws-alb': 'lucide:network',
+  'aws-cloudfront': 'lucide:globe',
+  'aws-waf': 'lucide:brick-wall-shield',
+  'aws-secrets-manager': 'simple-icons:awssecretsmanager',
+  'aws-cloudwatch': 'simple-icons:amazoncloudwatch',
 }
 /** The room of a mark in the sprite: 24 units drawn, 8 empty, so that a neighbour never shows at its edge. */
 const PITCH = 32

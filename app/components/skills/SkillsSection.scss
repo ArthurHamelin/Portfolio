@@ -23,6 +23,15 @@
   font-weight: 600;
 }
 
+// For the visitor who has read every group without finding their technology (decision 136).
+.skills__end {
+  @include section-lead;
+
+  margin: 1.5rem 0 0;
+  color: var(--ui-text-highlighted);
+  font-weight: 600;
+}
+
 .skills__groups {
   display: grid;
   gap: 0.75rem;

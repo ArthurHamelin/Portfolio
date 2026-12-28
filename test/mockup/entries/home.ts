@@ -64,6 +64,8 @@ const skills: Pair[] = [
   pair('skills group', '.sk-g', '.skills__group', { within: 'skills note', ignored: ['height'] }),
   pair('skills group title', '.sk-h', '.skills__group-title', { within: 'skills group' }),
   pair('skill', '.sk', '.skill__tile', { within: 'skills group' }),
+  // Its height on the page follows the number of tools.
+  pair('skills end', '[data-sect=competences] .sk-end', '.skills__end', { within: 'skills note', ignored: ['y'] }),
 ]
 
 const about: Pair[] = [
