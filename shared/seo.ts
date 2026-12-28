@@ -77,6 +77,13 @@ export function homePath(lang: Lang, key?: 'project' | 'step', id?: string): str
  */
 export const documentTitle = (view: PageView) => view.isHome ? view.title : `${view.title} · ${view.name}`
 
+/**
+ * A role in the middle of a sentence: it loses the capital it has as a title, an acronym keeps its own.
+ * @param role The role, as a title.
+ * @returns The role.
+ */
+export const midSentence = (role: string) => role.replace(/^\p{Lu}(?=\p{Ll})/u, letter => letter.toLowerCase())
+
 /** One `<meta>` tag. */
 export type SharingTag = { name: string, content: string } | { property: string, content: string }
 

@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import type { Content } from '#shared/content/schemas'
 import type { Step } from '#shared/content/path'
-import { detailView, homePath, type PageView } from '#shared/seo'
+import { detailView, homePath, midSentence, type PageView } from '#shared/seo'
 
 /** What the home page can show: itself, or the project or the step its address opens. */
 interface HomeContent {
@@ -40,9 +40,8 @@ export function useHomeView(content: HomeContent) {
       // Name, role and city in the title, about 45 characters: what a search for him or for the job types (decision 77).
       title: t('seo.title', { ...words, role }),
       // About 150 characters of facts from the content (role, city, studies) rather than the summary, which only
-      // invites to sail and says nothing to a search engine (decision 77). Mid-sentence, the role loses the capital it
-      // has as a title, an acronym keeps its own.
-      description: t('seo.description', { ...words, role: role.replace(/^\p{Lu}(?=\p{Ll})/u, letter => letter.toLowerCase()) }),
+      // invites to sail and says nothing to a search engine (decision 77).
+      description: t('seo.description', { ...words, role: midSentence(role) }),
       path: homePath(lang.value),
     }
   })

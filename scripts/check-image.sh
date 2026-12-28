@@ -34,6 +34,7 @@ expect "/_nuxt/$asset" '^cache-control: public, max-age=31536000, immutable'
 expect /nope '^HTTP/1.1 404'
 expect /nope "^content-security-policy: .*'nonce-"
 expect /sitemap_index.xml '^HTTP/1.1 200'
+expect /llms.txt '^HTTP/1.1 200'
 # The CVs are at their public address only while they are offered (Spec 23), and always in the server.
 if grep -q '^offered: true' content/cv.yaml; then offered=200; else offered=404; fi
 for name in cv-fr cv-en cv-complet-fr cv-full-en cv-ats-fr cv-ats-en cv-ats-complet-fr cv-ats-full-en; do
