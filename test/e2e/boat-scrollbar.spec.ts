@@ -63,6 +63,21 @@ for (const width of [320, 768, 1920]) {
   })
 }
 
+for (const width of [320, 1280, 1920]) {
+  test(`at the bottom of the page the boat is at the end of its line (${width}px)`, async ({ page }) => {
+    await openDocked(page, width)
+    /**
+     * Goes to the bottom of the page.
+     * @returns How far the boat's bow is from the end of the line.
+     */
+    const ahead = () => page.evaluate(() => {
+      scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+      return Math.abs(document.querySelector('.hp-in')!.getBoundingClientRect().right - document.querySelector('.hp-b')!.getBoundingClientRect().right)
+    })
+    await expect.poll(ahead).toBeLessThan(2)
+  })
+}
+
 for (const motion of ['no-preference', 'reduce'] as const) {
   test(`a click on the line brings the page to that place (motion: ${motion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion })
