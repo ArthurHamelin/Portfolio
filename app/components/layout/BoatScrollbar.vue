@@ -119,6 +119,8 @@ const buoys = computed(() => {
 }
 
 // Under the header, held within the ends of the line, so within the screen.
+// One pixel short of the end: WebKit may take the 100% of a translation from a rounded width, and the name then passed
+// the screen by a fraction of a pixel.
 .boat-scrollbar__label {
   position: absolute;
   top: calc(var(--up) + 17px);
@@ -133,7 +135,7 @@ const buoys = computed(() => {
   line-height: 1.25rem;
   white-space: nowrap;
   pointer-events: none;
-  translate: clamp(0px, calc(var(--hp-s, 0px) - 50%), calc(var(--hp-w, 100vw) - 100%));
+  translate: clamp(0px, calc(var(--hp-s, 0px) - 50%), calc(var(--hp-w, 100vw) - 100% - 1px));
 
   @media (pointer: coarse) {
     top: 47px;

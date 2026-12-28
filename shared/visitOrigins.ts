@@ -1,7 +1,8 @@
+import type { MailTemplate } from './admin/mails'
 import { SITE_URL } from './seo'
 
 // Where a visit comes from (Spec 17): a link to the site put in a document carries a fixed tag Umami counts. The tag
-// names the kind of document, never a person, a company or one sending: every copy holds the same address.
+// names the kind of document or e-mail, never a person, a company or one sending: every copy holds the same address.
 
 /** The documents whose link to the site is tagged: the source, the medium and the campaign Umami shows. */
 const ORIGINS = {
@@ -32,7 +33,15 @@ export function siteLinkFrom(origin: keyof typeof ORIGINS, path = '/'): string {
 }
 
 /**
- * An address made by `siteLinkFrom`, to be read as it is: its tag would only clutter a text.
+ * The address of the site for a link in an e-mail, which also tells the kind of e-mail (decision 138).
+ * @param template The template, one of four: it is the same for everyone who receives that kind of e-mail.
+ * @param path The path of the page.
+ * @returns The page's address, with its tag.
+ */
+export const mailLinkFrom = (template: MailTemplate, path = '/') => `${siteLinkFrom('email', path)}&utm_content=${template}`
+
+/**
+ * An address made by `siteLinkFrom` or `mailLinkFrom`, to be read as it is: its tag would only clutter a text.
  * @param address The address.
  * @returns The address without its tag; any other address unchanged.
  */
