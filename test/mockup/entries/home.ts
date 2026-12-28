@@ -58,7 +58,8 @@ const skills: Pair[] = [
   pair('skills', '[data-sect=competences]', '#skills', { within: 'projects button', ignored: ['x', 'height'] }),
   pair('skills title', '#t-comp', '#skills-title', { within: 'skills' }),
   pair('skills lead', '[data-sect=competences] .lead', '.skills__lead', { within: 'skills title' }),
-  pair('skills group', '.sk-g', '.skills__group', { within: 'skills lead', ignored: ['height'] }),
+  pair('skills note', '[data-sect=competences] .sk-note', '.skills__note', { within: 'skills lead' }),
+  pair('skills group', '.sk-g', '.skills__group', { within: 'skills note', ignored: ['height'] }),
   pair('skills group title', '.sk-h', '.skills__group-title', { within: 'skills group' }),
   pair('skill', '.sk', '.skill__tile', { within: 'skills group' }),
 ]

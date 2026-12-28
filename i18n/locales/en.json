@@ -144,6 +144,7 @@
   "skillSection": {
     "title": "My on-board tools",
     "lead": "The toolbox I take on every crossing.",
+    "note": "Yes, that is a lot of tools! I am not equally good at all of them, but I am curious and passionate, and I try anything that makes me want to learn.",
     "learning": "in progress",
     "since": "Since {date}",
     "duration": "Duration",

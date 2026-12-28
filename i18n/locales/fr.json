@@ -144,6 +144,7 @@
   "skillSection": {
     "title": "Mes outils de bord",
     "lead": "La caisse à outils que j’embarque à chaque traversée.",
+    "note": "Oui, ça fait beaucoup d’outils ! Je ne les maîtrise pas tous au même niveau, mais je suis curieux, passionné, et j’essaie tout ce qui me donne envie d’apprendre.",
     "learning": "en cours",
     "since": "Depuis {date}",
     "duration": "Durée",

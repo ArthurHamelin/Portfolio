@@ -659,7 +659,7 @@
     },
     "Main.dc.html": {
       "expand": "fill",
-      "h": 7582,
+      "h": 7675,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, ordinateur, thème clair",
@@ -669,7 +669,7 @@
     },
     "MainSombre.dc.html": {
       "expand": "fill",
-      "h": 7582,
+      "h": 7675,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, ordinateur, thème sombre",
@@ -689,7 +689,7 @@
     },
     "Mobile2.dc.html": {
       "expand": "fill",
-      "h": 7203,
+      "h": 7323,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, téléphone, 2 sur 3 : projets, compétences, à propos",
