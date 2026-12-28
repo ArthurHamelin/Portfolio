@@ -43,7 +43,7 @@
     "source": "Source code",
     "sourceHint": "on GitHub, new tab",
     "backToScene": "Back to the scene",
-    "copyright": "© {year} Arthur Hamelin. Static site, one cookie only: your language."
+    "copyright": "© {year} Arthur Hamelin."
   },
   "modal": {
     "close": "Close"
@@ -130,6 +130,7 @@
     "step": "See the “{name}” step in the path",
     "media": "Images and video of the project",
     "openImage": "Enlarge the image: {alt}",
+    "more": "See the other visual | See the {n} other visuals",
     "openVideo": "Play the video: {alt}",
     "restrictedNote": "Internal company project: no screenshot, illustrations only."
   },
