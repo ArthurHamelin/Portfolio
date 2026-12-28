@@ -101,8 +101,8 @@ function topLevel(inner) {
 }
 
 // The boat, placed in each band with its own size and view box.
-const boat = readFileSync(new URL('../app/assets/svg/boat.svg', import.meta.url), 'utf8')
-  .replace(/<!--[\s\S]*?-->/g, '').trim()
+const boatFile = readFileSync(new URL('../app/assets/svg/boat.svg', import.meta.url), 'utf8')
+const boat = boatFile.slice(boatFile.indexOf('<svg')).trim()
   .replace(/<svg xmlns="[^"]+" /, '<svg x="-60" y="-150" width="124" height="164" ')
 
 /**

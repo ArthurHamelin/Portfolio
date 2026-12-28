@@ -69,7 +69,7 @@ describe.each(everyMail)('the “%s” e-mail in %s', (template, language) => {
 
 describe('the texts of the boards', () => {
   it('are, for the text version, those of the board MailTexte word for word', async () => {
-    const board = readFileSync('docs/mockup/v2/boards/MailTexte.dc.html', 'utf8').replace(/<[^>]+>/g, '').replaceAll('&amp;', '&')
+    const board = readFileSync('docs/mockup/v2/boards/MailTexte.dc.html', 'utf8').split(/<[^>]+>/).join('').replaceAll('&amp;', '&')
     expect(board).toContain((await mailOf('first-contact')).text.replace(typed.objectionToken!, '[jeton]'))
   })
 
