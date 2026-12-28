@@ -469,11 +469,10 @@ body{margin:0;background:#ffffff}
 .pj-f dt{padding-top:.08rem;color:var(--mu);font-size:.75rem;text-transform:lowercase}
 .pj-f dd{margin:0;color:var(--hi)}
 .pj-a{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:.5rem 0 0}
-.pj-bn{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:5.25rem;gap:.5rem;margin:0;padding:0}
-.pj-bn li{min-width:0}
-.pj-bn .b1{grid-column:span 4;grid-row:span 2}
+.pj-bn{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0;padding:0}
+.pj-bn li{min-width:0;aspect-ratio:16/10}
+.pj-bn .b1{grid-column:span 3}
 .pj-bn .b2{grid-column:span 2;grid-row:span 2}
-.pj-bn .b3{grid-column:span 2}
 .pj-im{display:block;width:100%;height:100%;box-sizing:border-box;padding:0;border:1px solid var(--bd);border-radius:.5rem;background:var(--tint);overflow:hidden;cursor:zoom-in;transition:border-color .2s ease}
 .pj-im svg{display:block;width:100%;height:100%;transition:transform .3s ease}
 .pj-im:focus-visible{border-color:var(--pri)}
@@ -600,7 +599,7 @@ body{margin:0;background:#ffffff}
 .lb-st{padding:.5rem 0}
 .lb-arw{top:auto;bottom:1rem;margin:0}
 .lb-cap{padding:0 0 4rem}
-.pj-bn{grid-auto-rows:4.25rem}
+.pj-bn{gap:.42rem}
 }
 @media (prefers-reduced-motion:reduce){.pp,.mn,.mn-back{animation:none}.pj-th svg,.pj-im svg,.cgo .ic,.sk,.sk-tip,.ax-sw,.ax-sw span{transition:none}}
 .rm .pp,.rm .mn,.rm .mn-back{animation:none}.rm .pj-th svg,.rm .pj-im svg,.rm .cgo .ic,.rm .sk,.rm .sk-tip,.rm .ax-sw,.rm .ax-sw span{transition:none}
@@ -750,7 +749,6 @@ body{margin:0;background:#ffffff}
 .pj-im{position:relative}
 .pj-pl{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;width:3.25rem;height:3.25rem;margin:-1.625rem;border-radius:50%;background:var(--inv)}
 .pj-pl svg{width:1.6rem;height:1.6rem;fill:var(--invTx)}
-.pj-bn.n1 .b1{grid-row:span 3}
 .lb-fr{position:relative}
 .vd-c{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.75rem;padding:.5rem .9rem;background:color-mix(in oklch,#020618 78%,transparent)}
 .vd-b{min-width:2.5rem;min-height:2.5rem;padding:0}
@@ -955,6 +953,8 @@ body{margin:0;background:#ffffff}
 
 /* titres : la police choisie */
 .title,.idn,.dt,.pj-t,.er-w .title,.pj-fg strong,.ft-h{font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl)}
+.pitch{box-sizing:border-box;max-width:54rem;margin:0 auto;padding:0 1rem 3.75rem;color:var(--hi);font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl);font-size:calc(clamp(1.625rem,3.4vw,2.5rem) * var(--fts));line-height:1.2;text-align:center;text-wrap:balance}
+@media (min-width:40rem){.pitch{padding-bottom:5rem}}
 .title{font-size:calc(clamp(2.25rem,4.6vw,3.5rem) * var(--fts));line-height:1.04;margin:0 0 .9rem}
 .idn{font-size:calc(clamp(2.4rem,11.5vw,3.5rem) * var(--fts));line-height:1;letter-spacing:var(--ftl)}
 @media (min-width:75rem){.idn{font-size:calc(clamp(3rem,5vw,4.25rem) * var(--fts))}}
@@ -1718,7 +1718,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <div class="id {{idCls}}">
 <p class="idk">Développeur full-stack à Nantes</p>
 <h1 id="t-hero" class="idn">Arthur Hamelin</h1>
-<p class="idl">Mon parcours est une traversée&nbsp;: naviguez d’étape en étape pour la suivre.</p>
+<p class="idl">Je cherche un poste de chef de projet, de product owner ou de développeur. Mon parcours se visite en bateau, une escale par étape.</p>
 <p class="ida"><a href="#projects" class="ub out">Voir les projets</a><a href="#contact" class="ub out">Me contacter</a><a href="#contact" data-stay class="ub out">Télécharger le CV<span class="sr"> (PDF, [taille])</span></a></p>
 <p class="idv"><span class="ct-dot" aria-hidden="true"></span><span>Disponible à partir du 2&nbsp;avril&nbsp;2027, en intérim, en freelance, en CDD ou en CDI</span></p>
 </div>
@@ -1860,6 +1860,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 </ol>
 <p class="mk">Un clic n’importe où sur une carte ouvre sa fiche&nbsp;; le voilier ne bouge plus. La dernière carte mène au contact. Étapes reprises de ton CV et, pour l’activité de DJ, de ton post LinkedIn, classées par date de début. L’activité de DJ commence en janvier 2025 et se poursuit aujourd’hui, à un rythme très réduit, comme tu l’as indiqué. Ton CV décrit les trois jobs étudiants en une seule ligne&nbsp;: leurs titres, leurs lieux et le partage des missions sont ma lecture, à corriger.</p>
 </div>
+<p class="pitch">Vous ne recrutez pas juste un dev, mais une personnalité qui code comme un dev, pilote comme un chef de projet et ose comme un entrepreneur.</p>
 </section>
 <section class="section bd-wash" data-sect="projets" aria-labelledby="t-projets">
 <span id="projects" class="anc"></span>
@@ -2108,7 +2109,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <div class="ct-in">
 <div class="ct-a">
 <h2 id="t-contact" class="title" tabindex="-1">Prochaine escale&nbsp;: chez vous&nbsp;?</h2>
-<p class="lead">[Deux phrases à écrire&nbsp;: ce que je cherche et ce que j’apporte.]</p>
+<p class="lead">Je cherche un poste ou une mission de chef de projet IT, de product owner ou de développeur, et je reste ouvert à tout métier où l’ingénierie, le management et l’entrepreneuriat se croisent. Ce que j’ai piloté, je l’ai aussi développé, et je gère ma propre activité de DJ. Je peux donc parler avec les métiers comme avec les développeurs, et suivre un projet du recueil du besoin à la mise en production.</p>
 <p class="ct-av"><span class="ct-dot" aria-hidden="true"></span><span>En mission jusqu’au <time datetime="2027-04-02">2&nbsp;avril&nbsp;2027</time>. {{cd.text}}</span></p>
 <ul class="tags" aria-label="Types de contrat"><li class="tag">Intérim</li><li class="tag">Freelance</li><li class="tag">CDD</li><li class="tag">CDI</li></ul>
 </div>
@@ -2153,7 +2154,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <ul class="ml-br">
 <li><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path><path d="M8.5 8.5v.01"></path><path d="M16 15.5v.01"></path><path d="M12 12v.01"></path><path d="M11 17v.01"></path><path d="M7 14v.01"></path></svg><div><strong>Aucun cookie</strong><span>Trois réglages restent sur votre appareil, rien d’autre.</span></div></li>
 <li><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><div><strong>Aucun formulaire</strong><span>«&nbsp;Écrire un e-mail&nbsp;» ouvre votre propre messagerie.</span></div></li>
-<li><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><path d="M2 2l20 20"></path></svg><div><strong>Aucun pistage</strong><span>La fréquentation est comptée sans cookie ni donnée personnelle.</span></div></li>
+<li><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><path d="M2 2l20 20"></path></svg><div><strong>Aucun pistage</strong><span>La fréquentation est comptée sans cookie et sans savoir qui vous êtes.</span></div></li>
 </ul>
 <div class="ml-g">
 <nav class="ml-toc" aria-label="Sur cette page">
@@ -2163,7 +2164,9 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <li><a href="#lg-2">Hébergeur</a></li>
 <li><a href="#lg-3">Propriété intellectuelle</a></li>
 <li><a href="#lg-4">Données personnelles et cookies</a></li>
+<li><a href="#lg-7">La mesure d’audience avec Umami</a></li>
 <li><a href="#lg-5">Recommandations</a></li>
+<li><a href="#lg-8">L’intelligence artificielle</a></li>
 <li><a href="#lg-6">Une question&nbsp;?</a></li>
 </ul>
 </nav>
@@ -2210,14 +2213,36 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <div class="ml-b">
 <h3 class="ml-h3">Ce que le site compte</h3>
 <ul class="ml-ul"><li>les pages vues</li><li>le téléchargement du CV</li><li>le clic sur «&nbsp;Écrire un e-mail&nbsp;»</li><li>l’ouverture d’un projet</li><li>le clic vers un réseau</li></ul>
-<p class="ml-n">Avec Umami, sans cookie ni donnée personnelle.</p>
+<p class="ml-n">Avec Umami, sans cookie. La partie suivante dit comment.</p>
 </div>
 </div>
-<p>Le site fonctionne de la même façon si cette mesure est bloquée, et il respecte le réglage «&nbsp;Ne pas me pister&nbsp;» de votre navigateur.</p>
+</section>
+<section class="lg-s" aria-labelledby="lg-7">
+<h2 id="lg-7" class="lg-t">La mesure d’audience avec Umami</h2>
+<p>Je compte les visites de ce site avec Umami. Je l’ai réglé pour qu’il ne soit pas intrusif&nbsp;: il ne dépose aucun cookie et ne me dit jamais qui vous êtes.</p>
+<dl class="ml-li">
+<div><dt>Ce que c’est</dt><dd>Un outil de mesure d’audience au code ouvert, édité par Umami Software, Inc. (États-Unis). J’utilise sa version en ligne, Umami Cloud.</dd></div>
+<div><dt>Pourquoi</dt><dd>Savoir combien de personnes passent, d’où elles viennent et ce qu’elles ouvrent, pour améliorer le site. C’est mon intérêt légitime, au sens du RGPD, et le seul usage que j’en fais.</dd></div>
+<div><dt>Ses réglages</dt><dd>Le site ne charge aucun script d’Umami. Il lui envoie lui-même les pages vues et les quelques actions listées plus haut, jamais vos défilements ni vos mouvements de souris. Aucune publicité et aucun suivi d’un site à l’autre.</dd></div>
+<div><dt>Ce qu’Umami reçoit</dt><dd>La page vue et celle d’où vous venez, votre langue, la taille de votre écran, votre navigateur et votre adresse IP. Il en déduit le type d’appareil et une localisation approximative.</dd></div>
+<div><dt>Votre adresse IP</dt><dd>Umami s’en sert pour calculer une empreinte, renouvelée chaque mois, qui évite de compter deux fois le même visiteur. Il ne l’enregistre pas dans les statistiques, mais elle peut figurer un temps dans ses journaux techniques.</dd></div>
+<div><dt>Durée</dt><dd>Les statistiques sont gardées six mois.</dd></div>
+<div><dt>Destinataires</dt><dd>Moi, et Umami Software, qui traite ces données pour mon compte et s’engage à ne pas les vendre. Les clauses contractuelles types de la Commission européenne encadrent leur transfert hors d’Europe.</dd></div>
+<div><dt>Pour refuser</dt><dd>Activez «&nbsp;Ne pas me pister&nbsp;» (Do Not Track) ou Global Privacy Control dans votre navigateur&nbsp;: le site n’envoie alors rien à Umami. Il fonctionne aussi de la même façon si vous bloquez cette mesure.</dd></div>
+</dl>
 </section>
 <section class="lg-s" aria-labelledby="lg-5">
 <h2 id="lg-5" class="lg-t">Recommandations</h2>
 <p>Les noms, rôles, citations et lettres des personnes qui me recommandent sont publiés avec leur accord écrit, sous la forme qu’elles ont choisie. Chacune peut retirer cet accord à tout moment&nbsp;: sa recommandation et sa lettre quittent alors le site sous 30&nbsp;jours au plus.</p>
+</section>
+<section class="lg-s" aria-labelledby="lg-8">
+<h2 id="lg-8" class="lg-t">L’intelligence artificielle</h2>
+<p>J’ai fait ce site avec Claude, l’IA d’Anthropic.</p>
+<dl class="ml-li">
+<div><dt>Ce qu’elle a fait</dt><dd>Le code a été écrit avec elle. Elle m’a aussi aidé pour les maquettes, les illustrations, les textes et leur traduction.</dd></div>
+<div><dt>Ce qui vient de moi</dt><dd>L’idée du site, les choix, et le parcours et les projets qu’il présente. Je décide de ce qui est publié et j’en suis responsable.</dd></div>
+<div><dt>Pendant votre visite</dt><dd>Aucune IA ne tourne sur les pages que vous lisez, et rien de votre visite ne lui est envoyé.</dd></div>
+</dl>
 </section>
 <section class="lg-s" aria-labelledby="lg-6">
 <h2 id="lg-6" class="lg-t">Une question&nbsp;?</h2>
@@ -2266,7 +2291,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <li><a class="more" href="https://github.com/Arthuros120" target="_blank" rel="noopener noreferrer">Code source<span class="sr">, sur GitHub, nouvel onglet</span></a></li>
 <sc-if value="{{pg.home}}" hint-placeholder-val="{{ true }}"><li><a class="more" href="#path">Retour à la scène</a></li></sc-if>
 </ul>
-<p class="ft-c">©&nbsp;2026 Arthur Hamelin. Site statique, sans cookie.</p>
+<p class="ft-c">©&nbsp;2026 Arthur Hamelin.</p>
 </div>
 </footer>
 

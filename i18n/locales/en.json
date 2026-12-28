@@ -43,7 +43,7 @@
     "source": "Source code",
     "sourceHint": "on GitHub, new tab",
     "backToScene": "Back to the scene",
-    "copyright": "© {year} Arthur Hamelin. Static site, one cookie only: your language."
+    "copyright": "© {year} Arthur Hamelin."
   },
   "modal": {
     "close": "Close"
@@ -114,7 +114,7 @@
     "keywordList": "Keywords: {list}",
     "callKind": "Next port of call",
     "callTitle": "What if my next port of call were yours?",
-    "callLine": "For a position or an assignment as an IT project manager.",
+    "callLine": "As a project manager, product owner or developer.",
     "sector": "Sector: {sector}"
   },
   "projectGrid": {
@@ -257,7 +257,7 @@
       "form": "No form",
       "formText": "“Write an e-mail” opens your own mail app.",
       "tracking": "No tracking",
-      "trackingText": "Visits are counted without cookies or personal data."
+      "trackingText": "Visits are counted without cookies and without knowing who you are."
     },
     "toc": "On this page",
     "publisher": {
@@ -306,8 +306,7 @@
       "countedMail": "clicks on “Write an e-mail”",
       "countedProject": "project openings",
       "countedSocial": "clicks to a social network",
-      "countedNote": "With Umami, without cookies or personal data.",
-      "blocked": "The site works the same if this counting is blocked, and it respects your browser's “Do Not Track” setting."
+      "countedNote": "With Umami, without cookies. The next part says how."
     },
     "cookie": {
       "name": "Name",
@@ -320,9 +319,39 @@
       "recipient": "Recipient",
       "recipientText": "This site only, no third party."
     },
+    "audience": {
+      "title": "Audience measurement with Umami",
+      "intro": "I count the visits to this site with Umami. I set it up so that it is not intrusive: it sets no cookie and never tells me who you are.",
+      "what": "What it is",
+      "whatText": "An open-source audience measurement tool, published by Umami Software, Inc. (United States). I use its online version, Umami Cloud.",
+      "why": "Why",
+      "whyText": "To know how many people come by, where they come from and what they open, so that I can improve the site. That is my legitimate interest under the GDPR, and the only use I make of it.",
+      "settings": "Its settings",
+      "settingsText": "The site loads no script from Umami. It sends the page views and the few actions listed above itself, never your scrolling or your mouse movements. No advertising, and no tracking from one site to another.",
+      "data": "What Umami receives",
+      "dataText": "The page you view and the one you come from, your language, the size of your screen, your browser and your IP address. From these it works out the type of device and an approximate location.",
+      "ip": "Your IP address",
+      "ipText": "Umami uses it to compute a fingerprint, renewed every month, which avoids counting the same visitor twice. It does not store it in the statistics, but it may appear for a time in its technical logs.",
+      "retention": "Retention",
+      "retentionText": "The statistics are kept for six months.",
+      "recipient": "Recipients",
+      "recipientText": "Me, and Umami Software, which processes this data on my behalf and commits not to sell it. The European Commission's standard contractual clauses cover its transfer outside Europe.",
+      "refuse": "To refuse",
+      "refuseText": "Turn on “Do Not Track” or Global Privacy Control in your browser: the site then sends nothing to Umami. It also works the same if you block this counting."
+    },
     "recommendations": {
       "title": "Recommendations",
       "text": "The names, roles, quotes and letters of the people who recommend me are published with their written consent, in the form they chose. Each of them may withdraw it at any time: their recommendation and letter then leave the site within 30 days at most."
+    },
+    "ai": {
+      "title": "Artificial intelligence",
+      "intro": "I made this site with Claude, Anthropic's AI.",
+      "made": "What it did",
+      "madeText": "The code was written with it. It also helped me with the mockups, the illustrations, the texts and their translation.",
+      "mine": "What comes from me",
+      "mineText": "The idea of the site, the choices, and the background and projects it presents. I decide what gets published and I am responsible for it.",
+      "visit": "During your visit",
+      "visitText": "No AI runs on the pages you read, and nothing about your visit is sent to one."
     },
     "question": {
       "title": "A question?",
@@ -355,7 +384,7 @@
   },
   "seo": {
     "title": "{name} — {role} in {location}",
-    "description": "{name}, {role} in {location}, trained at Polytech Nantes (data and AI): my path, my projects and my tools, from the need to going live.",
+    "description": "{name}, {role} in {location}, trained at Polytech Nantes (data and AI). Open to project manager, product owner and developer roles.",
     "imageAlt": "Arthur Hamelin, his boat and the voyage of his path"
   }
 }

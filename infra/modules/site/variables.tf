@@ -4,7 +4,7 @@ variable "name" {
 }
 
 variable "image" {
-  description = "Full image reference published by the site repository, pinned to a version tag (ghcr.io/arthuros120/portfolio:1.0.0)."
+  description = "Full image reference published by the site repository, pinned to a version tag (ghcr.io/arthurhamelin/portfolio:1.0.0)."
   type        = string
 }
 

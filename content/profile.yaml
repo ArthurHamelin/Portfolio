@@ -1,11 +1,15 @@
 name: Arthur Hamelin
+# His key sentence, under the steps of the path (Spec 06, decision 134): chosen by Arthur on 2026-12-28.
+pitch:
+  fr: "Vous ne recrutez pas juste un dev, mais une personnalité qui code comme un dev, pilote comme un chef de projet et ose comme un entrepreneur."
+  en: "You are not just hiring a dev, but someone who codes like a dev, leads like a project manager and dares like an entrepreneur."
 role:
   fr: Chef de projet IT
   en: IT project manager
 location:
   fr: Nantes
   en: Nantes
-# The hero's short sentence (Spec 03), reworded on 2026-12-24 (decision 84).
+# The hero's short sentence (Spec 03), reworded on 2026-12-24 (decision 84); the jobs he looks for come first since 2026-12-28 (decision 133).
 summary:
-  fr: "Mon parcours se visite en bateau, une escale par étape."
-  en: "Tour my career by boat, one port of call per step."
+  fr: "Je cherche un poste de chef de projet, de product owner ou de développeur. Mon parcours se visite en bateau, une escale par étape."
+  en: "I am looking for a project manager, product owner or developer role. Tour my career by boat, one port of call per step."

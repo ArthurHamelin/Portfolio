@@ -2,8 +2,8 @@
 import type { Project } from '~/types/content'
 import type { Step } from '#shared/content/path'
 
-// The details of one project (Spec 05, mockup v9 board EtatProjet): its rich description beside a bento of its
-// media, opened by `?project=<id>`. A tile opens the lightbox, `&image=<n>` counted from 1. An unknown project opens
+// The details of one project (Spec 05, mockup v9 board EtatProjet): its rich description beside the bento of
+// its media, opened by `?project=<id>`. A visual opens the lightbox, `&image=<n>` counted from 1. An unknown project opens
 // nothing.
 const props = defineProps<{ projects: Project[], path: Step[] }>()
 
@@ -27,16 +27,6 @@ const step = computed(() => {
   const dates = stepDates(found, { locale: lang.value, today: t('scene.today') }).map(edge => edge.text).join(' – ')
   return { id: found.id, name, when: `${found.organization?.name ?? name}, ${dates}` }
 })
-
-/**
- * The bento size of a tile (mockup `.pj-bn`): the first one large, then a tall one and two small ones, in turn.
- * @param index The tile's position, from 0.
- * @returns Its class.
- */
-function tileOf(index: number): string {
-  if (index === 0) return 'project-details__tile--large'
-  return index % 3 === 1 ? 'project-details__tile--tall' : ''
-}
 
 /**
  * The URL of a media item in the lightbox, above this project (Spec 02).
@@ -115,41 +105,12 @@ function lightboxOf(index: number) {
         </p>
       </div>
       <div>
-        <ul
+        <ProjectBento
           v-if="shown.media.length"
-          class="project-details__bento"
-          :class="{ 'project-details__bento--single': shown.media.length === 1 }"
-          :aria-label="t('projectModal.media')"
-        >
-          <li
-            v-for="(item, index) in shown.media"
-            :key="index"
-            class="project-details__tile"
-            :class="tileOf(index)"
-          >
-            <NuxtLink
-              class="project-details__open"
-              :to="lightboxOf(index)"
-              :prefetch="false"
-              aria-haspopup="dialog"
-              :aria-label="t('video' in item ? 'projectModal.openVideo' : 'projectModal.openImage', { alt: item.alt[lang] })"
-            >
-              <img
-                :src="thumbnailOf('video' in item ? item.poster : item.image)"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              >
-              <span
-                v-if="'video' in item"
-                class="project-details__play"
-                aria-hidden="true"
-              >
-                <UIcon name="i-lucide-play" />
-              </span>
-            </NuxtLink>
-          </li>
-        </ul>
+          :key="shown.id"
+          :media="shown.media"
+          :to="lightboxOf"
+        />
         <!-- No media yet: the card's drawing, never a broken image (Spec 05). -->
         <div
           v-else

@@ -469,11 +469,10 @@ body{margin:0;background:#ffffff}
 .pj-f dt{padding-top:.08rem;color:var(--mu);font-size:.75rem;text-transform:lowercase}
 .pj-f dd{margin:0;color:var(--hi)}
 .pj-a{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:.5rem 0 0}
-.pj-bn{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:5.25rem;gap:.5rem;margin:0;padding:0}
-.pj-bn li{min-width:0}
-.pj-bn .b1{grid-column:span 4;grid-row:span 2}
+.pj-bn{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0;padding:0}
+.pj-bn li{min-width:0;aspect-ratio:16/10}
+.pj-bn .b1{grid-column:span 3}
 .pj-bn .b2{grid-column:span 2;grid-row:span 2}
-.pj-bn .b3{grid-column:span 2}
 .pj-im{display:block;width:100%;height:100%;box-sizing:border-box;padding:0;border:1px solid var(--bd);border-radius:.5rem;background:var(--tint);overflow:hidden;cursor:zoom-in;transition:border-color .2s ease}
 .pj-im svg{display:block;width:100%;height:100%;transition:transform .3s ease}
 .pj-im:focus-visible{border-color:var(--pri)}
@@ -600,7 +599,7 @@ body{margin:0;background:#ffffff}
 .lb-st{padding:.5rem 0}
 .lb-arw{top:auto;bottom:1rem;margin:0}
 .lb-cap{padding:0 0 4rem}
-.pj-bn{grid-auto-rows:4.25rem}
+.pj-bn{gap:.42rem}
 }
 @media (prefers-reduced-motion:reduce){.pp,.mn,.mn-back{animation:none}.pj-th svg,.pj-im svg,.cgo .ic,.sk,.sk-tip,.ax-sw,.ax-sw span{transition:none}}
 .rm .pp,.rm .mn,.rm .mn-back{animation:none}.rm .pj-th svg,.rm .pj-im svg,.rm .cgo .ic,.rm .sk,.rm .sk-tip,.rm .ax-sw,.rm .ax-sw span{transition:none}
@@ -750,7 +749,6 @@ body{margin:0;background:#ffffff}
 .pj-im{position:relative}
 .pj-pl{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;width:3.25rem;height:3.25rem;margin:-1.625rem;border-radius:50%;background:var(--inv)}
 .pj-pl svg{width:1.6rem;height:1.6rem;fill:var(--invTx)}
-.pj-bn.n1 .b1{grid-row:span 3}
 .lb-fr{position:relative}
 .vd-c{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.75rem;padding:.5rem .9rem;background:color-mix(in oklch,#020618 78%,transparent)}
 .vd-b{min-width:2.5rem;min-height:2.5rem;padding:0}
@@ -955,6 +953,8 @@ body{margin:0;background:#ffffff}
 
 /* titres : la police choisie */
 .title,.idn,.dt,.pj-t,.er-w .title,.pj-fg strong,.ft-h{font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl)}
+.pitch{box-sizing:border-box;max-width:54rem;margin:0 auto;padding:0 1rem 3.75rem;color:var(--hi);font-family:var(--ft),var(--fb),ui-sans-serif,system-ui,sans-serif;font-style:var(--fti);font-weight:var(--ftw);letter-spacing:var(--ftl);font-size:calc(clamp(1.625rem,3.4vw,2.5rem) * var(--fts));line-height:1.2;text-align:center;text-wrap:balance}
+@media (min-width:40rem){.pitch{padding-bottom:5rem}}
 .title{font-size:calc(clamp(2.25rem,4.6vw,3.5rem) * var(--fts));line-height:1.04;margin:0 0 .9rem}
 .idn{font-size:calc(clamp(2.4rem,11.5vw,3.5rem) * var(--fts));line-height:1;letter-spacing:var(--ftl)}
 @media (min-width:75rem){.idn{font-size:calc(clamp(3rem,5vw,4.25rem) * var(--fts))}}
@@ -1718,7 +1718,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <div class="id {{idCls}}">
 <p class="idk">Développeur full-stack à Nantes</p>
 <h1 id="t-hero" class="idn">Arthur Hamelin</h1>
-<p class="idl">Mon parcours est une traversée&nbsp;: naviguez d’étape en étape pour la suivre.</p>
+<p class="idl">Je cherche un poste de chef de projet, de product owner ou de développeur. Mon parcours se visite en bateau, une escale par étape.</p>
 <p class="ida"><a href="#projects" class="ub out">Voir les projets</a><a href="#contact" class="ub out">Me contacter</a><a href="#contact" data-stay class="ub out">Télécharger le CV<span class="sr"> (PDF, [taille])</span></a></p>
 <p class="idv"><span class="ct-dot" aria-hidden="true"></span><span>Disponible à partir du 2&nbsp;avril&nbsp;2027, en intérim, en freelance, en CDD ou en CDI</span></p>
 </div>
@@ -1860,6 +1860,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 </ol>
 <p class="mk">Un clic n’importe où sur une carte ouvre sa fiche&nbsp;; le voilier ne bouge plus. La dernière carte mène au contact. Étapes reprises de ton CV et, pour l’activité de DJ, de ton post LinkedIn, classées par date de début. L’activité de DJ commence en janvier 2025 et se poursuit aujourd’hui, à un rythme très réduit, comme tu l’as indiqué. Ton CV décrit les trois jobs étudiants en une seule ligne&nbsp;: leurs titres, leurs lieux et le partage des missions sont ma lecture, à corriger.</p>
 </div>
+<p class="pitch">Vous ne recrutez pas juste un dev, mais une personnalité qui code comme un dev, pilote comme un chef de projet et ose comme un entrepreneur.</p>
 </section>
 <section class="section bd-wash" data-sect="projets" aria-labelledby="t-projets">
 <span id="projects" class="anc"></span>
@@ -2108,7 +2109,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <div class="ct-in">
 <div class="ct-a">
 <h2 id="t-contact" class="title" tabindex="-1">Prochaine escale&nbsp;: chez vous&nbsp;?</h2>
-<p class="lead">[Deux phrases à écrire&nbsp;: ce que je cherche et ce que j’apporte.]</p>
+<p class="lead">Je cherche un poste ou une mission de chef de projet IT, de product owner ou de développeur, et je reste ouvert à tout métier où l’ingénierie, le management et l’entrepreneuriat se croisent. Ce que j’ai piloté, je l’ai aussi développé, et je gère ma propre activité de DJ. Je peux donc parler avec les métiers comme avec les développeurs, et suivre un projet du recueil du besoin à la mise en production.</p>
 <p class="ct-av"><span class="ct-dot" aria-hidden="true"></span><span>En mission jusqu’au <time datetime="2027-04-02">2&nbsp;avril&nbsp;2027</time>. {{cd.text}}</span></p>
 <ul class="tags" aria-label="Types de contrat"><li class="tag">Intérim</li><li class="tag">Freelance</li><li class="tag">CDD</li><li class="tag">CDI</li></ul>
 </div>
@@ -2266,7 +2267,7 @@ button.lgs-o:hover{background:var(--el);color:var(--hi)}
 <li><a class="more" href="https://github.com/Arthuros120" target="_blank" rel="noopener noreferrer">Code source<span class="sr">, sur GitHub, nouvel onglet</span></a></li>
 <sc-if value="{{pg.home}}" hint-placeholder-val="{{ true }}"><li><a class="more" href="#path">Retour à la scène</a></li></sc-if>
 </ul>
-<p class="ft-c">©&nbsp;2026 Arthur Hamelin. Site statique, sans cookie.</p>
+<p class="ft-c">©&nbsp;2026 Arthur Hamelin.</p>
 </div>
 </footer>
 

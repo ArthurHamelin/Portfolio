@@ -7,11 +7,14 @@ Projects appear as a responsive card grid. A card opens a **detail modal** with 
 - **Section title (Arthur, 2026-12-17):** it must say that not everything reached port. Mockup v4: “Ce que j’ai mené à bon port… ou pas” (he asked for “ou non” or something like it; exact wording his). The sentence under it presents the theme and does not explain the cards (Spec 12).
 - Cards: thumbnail, title, short description, optional stack badges, affordance to open. **Recommendation (mockups v3 to v10):** above the title, the kind of project (“Application web interne”, “Site web”) and a short chip for its frame (“public restreint”, “code public”, “stage à Miami”); a “Vidéo” mark in the accent colour on a project that has one; the stack as small tags; an “Ouvrir le projet” pill.
 - The grid wraps on several rows. Arthur asked to see five projects in it (2026-12-16). **Recommendation (mockup v3):** up to three columns on wide screens, one featured project on a wider card. **Built (#32):** the first project of `projects.yaml` is that wide card (two columns from 40rem, drawing beside the text from 64rem); the card shows its project's first visual (an image, or a video's poster), loaded lazily; the `cover` drawing, painted with the theme tokens, stays for the restricted project (no internal screenshot) and for a project without media (issue 173, decision 65).
-- Detail modal: long description + bento of mixed-size media.
+- Detail modal: long description, and beside it from 48rem a **bento of mixed-size media** (Arthur, 2026-12-28: “fais en sorte d’avoir le bento à droite, mais bien fait”; decision 131):
+  - every tile has the **exact shape of its image**, nothing is cropped (`app/utils/bento.ts`): the first visual across the width, then a large capture beside two small ones, on one side then on the other; phone screens and charts of other shapes share a row at the same height;
+  - **the visual under the mouse, or reached with the keyboard, grows over the others**, whole and in its own proportions, and stays inside the bento and the visible part of the window. The pointer goes through it, so the tiles it covers stay within reach. A finger opens the lightbox directly;
+  - the size of each file is read at build (`modules/content-transform.ts`), so nothing moves while images load.
 - **Rich description (Must, Arthur 2026-12-16):** the long description takes **headings and styled text** (paragraphs, lists, emphasis, links), not one flat paragraph. **Recommendation:** Markdown in the content, turned into static HTML at build, no Markdown parser shipped to the browser (Specs 14, 18). **Built (#33):** a Nuxt Content hook turns the Markdown into HTML with micromark at build; raw HTML in the YAML is escaped.
 - **Video (Must, Arthur 2026-12-16):** a project can embed a video showing the app or the project (his words: probably generated with Remotion). It is one item of the bento, marked as a video on its tile and on the card of a project that has one.
 - **Link to the path:** a project tied to a step names it: “Voir l’étape « Enedis » dans le parcours” / “See the “Enedis” step in the path” (wording reviewed on 2026-12-16 after Arthur’s comment).
-- Hover/focus on bento images enlarges subtly; activating opens a fullscreen lightbox (also modal-layered).
+- Activating a visual opens a fullscreen lightbox (also modal-layered).
 - Solid surfaces: the project modal is solid paper, like the step modal (Spec 02, mockup v9); **no glow**.
 
 ## MonOrga / restricted public projects
@@ -34,9 +37,9 @@ Projects appear as a responsive card grid. A card opens a **detail modal** with 
 
 ## Interactions & states
 - Card activate → project modal, URL becomes `?project=<id>` (Spec 02).
-- Image activate → lightbox above, URL becomes `?project=<id>&image=<n>` (1-based position in the bento); Esc/Back closes top layer first.
+- Image activate → lightbox above, URL becomes `?project=<id>&image=<n>` (1-based position among the project’s media); Esc/Back closes top layer first.
 - Empty media: graceful neutral tiles, not broken images. **Built (#33):** a project without media shows its card drawing in place of the bento.
-- **Thumbnails (Arthur, 2026-12-23, issue 193, decision 83):** every project image and video poster is WebP and has a `<name>.thumb.webp` copy beside it, 640 px wide at most, written by `scripts/media-thumbs.sh` (ffmpeg). The modal's tiles show the copy; a card shows it on a 1x screen and the full file on a 2x screen (`srcset`); the lightbox always shows the full file. A unit test fails when a file of `projects.yaml` has no copy.
+- **Thumbnails (Arthur, 2026-12-23, issue 193, decision 83):** every project image and video poster is WebP and has a `<name>.thumb.webp` copy beside it, 640 px wide at most, written by `scripts/media-thumbs.sh` (ffmpeg). The modal and the cards choose between the copy and the full file by the size shown and the screen's density (`srcset`); the lightbox always shows the full file. A unit test fails when a file of `projects.yaml` has no copy.
 - **Built (#33):** the lightbox is a dialog nested in the project's, on the dark theme; its arrows (buttons and ←/→) change `image` without adding history entries, so Back closes the lightbox, then the project.
 - Images are optimised at build (modern formats, explicit dimensions, lazy-loaded below the fold; Spec 18).
 
@@ -45,7 +48,7 @@ Projects appear as a responsive card grid. A card opens a **detail modal** with 
 - Cards and images operable with keyboard; lightbox traps focus; alt text required.
 
 ## Reduced motion
-- Disable enlarge animations; lightbox can appear without motion.
+- Disable enlarge animations (a visual of the bento is large at once); lightbox can appear without motion.
 - “Voir tous les projets”: every card is in place at once, the area does not animate; the focus still moves to the first new card.
 
 ## Data expected

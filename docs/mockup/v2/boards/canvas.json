@@ -553,7 +553,7 @@
     },
     "Legal.dc.html": {
       "expand": "fill",
-      "h": 2556,
+      "h": 3769,
       "is_interactive": true,
       "page": "pages",
       "title": "Mentions légales",
@@ -659,7 +659,7 @@
     },
     "Main.dc.html": {
       "expand": "fill",
-      "h": 7675,
+      "h": 7899,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, ordinateur, thème clair",
@@ -669,7 +669,7 @@
     },
     "MainSombre.dc.html": {
       "expand": "fill",
-      "h": 7675,
+      "h": 7899,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, ordinateur, thème sombre",
@@ -679,7 +679,7 @@
     },
     "Mobile.dc.html": {
       "expand": "fill",
-      "h": 3105,
+      "h": 3321,
       "is_interactive": true,
       "page": "accueil",
       "title": "Accueil, téléphone, 1 sur 3 : la scène et le parcours",

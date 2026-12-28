@@ -13,7 +13,7 @@ function sample(): GraphContent {
    */
   const both = (value: string) => ({ fr: `${value} (fr)`, en: value })
   return {
-    profile: { name: 'Arthur Hamelin', role: both('Role'), location: both('Nantes'), summary: both('Summary') },
+    profile: { name: 'Arthur Hamelin', role: both('Role'), location: both('Nantes'), pitch: both('Pitch'), summary: both('Summary') },
     contact: { email: '[TO PROVIDE]', intro: both('Intro'), subject: both('Subject'), body: both('Body') },
     social: { github: 'https://github.com/someone', linkedin: null, instagram: null },
     legal: {

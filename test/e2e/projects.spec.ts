@@ -163,3 +163,31 @@ test('a tile opens the lightbox, the arrows go through the media, Back closes th
   await page.goBack()
   await expect(page.getByRole('dialog')).toBeHidden()
 })
+
+test('the bento shows each visual in its own shape, and the mouse enlarges it over the others', async ({ page }) => {
+  await gotoHydrated(page, '/?project=studies')
+  const dialog = page.getByRole('dialog', { name: 'Études' })
+  const bento = dialog.locator('.project-bento')
+  await expect(bento.locator('li')).toHaveCount(12)
+  const zoom = bento.locator('.project-bento__zoom')
+  await expect(zoom).toHaveCount(0)
+
+  // The tall window of the game: 900 by 1652 pixels.
+  const game = bento.getByRole('link', { name: /ExiledArkanoid\.$/ }).last()
+  await game.scrollIntoViewIfNeeded()
+  const tile = (await game.boundingBox())!
+  expect(tile.width / tile.height).toBeCloseTo(900 / 1652, 1)
+  await game.hover()
+  await expect(zoom).toHaveCount(1)
+  // The measure of its layout, whatever the frame of its growth.
+  const size = await zoom.evaluate((element: HTMLElement) => ({ width: element.offsetWidth, height: element.offsetHeight }))
+  expect(size.width).toBeGreaterThan(tile.width * 1.2)
+  expect(size.width / size.height).toBeCloseTo(900 / 1652, 1)
+
+  // The tiles it covers stay within reach, and leaving puts it back.
+  await bento.getByRole('link', { name: /UML/ }).hover()
+  await expect(zoom).toHaveCount(1)
+  await expect(bento.locator('.project-bento__tile--zoomed')).toHaveCount(1)
+  await dialog.getByRole('heading', { name: 'Études' }).hover()
+  await expect(zoom).toHaveCount(0)
+})
