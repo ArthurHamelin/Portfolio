@@ -19,10 +19,18 @@ test.afterEach(async () => {
   await database?.$client.end()
 })
 
-/** Fills the database with the applications of the boards. */
+/**
+ * Moves a date of the boards by the days gone since theirs: the server reads the real clock, and an application sent too
+ * long ago would ask for a follow-up the boards do not have.
+ * @param date The date on the boards.
+ * @returns The same distance from today.
+ */
+const asOfToday = (date: Date | null | undefined): Date | undefined => date ? new Date(date.getTime() + Date.now() - boards.BOARD_NOW.getTime()) : undefined
+
+/** Fills the database with the applications of the boards, as if today were their day. */
 async function fill() {
   await database!.insert(contacts).values(boards.boardContacts)
-  await database!.insert(applications).values(boards.boardApplications)
+  await database!.insert(applications).values(boards.boardApplications.map(application => ({ ...application, sentAt: asOfToday(application.sentAt) })))
   await database!.insert(applicationContacts).values(boards.boardApplicationContacts)
   await database!.insert(applicationEvents).values({ applicationId: boards.applicationId(5), contactId: boards.contactId(5), type: 'interview', interviewFormat: 'video', happensAt: new Date('2099-01-06T10:00:00+01:00') })
 }
