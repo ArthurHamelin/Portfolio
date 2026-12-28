@@ -114,7 +114,7 @@
     "keywordList": "Keywords: {list}",
     "callKind": "Next port of call",
     "callTitle": "What if my next port of call were yours?",
-    "callLine": "For a position or an assignment as an IT project manager.",
+    "callLine": "As a project manager, product owner or developer.",
     "sector": "Sector: {sector}"
   },
   "projectGrid": {
@@ -355,7 +355,7 @@
   },
   "seo": {
     "title": "{name} — {role} in {location}",
-    "description": "{name}, {role} in {location}, trained at Polytech Nantes (data and AI): my path, my projects and my tools, from the need to going live.",
+    "description": "{name}, {role} in {location}, trained at Polytech Nantes (data and AI). Open to project manager, product owner and developer roles.",
     "imageAlt": "Arthur Hamelin, his boat and the voyage of his path"
   }
 }
