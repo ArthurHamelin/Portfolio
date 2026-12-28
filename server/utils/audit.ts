@@ -11,7 +11,7 @@ import { browserLabel, hashedAddress } from './clientAddress'
  * @param result Whether it was done or refused.
  * @returns The entry.
  */
-export const auditEntry = (event: RequestEvent, action: AuditAction, target?: string, result: AuditResult = 'ok') => ({ action, target, result, ipHash: hashedAddress(event), browser: browserLabel(event) })
+export const auditEntry = <Action extends AuditAction>(event: RequestEvent, action: Action, target?: string, result: AuditResult = 'ok') => ({ action, target, result, ipHash: hashedAddress(event), browser: browserLabel(event) })
 
 /**
  * Adds one entry to the audit log (Spec 21).

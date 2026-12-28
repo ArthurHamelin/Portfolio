@@ -84,40 +84,4 @@ function start({ extraLines }: { extraLines: number }) {
   </main>
 </template>
 
-<style lang="scss" scoped>
-.print__bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
-  max-width: 210mm;
-  margin: 0 auto;
-  padding: 1rem;
-
-  p {
-    flex: 1 1 16rem;
-    margin: 0;
-    color: var(--ui-text-muted);
-    font-size: 0.8125rem;
-  }
-}
-
-// Wider than a phone: the page then scrolls on its own, and not the screen.
-.print__page {
-  overflow-x: auto;
-
-  > * {
-    margin: 0 auto;
-  }
-}
-
-@media print {
-  .print__bar {
-    display: none;
-  }
-
-  .print__page {
-    overflow: visible;
-  }
-}
-</style>
+<style lang="scss" scoped src="~/assets/scss/_print-bar.scss"></style>

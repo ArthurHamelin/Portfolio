@@ -52,12 +52,12 @@ async function fillSheets() {
   state.value = 'filling'
   // Text is measured with its own typeface, or not at all.
   await document.fonts.ready
+  sideSkills.value = skills.value
   if (onePage.value) {
     sheets.value = [blocks.value]
   }
   else {
     sheets.value = [[]]
-    sideSkills.value = skills.value
     await nextTick()
     while (look.value === 'site' && sideSkills.value.length && overflowOf(0) > 0) {
       sideSkills.value = sideSkills.value.slice(0, -1)
@@ -79,7 +79,9 @@ async function fillSheets() {
   emit('ready', { pages: sheets.value.length, overflow: overflow.value })
 }
 
-onMounted(() => watch(() => props.document, fillSheets, { immediate: true }))
+// One filling at a time: the choice of tools of an offer changes the document while the last one is still measured.
+let filling = Promise.resolve()
+onMounted(() => watch(() => props.document, () => (filling = filling.then(fillSheets)), { immediate: true }))
 </script>
 
 <template>

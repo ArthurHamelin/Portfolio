@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import type { CvBlock } from '#shared/cv/blocks'
+import type { CvProject } from '#shared/cv/buildCv'
 import type { CvStyle } from '#shared/cv/files'
 import { inLine, type CvWords } from '#shared/cv/words'
 
 // One block of a CV, never split between two sheets: a step, a project, the skills… in one of the two styles.
-defineProps<{
+const props = defineProps<{
   look: CvStyle
   block: CvBlock
   words: CvWords
 }>()
+
+/**
+ * Writes the tools of a project after its kind. A CV made for one offer may leave none.
+ * @param project The project.
+ * @returns The colon and the tools, or nothing.
+ */
+const stackOf = (project: CvProject) => project.stack.length ? `${props.words.colon} ${project.stack.join(', ')}` : ''
 </script>
 
 <template>
@@ -82,12 +90,15 @@ defineProps<{
           <b>{{ block.project.kind }}</b>
         </p>
         <p>{{ block.project.summary }}</p>
-        <p class="cv-muted">
+        <p
+          v-if="block.project.stack.length"
+          class="cv-muted"
+        >
           {{ block.project.stack.join(', ') }}
         </p>
       </template>
       <template v-else>
-        <p>{{ block.project.kind }}{{ words.colon }} {{ block.project.stack.join(', ') }}</p>
+        <p>{{ block.project.kind }}{{ stackOf(block.project) }}</p>
         <p>{{ block.project.summary }}</p>
       </template>
     </div>
@@ -95,10 +106,10 @@ defineProps<{
       v-else-if="look === 'site'"
       class="cv-project"
     >
-      <b>{{ block.project.title }}</b> · {{ block.project.kind }} · <span class="cv-muted">{{ block.project.stack.join(', ') }}</span>
+      <b>{{ block.project.title }}</b> · {{ block.project.kind }}{{ block.project.stack.length ? ' · ' : '' }}<span class="cv-muted">{{ block.project.stack.join(', ') }}</span>
     </p>
     <p v-else>
-      <b>{{ block.project.title }}</b>, {{ inLine(block.project.kind) }}{{ words.colon }} {{ block.project.stack.join(', ') }}
+      <b>{{ block.project.title }}</b>, {{ inLine(block.project.kind) }}{{ stackOf(block.project) }}
     </p>
   </template>
 

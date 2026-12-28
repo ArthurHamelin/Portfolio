@@ -65,6 +65,16 @@ describe.each(everyMail)('the “%s” e-mail in %s', (template, language) => {
     }
     expect(text).not.toMatch(/<\w|undefined|\[object/)
   })
+
+  it('tells its kind in the links to the site, and nothing of who receives it', async () => {
+    const { html } = await mailOf(template, { language })
+    const tagged = attributes(html, 'href').filter(link => link.includes('utm_'))
+    expect(tagged.length).toBeGreaterThan(0)
+    for (const link of tagged) {
+      const { search } = new URL(link.replaceAll('&amp;', '&'))
+      expect(search).toBe(`?utm_source=email&utm_medium=email&utm_campaign=application&utm_content=${template}`)
+    }
+  })
 })
 
 describe('the texts of the boards', () => {
