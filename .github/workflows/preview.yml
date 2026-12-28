@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/arthuros120/portfolio
+  IMAGE: ghcr.io/hamelinarthur/portfolio
 
 jobs:
   preview:
