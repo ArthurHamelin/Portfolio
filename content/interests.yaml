@@ -2,7 +2,7 @@
 about:
   fr: "Je commence toujours par écouter, pour comprendre le besoin. Ensuite je conçois et je construis quelque chose qui simplifie la vie des gens. Je suis curieux, passionné d’informatique, et j’aime les défis autant que le travail bien fait jusqu’au bout."
   en: "I always start by listening, to understand the need. Then I design and build something that makes people’s lives easier. I am curious, I love computing, and I like a challenge as much as a job done properly to the end."
-# Temporary photos Arthur sent on 2026-12-21, to replace with final ones.
+# The first two are temporary photos Arthur sent on 2026-12-21; the sailing ones are his of 2026-12-28. Shown 4:5.
 photos:
   - image: /about/portrait.webp
     alt:
@@ -12,6 +12,18 @@ photos:
     alt:
       fr: "Arthur derrière les platines au Warehouse, en casquette, qui sourit."
       en: "Arthur behind the decks at the Warehouse, wearing a cap and smiling."
+  - image: /about/sailing-sunset.webp
+    alt:
+      fr: "Arthur à la barre d’un voilier au coucher du soleil, en t-shirt rouge et gilet de sauvetage, une écoute à la main."
+      en: "Arthur at the helm of a sailing boat at sunset, in a red T-shirt and a life jacket, a sheet in his hand."
+  - image: /about/sailing-lunch.webp
+    alt:
+      fr: "Arthur déjeune à bord, une main sur la barre, lunettes de soleil et gilet de sauvetage, par grand ciel bleu."
+      en: "Arthur having lunch on board, one hand on the tiller, in sunglasses and a life jacket, under a blue sky."
+  - image: /about/sailing-harbour.webp
+    alt:
+      fr: "Un voilier à coque bleue, voiles rangées, avance sur l’eau calme d’un port, une personne en t-shirt rouge à bord."
+      en: "A sailing boat with a blue hull, sails stowed, moving over the calm water of a harbour, a person in a red T-shirt on board."
 interests:
   - id: sailing
     title: { fr: "Voile", en: "Sailing" }
