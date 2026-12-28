@@ -1,7 +1,8 @@
 # Tools of Spec 07, grouped as in the mockup (v8). Sentences and dates come from Arthur's interview of 2026-12-21, his
 # CVs and his repositories. A tool without `since` was used briefly, or its start is not known.
 # Order matters: groups and tools show in this order, the tools of one kind side by side (decision 127), their marks
-# loading group by group behind a skeleton (decision 76).
+# loading group by group behind a skeleton (decision 76). The thirteen tools Arthur picked on 2026-12-28 (decision 130)
+# take their sentences from projects.yaml; PHPUnit and Cypher say what the tool is.
 skills:
   - id: typescript
     category: languages
@@ -44,6 +45,11 @@ skills:
     label: "GraphQL"
     blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
     icon: graphql
+  - id: cypher
+    category: languages
+    label: "Cypher"
+    blurb: { fr: "Le langage de requête de Neo4j, pour interroger des graphes.", en: "The query language of Neo4j, for querying graphs." }
+    icon: cypher
   # Arthur, 2026-12-24: HTML, CSS, SCSS and Less "chacun individuellement". SCSS and Less: what the tool is, his use
   # is his to give.
   - id: html
@@ -53,6 +59,13 @@ skills:
     icon: html
     since: "2021-09"
     projects: [portfolio]
+  # Arthur, 2026-12-28 (decision 129): "Rajoute MJML au outils". Use taken from projects.yaml.
+  - id: mjml
+    category: languages
+    label: "MJML"
+    blurb: { fr: "Les e-mails de CashBah, pensés pour toutes les messageries.", en: "The e-mails of CashBah, designed for every mail app." }
+    icon: mjml
+    projects: [cashba]
   - id: css
     category: languages
     label: "CSS"
@@ -70,6 +83,12 @@ skills:
     label: "Less"
     blurb: { fr: "Le préprocesseur CSS aux variables et aux mixins.", en: "The CSS preprocessor with variables and mixins." }
     icon: less
+  - id: latex
+    category: languages
+    label: "LaTeX"
+    blurb: { fr: "Le rapport de mon projet de kiosque visio, à Polytech.", en: "The report of my video kiosk project, at Polytech." }
+    icon: latex
+    projects: [meet-kiosk]
   - id: java
     category: languages
     label: "Java"
@@ -133,8 +152,14 @@ skills:
   - id: react
     category: frameworks
     label: "React"
-    blurb: { fr: "Projets personnels et d’école, jusqu’à l’application mobile RunningMap en React Native.", en: "Personal and school projects, up to the RunningMap mobile app in React Native." }
+    blurb: { fr: "Des projets personnels et d’école.", en: "Personal and school projects." }
     icon: react
+    projects: [runningmap]
+  - id: react-native
+    category: frameworks
+    label: "React Native / Expo"
+    blurb: { fr: "RunningMap, mon application iOS de course à pied.", en: "RunningMap, my iOS running app." }
+    icon: react-native
     projects: [runningmap]
   - id: nextjs
     category: frameworks
@@ -186,6 +211,12 @@ skills:
     icon: tauri
     since: "2025-12"
     projects: [setai]
+  - id: maplibre
+    category: frameworks
+    label: "MapLibre"
+    blurb: { fr: "La carte de RunningMap, sur un fond OpenStreetMap.", en: "The map of RunningMap, on an OpenStreetMap basemap." }
+    icon: maplibre
+    projects: [runningmap]
   - id: postgresql
     category: data
     label: "PostgreSQL"
@@ -200,6 +231,12 @@ skills:
     blurb: { fr: "Les données géographiques dans PostgreSQL, pour Lifespanning à Miami et chez Enedis.", en: "Geographic data in PostgreSQL, for Lifespanning in Miami and at Enedis." }
     icon: postgis
     projects: [lifespanning, runningmap]
+  - id: sqlite
+    category: data
+    label: "SQLite"
+    blurb: { fr: "Le stockage local de RunningMap, sur le téléphone.", en: "The local storage of RunningMap, on the phone." }
+    icon: sqlite
+    projects: [runningmap]
   - id: supabase
     category: data
     label: "Supabase"
@@ -228,6 +265,12 @@ skills:
     label: "3NF / BCNF"
     blurb: { fr: "Les formes normales qui évitent la redondance dans une base relationnelle.", en: "The normal forms that keep redundancy out of a relational database." }
     icon: normal-forms
+  - id: medallion
+    category: data
+    label: "Medallion architecture"
+    blurb: { fr: "Bronze, silver, gold : les trois couches de mon projet DataOps.", en: "Bronze, silver, gold: the three layers of my DataOps project." }
+    icon: medallion
+    projects: [studies]
   - id: redis
     category: data
     label: "Redis"
@@ -331,6 +374,12 @@ skills:
     label: "Azure DevOps"
     blurb: { fr: "Le suivi du code et des tâches pendant mon stage chez Isilog.", en: "Tracking code and tasks during my internship at Isilog." }
     icon: azure-devops
+  - id: turborepo
+    category: devops
+    label: "Turborepo"
+    blurb: { fr: "Les tâches de RunningMap et de ce site, enchaînées et mises en cache.", en: "The tasks of RunningMap and of this site, chained and cached." }
+    icon: turborepo
+    projects: [runningmap, portfolio]
   - id: nginx
     category: devops
     label: "Nginx"
@@ -422,6 +471,17 @@ skills:
     icon: playwright
     since: "2025-09"
     projects: [lifespanning, portfolio]
+  - id: vitest
+    category: quality
+    label: "Vitest"
+    blurb: { fr: "Les tests unitaires de ce site.", en: "The unit tests of this site." }
+    icon: vitest
+    projects: [portfolio]
+  - id: phpunit
+    category: quality
+    label: "PHPUnit"
+    blurb: { fr: "Le framework de tests unitaires de PHP.", en: "The unit testing framework of PHP." }
+    icon: phpunit
   - id: bruno
     category: quality
     label: "Bruno"
@@ -443,6 +503,12 @@ skills:
     label: "OIDC / Entra ID"
     blurb: { fr: "La connexion unique des applications d’entreprise.", en: "Single sign-on for business applications." }
     icon: oidc
+  - id: passkeys
+    category: quality
+    label: "Passkeys / WebAuthn"
+    blurb: { fr: "La connexion sans mot de passe de CashBah.", en: "The passwordless sign-in of CashBah." }
+    icon: passkeys
+    projects: [cashba]
   - id: jira
     category: project-management
     label: "Jira"
@@ -597,6 +663,12 @@ skills:
     blurb: { fr: "Pour échanger en direct avec la CNC de mon père, et commander à distance une borne de visio.", en: "For talking live with my father’s CNC, and controlling a video-conferencing kiosk remotely." }
     icon: websocket
     projects: [ecran-cnc, meet-kiosk]
+  - id: pwa
+    category: architecture
+    label: "PWA"
+    blurb: { fr: "CashBah, utilisable hors ligne et avec des notifications.", en: "CashBah, which works offline and sends notifications." }
+    icon: pwa
+    projects: [cashba]
   - id: ddd
     category: architecture
     label: "DDD"
@@ -607,6 +679,12 @@ skills:
     label: "SOLID"
     blurb: { fr: "Les cinq principes de la conception orientée objet.", en: "The five principles of object-oriented design." }
     icon: solid
+  - id: uml
+    category: architecture
+    label: "UML"
+    blurb: { fr: "La conception de mon jeu d’échecs en réseau, au DUT.", en: "The design of my networked chess game, during my DUT." }
+    icon: uml
+    projects: [studies]
   - id: design-patterns
     category: architecture
     label: "Design patterns"
@@ -622,3 +700,9 @@ skills:
     label: "Deployment as a non-event"
     blurb: { fr: "Travailler de façon à ce qu’un déploiement ne soit plus stressant.", en: "Working so that a deployment is no longer stressful." }
     icon: deployment-non-event
+  - id: accessibility
+    category: architecture
+    label: "Accessibility / Eco-design"
+    blurb: { fr: "Ce site : réglages d’accessibilité, page légère et budgets de performance.", en: "This site: accessibility settings, a light page and performance budgets." }
+    icon: accessibility
+    projects: [portfolio]

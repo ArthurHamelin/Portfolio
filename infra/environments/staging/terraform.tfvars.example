@@ -1,2 +1,2 @@
 project_id          = "00000000-0000-0000-0000-000000000000"
-image               = "ghcr.io/hamelinarthur/portfolio:1.0.0-rc.1"
+image               = "ghcr.io/arthurhamelin/portfolio:1.0.0-rc.1"

@@ -131,7 +131,7 @@ projects:
         - Un jumeau numérique remplace la machine pour les essais. Cette fausse CNC en 3D répond aux mêmes commandes, creuse une pièce de bois et laisse provoquer une panne sans rien abîmer. Le jumeau a révélé qu’un arrêt d’urgence n’affichait pas l’alarme. C’est corrigé.
         - Un journal de bord note les connexions, les alarmes et les usinages. Mon père peut le lire sur son téléphone avec un QR code.
         - Elle a été essayée sur la CNC de mon père, qui en est ravi. Les fonctions sont venues petit à petit, selon ses besoins et ses habitudes. Les versions depuis la 2.4 n’ont encore tourné que sur une machine simulée.
-        - C’est un prototype libre (GPL-3.0 ou ultérieure), avec [un site et des guides](https://hamelinarthur.github.io/ecran-cnc/) pour l’installer sur une autre machine. Le code est public : [github.com/hamelinArthur/ecran-cnc](https://github.com/hamelinArthur/ecran-cnc).
+        - C’est un prototype libre (GPL-3.0 ou ultérieure), avec [un site et des guides](https://arthurhamelin.github.io/ecran-cnc/) pour l’installer sur une autre machine. Le code est public : [github.com/ArthurHamelin/ecran-cnc](https://github.com/ArthurHamelin/ecran-cnc).
       en: |
         In December 2026 I gave my father a Raspberry Pi to run his small CNC with the gSender software. Its interface was unreadable on an 800 × 480 screen, so I made him an app that sits next to it, with large buttons and one thing to do per screen.
 
@@ -142,7 +142,7 @@ projects:
         - A digital twin replaces the machine for trials. This fake 3D CNC answers the same commands, carves a piece of wood and lets me cause a fault without damaging anything. The twin revealed that an emergency stop did not bring up the alarm. That is fixed.
         - A logbook records connections, alarms and jobs. My father can read it on his phone with a QR code.
         - It was tried on my father’s CNC, and he is delighted with it. Features came little by little, from his needs and habits. The versions since 2.4 have only run on a simulated machine so far.
-        - It is a free prototype (GPL-3.0 or later), with [a site and guides](https://hamelinarthur.github.io/ecran-cnc/), in French, for installing it on another machine. The code is public: [github.com/hamelinArthur/ecran-cnc](https://github.com/hamelinArthur/ecran-cnc).
+        - It is a free prototype (GPL-3.0 or later), with [a site and guides](https://arthurhamelin.github.io/ecran-cnc/), in French, for installing it on another machine. The code is public: [github.com/ArthurHamelin/ecran-cnc](https://github.com/ArthurHamelin/ecran-cnc).
     stack: [rust, raspberry-pi, websocket, github-actions]
     media:
       - video: /projects/ecran-cnc/tour.mp4

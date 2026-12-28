@@ -6,7 +6,7 @@ const lang = useLang()
 const { data: profile } = useContentData('profile')
 
 const links = useSocialLinks()
-const repository = 'https://github.com/hamelinArthur/Portfolio'
+const repository = 'https://github.com/ArthurHamelin/Portfolio'
 // The year in Paris, on the server as in the browser: near New Year their clocks disagree.
 const year = todayInParis().slice(0, 4)
 // "Back to the scene" only where the scene is: the annex pages have their own way home (Spec 17).

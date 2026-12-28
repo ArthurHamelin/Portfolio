@@ -43,11 +43,15 @@ const contents = [
   { id: 'host', label: 'legal.host.title' },
   { id: 'rights', label: 'legal.rights.title' },
   { id: 'cookies', label: 'legal.privacy.title' },
+  { id: 'audience', label: 'legal.audience.title' },
   ...outreach ? [{ id: 'contacts', label: 'legal.contacts.title' }] : [],
   { id: 'recommendations', label: 'legal.recommendations.title' },
+  { id: 'ai', label: 'legal.ai.title' },
   { id: 'question', label: 'legal.question.title' },
 ]
 const rights = ['code', 'works', 'logos'] as const
+const audienceRows = ['what', 'why', 'settings', 'data', 'ip', 'retention', 'recipient', 'refuse'] as const
+const aiRows = ['made', 'mine', 'visit'] as const
 </script>
 
 <template>
@@ -147,6 +151,12 @@ const rights = ['code', 'works', 'logos'] as const
             :outreach="outreach"
           />
 
+          <LegalDetails
+            id="audience"
+            class="legal__section"
+            :rows="audienceRows"
+          />
+
           <LazyLegalContacts
             v-if="outreach"
             class="legal__section"
@@ -165,6 +175,12 @@ const rights = ['code', 'works', 'logos'] as const
             </h2>
             <p>{{ t('legal.recommendations.text') }}</p>
           </section>
+
+          <LegalDetails
+            id="ai"
+            class="legal__section"
+            :rows="aiRows"
+          />
 
           <section
             class="legal__section"

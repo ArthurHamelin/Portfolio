@@ -17,9 +17,6 @@ concurrency:
   group: preview
   cancel-in-progress: false
 
-env:
-  IMAGE: ghcr.io/hamelinarthur/portfolio
-
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -72,11 +69,12 @@ jobs:
       - name: Push the image
         id: push
         run: |
-          tag="preview-${GITHUB_SHA::12}"
-          docker tag portfolio:preview "$IMAGE:$tag"
-          docker push "$IMAGE:$tag"
-          echo "image=$IMAGE:$tag" >> "$GITHUB_OUTPUT"
-          echo "Published $IMAGE:$tag (noindex, placeholders allowed): staging only." >> "$GITHUB_STEP_SUMMARY"
+          # The packages follow the account when it is renamed, without a redirect; a registry wants lower case.
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:preview-${GITHUB_SHA::12}"
+          docker tag portfolio:preview "$image"
+          docker push "$image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "Published $image (noindex, placeholders allowed): staging only." >> "$GITHUB_STEP_SUMMARY"
 
   # Applies infra/environments/staging with the new image. Only on a push to dev: pull requests never get the
   # Scaleway secrets, and a tag only publishes.
