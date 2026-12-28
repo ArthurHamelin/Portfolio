@@ -2463,7 +2463,7 @@ class Component extends DCLogic {
     /* réglages de planche : la maquette fige un état (thème, fenêtre ouverte, étape, page) pour le montrer sur le canevas.
        pj : le projet dont la fenêtre est ouverte. im : l'image affichée en grand. ax, thm, menu : le panneau d'accessibilité, le choix du thème, le menu.
        dys, fs, hc : police adaptée, taille du texte (0 à 2), contraste renforcé. sect : la section affichée. tip : l'infobulle épinglée */
-    const P = /*PRESET*/{"still":1,"scroll":"[data-sect=competences]","gap":-28,"state":{"theme":"light","skyNight":false,"tip":"sk-3-0"}}/*END*/; this.P = P;
+    const P = /*PRESET*/{"still":1,"scroll":"[data-sect=competences]","gap":-78,"state":{"theme":"light","skyNight":false,"tip":"sk-3-0"}}/*END*/; this.P = P;
     Object.assign(this.state, { pjAll: false, pjNew: false, pjTap: false, pj: null, im: null, ax: false, thm: false, menu: false, more: false, dys: false, fs: 0, hc: false, sect: P.page ? '' : 'parcours', tip: null, trip: null, port: 'on', mail: false, copied: false, play: false }, P.state || {});
     if (this.state.pos) { this.state.to = this.state.pos; this.state.hint = false; this.hinted = true; }
     this.goal = this.state.pos;
