@@ -7,9 +7,11 @@ const PHONE_TOP = 17
 /** On phones the docked line stops this far from the edges, away from the system's "previous page" gesture (Spec 25). */
 const PHONE_EDGE = 24
 
-/** Where the boat stands on the line at the start and at the end of the page, as shares of its width. */
+/** Where the boat stands on the line at the start of the page, as a share of the line's width. */
 const BOAT_START = 0.04
-const BOAT_END = 0.96
+
+/** The size of the docked boat, as a share of its size on the section's line. */
+const DOCKED_SIZE = 0.55
 
 /**
  * Rounds a length to a pixel of the screen: between two, the waves and the boat would blur.
@@ -133,6 +135,17 @@ export function useHeaderDock(header: Readonly<Ref<HTMLElement | null>>, dock: R
   }
 
   /**
+   * Finds the part of the line the boat sails. It ends with the bow on the end of the line: a share of the width would
+   * leave some way ahead at the bottom of the page, the more so on a wide screen.
+   * @param from The measures.
+   * @returns Where the middle of the boat starts, from the left end of the line, and the length it sails.
+   */
+  function course(from: DockMeasures) {
+    const start = from.width * BOAT_START
+    return { start, length: Math.max(1, from.width - from.halfBoat * DOCKED_SIZE - start) }
+  }
+
+  /**
    * See HeaderDock.
    * @param scroll The scroll position.
    * @returns The boat's place.
@@ -141,7 +154,8 @@ export function useHeaderDock(header: Readonly<Ref<HTMLElement | null>>, dock: R
     if (!measured.value) return 0
     const { start, length } = way(measured.value)
     const progress = Math.max(0, Math.min(1, (scroll - start) / length))
-    return measured.value.left + measured.value.width * (BOAT_START + (BOAT_END - BOAT_START) * progress)
+    const line = course(measured.value)
+    return measured.value.left + line.start + line.length * progress
   }
 
   /**
@@ -151,9 +165,10 @@ export function useHeaderDock(header: Readonly<Ref<HTMLElement | null>>, dock: R
    */
   function scrollAt(place: number) {
     if (!measured.value) return scrollY
-    const { left, width, lineHeight } = measured.value
+    const { left, lineHeight } = measured.value
     const { start, length } = way(measured.value)
-    const progress = Math.min(1, ((place - left) / Math.max(1, width) - BOAT_START) / (BOAT_END - BOAT_START))
+    const line = course(measured.value)
+    const progress = Math.min(1, (place - left - line.start) / line.length)
     // Pulled to its start, the boat keeps the line under the hand: any higher, the line would leave the header.
     return Math.max(start + lineHeight - LANE, start + length * progress)
   }
@@ -165,18 +180,19 @@ export function useHeaderDock(header: Readonly<Ref<HTMLElement | null>>, dock: R
     docked.value = !!measures && measures.width > 0 && distance <= measures.lineHeight
     document.documentElement.classList.toggle('hp-on', docked.value)
     if (!docked.value || !measures || !header.value || !dock.value) return
-    const { lineHeight, room, scrollEnd, width, halfBoat } = measures
+    const { lineHeight, room, scrollEnd, halfBoat } = measures
     // The header grows by `room` as the line arrives, which brings the dock closer by as much.
     const arrived = Math.max(0, Math.min(1, (lineHeight - distance) / (lineHeight - LANE - room)))
     const gap = distance - room * arrived
     const done = lineHeight - gap
     const left = Math.max(0, scrollEnd - scrollY)
     const progress = Math.max(0, Math.min(1, done / Math.max(1, done + left)))
-    const along = width * (BOAT_START + (BOAT_END - BOAT_START) * progress)
+    const line = course(measures)
+    const along = line.start + line.length * progress
     write(header.value, '--hp-room', arrived.toFixed(3))
     write(dock.value, '--hp-o', arrived.toFixed(3))
     write(dock.value, '--hp-y', `${Math.max(0, gap - LANE).toFixed(1)}px`)
-    write(dock.value, '--hp-k', (1 - 0.45 * arrived).toFixed(3))
+    write(dock.value, '--hp-k', (1 - (1 - DOCKED_SIZE) * arrived).toFixed(3))
     write(dock.value, '--hp-p', progress.toFixed(4))
     write(dock.value, '--hp-s', snap(along))
     write(dock.value, '--hp-b', snap(along - halfBoat))
