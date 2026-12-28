@@ -69,7 +69,7 @@ test('every page of the area is the same empty shell, refused and unknown to sea
   expect(policy).toContain('connect-src \'self\';')
   expect(policy).toContain('form-action \'self\';')
   expect(policy).toContain('frame-ancestors \'none\'')
-  for (const [script] of (await answer.text()).matchAll(/<script[^>]*>/g)) expect(script).toContain(`nonce="${nonce}"`)
+  for (const [script] of (await answer.text()).matchAll(/<script[^>]*>/gi)) expect(script).toContain(`nonce="${nonce}"`)
   expect((await (await request.get('/sitemap.xml', { baseURL })).text())).not.toContain('admin')
 })
 
