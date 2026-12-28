@@ -1,8 +1,8 @@
 @use "~/assets/scss/mixins" as *;
 
-// Mockup v9 `.pj-db`: the text beside the bento from 48rem, the summary larger, the description's headings and lists
+// Mockup v9 `.pj-db`: the text beside the first visual from 48rem, the gallery under them, the summary larger, the description's headings and lists
 // in the site's voice.
-.project-details {
+.project-details__intro {
   display: grid;
   gap: 1.5rem;
 
@@ -120,87 +120,52 @@
   }
 }
 
-.project-details__bento {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 4.25rem;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+// The first visual stays beside the text while it scrolls, instead of leaving a hole next to a long description.
+.project-details__side {
+  @media (min-width: 48rem) {
+    position: sticky;
+    top: 0.95rem;
+  }
+}
+
+// On a phone the gallery comes right after the first visual.
+.project-details__more {
+  display: none;
 
   @media (min-width: 48rem) {
-    grid-auto-rows: 5.25rem;
+    display: inline-flex;
+    margin: 0.5rem 0 0 -0.625rem;
   }
 }
 
-.project-details__tile {
-  min-width: 0;
-  grid-column: span 2;
+.project-details__gallery {
+  $gap: 1rem;
 
-  &--large {
-    grid-column: span 4;
-    grid-row: span 2;
-
-    .project-details__bento--single & {
-      grid-row: span 3;
-    }
-  }
-
-  &--tall {
-    grid-row: span 2;
-  }
-}
-
-.project-details__open {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: 0.5rem;
-  background: var(--site-tint);
-  cursor: zoom-in;
-  transition: border-color 0.2s ease;
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
-  }
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--ui-primary);
-    outline: none;
-
-    img {
-      transform: scale(1.05);
-    }
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--ui-primary);
-  }
-}
-
-.project-details__play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  margin: -1.625rem;
-  border-radius: 50%;
-  background: var(--site-accent);
-  color: var(--ui-color-neutral-900);
-  font-size: 1.6rem;
+  flex-wrap: wrap;
+  gap: 1.25rem $gap;
+  align-items: flex-start;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  scroll-margin-top: 1.25rem;
+
+  // A phone puts one capture on a line, or two phone screens side by side.
+  .project-details__place {
+    flex: var(--ratio) 1 calc(var(--ratio) * 15rem);
+    min-width: 0;
+    max-width: calc(var(--ratio) * 30rem);
+  }
+
+  @media (min-width: 48rem) {
+    margin-top: 2rem;
+
+    // The place computed for each visual (app/utils/mediaRows.ts). A pixel less, so rounding never breaks a row.
+    .project-details__place {
+      flex: 0 1 calc((100% - var(--gaps) * #{$gap}) * var(--share) - 1px);
+      max-width: none;
+    }
+  }
 }
 
 .project-details__waiting {

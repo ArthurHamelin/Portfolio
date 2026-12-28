@@ -183,8 +183,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 .lightbox__media {
   display: block;
-  max-width: min(100%, 60rem);
-  max-height: 75vh;
+  // All the screen but the count, the caption and the margins: a small window still shows the image at its largest.
+  max-width: min(100%, 90rem);
+  max-height: calc(100dvh - 11rem);
   border: 1px solid var(--ui-border-accented);
   border-radius: 0.5rem;
   background: var(--site-tint);

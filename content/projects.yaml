@@ -493,9 +493,9 @@ projects:
       - image: /projects/studies/decision-electre.webp
         alt: { fr: "Aide à la décision : le graphe ELECTRE I et son noyau.", en: "Decision support: the ELECTRE I graph and its kernel." }
       - image: /projects/studies/predictive-amounts.webp
-        alt: { fr: "Analyse prédictive : comment se répartit une variable du jeu de données.", en: "Predictive analytics: how one variable of the dataset is distributed." }
+        alt: { fr: "Analyse prédictive : les ouvertures de compte par année.", en: "Predictive analytics: accounts opened per year." }
       - image: /projects/studies/predictive-roc.webp
-        alt: { fr: "Analyse prédictive : la courbe ROC du modèle.", en: "Predictive analytics: the model’s ROC curve." }
+        alt: { fr: "Analyse prédictive : la matrice de confusion du modèle.", en: "Predictive analytics: the model’s confusion matrix." }
       - image: /projects/studies/arkanoid.webp
         alt: { fr: "Une partie d’ExiledArkanoid.", en: "A game of ExiledArkanoid." }
       - image: /projects/studies/chess-uml.webp

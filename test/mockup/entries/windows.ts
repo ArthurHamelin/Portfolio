@@ -110,9 +110,10 @@ const projectDetails: Pair[] = [
   pair('text', '.dlg .pj-p', '.project-details__description p', { ignored: ['y', 'height'] }),
   pair('list', '.dlg .pj-ul li', '.project-details__description li', { ignored: ['y', 'height'] }),
   pair('tag', '.dlg .tag', '.project-details__tags li', { ignored: ['y', 'width'] }),
-  // Under the summary, whose words differ.
-  pair('pictures', '.pj-bn', '.project-details__bento', { within: 'head', ignored: ['y', 'height'] }),
-  pair('first picture', '.pj-bn .b1', '.project-details__tile', { within: 'pictures' }),
+  // Under the summary, whose words differ. A picture holds no text.
+  pair('first picture', '.pj-bn .pj-im', '.project-details__side .project-visual__frame', { within: 'head', ignored: ['y', 'size', 'line', 'colour'] }),
+  pair('other picture', '.pj-gl .pj-im', '.project-details__gallery .project-visual__frame', { within: 'head', ignored: ['y', 'size', 'line', 'colour'] }),
+  pair('picture caption', '.pj-gl .pj-cap', '.project-details__gallery .project-visual__caption', { within: 'other picture', ignored: ['height'] }),
   pair('note', '.pj-n', '.project-details__note', { ignored: ['y'] }),
 ]
 
