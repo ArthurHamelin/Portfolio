@@ -80,6 +80,18 @@ test('robots.txt allows the site, keeps the error pages out and points to the si
   expect(robots).toContain(`Sitemap: ${base}/sitemap_index.xml`)
 })
 
+for (const [path, file, title] of [['/', '/llms.txt', '## Parcours'], ['/en', '/en/llms.txt', '## Path']] as const) {
+  test(`${path} names its llms.txt, which tells the site in its language`, async ({ request }) => {
+    const page = await request.get(path)
+    expect(page.headers().link).toContain(`<${file}>; rel="describedby"`)
+    const response = await request.get(file)
+    expect(response.headers()['content-type']).toMatch(/^text\/plain; ?charset=utf-8$/i)
+    const text = await response.text()
+    expect(text).toMatch(/^# Arthur Hamelin\n\n> /)
+    expect(text).toContain(title)
+  })
+}
+
 test('the sitemap lists both locales with alternates and lastmod, and not the legal notice', async ({ request }) => {
   const index = await generated(request, '/sitemap.xml')
   const children = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]!).pathname)
