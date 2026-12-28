@@ -131,6 +131,23 @@
   }
 }
 
+// The key sentence closes the path in the titles' face, larger than any running text (Spec 06).
+.pitch {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0 1rem 3.75rem;
+  color: var(--ui-text-highlighted);
+  font-family: var(--site-font-title);
+  font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+
+  @media (min-width: 40rem) {
+    padding-bottom: 5rem;
+  }
+}
+
 // CTAs wrap and stay 44 px high (Spec 03).
 .hero-actions {
   display: flex;

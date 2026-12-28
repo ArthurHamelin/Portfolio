@@ -8,6 +8,8 @@ export { MARKERS, localized } from './base'
 
 export const profileSchema = z.strictObject({
   name: text,
+  /** The key sentence under the steps of the path (Spec 06). */
+  pitch: localized,
   role: localized,
   location: localized,
   summary: localized,

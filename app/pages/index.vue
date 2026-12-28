@@ -135,6 +135,10 @@ useSchemaOrg(computed(() => profile.value && contact.value && social.value && le
         :path="path?.path ?? []"
         :position="position"
       />
+      <!-- What the path adds up to: the page's own text, so it needs no code in the browser. -->
+      <p class="pitch">
+        {{ profile.pitch[lang] }}
+      </p>
     </section>
     <section
       id="projects"
