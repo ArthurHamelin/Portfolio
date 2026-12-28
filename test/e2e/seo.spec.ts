@@ -64,7 +64,7 @@ for (const page of pages) {
     expect(meta(html, 'property', 'og:image')).toBe(page.image)
     expect(meta(html, 'name', 'twitter:card')).toBe('summary_large_image')
     expect(meta(html, 'name', 'robots')).toMatch(/^index/)
-    expect(link(html, 'me')).toBe('https://github.com/hamelinArthur')
+    expect(link(html, 'me')).toBe('https://github.com/ArthurHamelin')
   })
 }
 

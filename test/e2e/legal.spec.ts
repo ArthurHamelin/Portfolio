@@ -39,3 +39,17 @@ test('the header and the page lead back to the home sections', async ({ page }) 
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
+
+for (const { path, contents, title, id, says } of [
+  { path: '/mentions-legales', contents: 'Sur cette page', title: 'La mesure d’audience avec Umami', id: '#audience', says: 'Global Privacy Control' },
+  { path: '/mentions-legales', contents: 'Sur cette page', title: 'L’intelligence artificielle', id: '#ai', says: 'Claude' },
+  { path: '/en/legal-notice', contents: 'On this page', title: 'Audience measurement with Umami', id: '#audience', says: 'Global Privacy Control' },
+  { path: '/en/legal-notice', contents: 'On this page', title: 'Artificial intelligence', id: '#ai', says: 'Claude' },
+]) {
+  test(`${path} has the section “${title}”`, async ({ page }) => {
+    await gotoHydrated(page, path)
+    await page.getByRole('navigation', { name: contents }).getByRole('link', { name: title }).click()
+    await expect(page.getByRole('region', { name: title })).toContainText(says)
+    await expect(page.locator(id)).toBeInViewport()
+  })
+}
