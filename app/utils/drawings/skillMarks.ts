@@ -7,6 +7,7 @@ export const SKILL_MARKS = [
   'python',
   'sql',
   'html',
+  'mjml',
   'css',
   'scss',
   'less',

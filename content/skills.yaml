@@ -53,6 +53,13 @@ skills:
     icon: html
     since: "2021-09"
     projects: [portfolio]
+  # Arthur, 2026-12-28 (decision 129): "Rajoute MJML au outils". Use taken from projects.yaml.
+  - id: mjml
+    category: languages
+    label: "MJML"
+    blurb: { fr: "Les e-mails de CashBah, pensés pour toutes les messageries.", en: "The e-mails of CashBah, designed for every mail app." }
+    icon: mjml
+    projects: [cashba]
   - id: css
     category: languages
     label: "CSS"
