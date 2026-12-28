@@ -130,7 +130,6 @@
     "step": "Voir l’étape « {name} » dans le parcours",
     "media": "Images et vidéo du projet",
     "openImage": "Agrandir l’image : {alt}",
-    "more": "Voir l’autre visuel | Voir les {n} autres visuels",
     "openVideo": "Lire la vidéo : {alt}",
     "restrictedNote": "Projet interne à l’entreprise : aucune capture d’écran, uniquement des illustrations."
   },

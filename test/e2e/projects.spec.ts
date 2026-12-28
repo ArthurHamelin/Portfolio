@@ -122,7 +122,7 @@ test('a click anywhere on a card asks for its project', async ({ page }) => {
   await expect(page).toHaveURL(/[?&]project=portfolio\b/)
 })
 
-// The project details (#33, Spec 05 and 02): rich text, the link to the step, visuals that open the lightbox.
+// The project details (#33, Spec 05 and 02): rich text, the link to the step, a bento whose tiles open the lightbox.
 test('a card opens its project, with the description as rich text and a link to its step', async ({ page }) => {
   await gotoHydrated(page, '/')
   await page.getByRole('link', { name: 'MonOrga' }).click()
@@ -147,7 +147,7 @@ test('a deep link opens the lightbox above its project, and Esc closes the light
   await expect(page.getByRole('dialog', { name: 'Demo project' })).toBeVisible()
 })
 
-test('a visual opens the lightbox, the arrows go through the media, Back closes the lightbox then the project', async ({ page }) => {
+test('a tile opens the lightbox, the arrows go through the media, Back closes the lightbox then the project', async ({ page }) => {
   await gotoHydrated(page, '/e2e/projects')
   await page.getByRole('button', { name: 'Open demo' }).click()
   await page.getByRole('link', { name: /Agrandir l’image.: First picture/ }).click()
@@ -164,23 +164,30 @@ test('a visual opens the lightbox, the arrows go through the media, Back closes 
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
-test('the visuals of a project are whole, with their caption, and the text side leads to them', async ({ page }) => {
+test('the bento shows each visual in its own shape, and the mouse enlarges it over the others', async ({ page }) => {
   await gotoHydrated(page, '/?project=studies')
   const dialog = page.getByRole('dialog', { name: 'Études' })
-  const gallery = dialog.locator('.project-details__gallery')
-  await dialog.getByRole('button', { name: 'Voir les 11 autres visuels' }).click()
-  await expect(gallery.locator('li').first()).toBeInViewport()
-  const pictures = gallery.locator('img')
-  await expect(pictures).toHaveCount(11)
-  for (const picture of await pictures.all()) {
-    await picture.scrollIntoViewIfNeeded()
-    // The frame has the shape of the file (its border aside): nothing is cut.
-    await expect.poll(() => picture.evaluate((image: HTMLImageElement) =>
-      Math.abs(image.naturalWidth / image.naturalHeight - image.clientWidth / image.clientHeight))).toBeLessThan(0.05)
-  }
-  await expect(gallery).toContainText('Une partie d’ExiledArkanoid.')
-  // The first visual follows the text, then leaves with it: it never covers the gallery.
-  const side = (await dialog.locator('.project-details__side').boundingBox())!
-  const first = (await gallery.boundingBox())!
-  expect(side.y + side.height).toBeLessThanOrEqual(first.y)
+  const bento = dialog.locator('.project-bento')
+  await expect(bento.locator('li')).toHaveCount(12)
+  const zoom = bento.locator('.project-bento__zoom')
+  await expect(zoom).toHaveCount(0)
+
+  // The tall window of the game: 900 by 1652 pixels.
+  const game = bento.getByRole('link', { name: /ExiledArkanoid\.$/ }).last()
+  await game.scrollIntoViewIfNeeded()
+  const tile = (await game.boundingBox())!
+  expect(tile.width / tile.height).toBeCloseTo(900 / 1652, 1)
+  await game.hover()
+  await expect(zoom).toHaveCount(1)
+  // The measure of its layout, whatever the frame of its growth.
+  const size = await zoom.evaluate((element: HTMLElement) => ({ width: element.offsetWidth, height: element.offsetHeight }))
+  expect(size.width).toBeGreaterThan(tile.width * 1.2)
+  expect(size.width / size.height).toBeCloseTo(900 / 1652, 1)
+
+  // The tiles it covers stay within reach, and leaving puts it back.
+  await bento.getByRole('link', { name: /UML/ }).hover()
+  await expect(zoom).toHaveCount(1)
+  await expect(bento.locator('.project-bento__tile--zoomed')).toHaveCount(1)
+  await dialog.getByRole('heading', { name: 'Études' }).hover()
+  await expect(zoom).toHaveCount(0)
 })

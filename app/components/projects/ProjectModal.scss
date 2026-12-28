@@ -1,8 +1,8 @@
 @use "~/assets/scss/mixins" as *;
 
-// Mockup v9 `.pj-db`: the text beside the first visual from 48rem, the gallery under them, the summary larger, the description's headings and lists
+// Mockup v9 `.pj-db`: the text beside the bento from 48rem, the summary larger, the description's headings and lists
 // in the site's voice.
-.project-details__intro {
+.project-details {
   display: grid;
   gap: 1.5rem;
 
@@ -117,54 +117,6 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.18em;
-  }
-}
-
-// The first visual stays beside the text while it scrolls, instead of leaving a hole next to a long description.
-.project-details__side {
-  @media (min-width: 48rem) {
-    position: sticky;
-    top: 0.95rem;
-  }
-}
-
-// On a phone the gallery comes right after the first visual.
-.project-details__more {
-  display: none;
-
-  @media (min-width: 48rem) {
-    display: inline-flex;
-    margin: 0.5rem 0 0 -0.625rem;
-  }
-}
-
-.project-details__gallery {
-  $gap: 1rem;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem $gap;
-  align-items: flex-start;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  scroll-margin-top: 1.25rem;
-
-  // A phone puts one capture on a line, or two phone screens side by side.
-  .project-details__place {
-    flex: var(--ratio) 1 calc(var(--ratio) * 15rem);
-    min-width: 0;
-    max-width: calc(var(--ratio) * 30rem);
-  }
-
-  @media (min-width: 48rem) {
-    margin-top: 2rem;
-
-    // The place computed for each visual (app/utils/mediaRows.ts). A pixel less, so rounding never breaks a row.
-    .project-details__place {
-      flex: 0 1 calc((100% - var(--gaps) * #{$gap}) * var(--share) - 1px);
-      max-width: none;
-    }
   }
 }
 
