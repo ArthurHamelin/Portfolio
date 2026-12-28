@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test, type APIRequestContext } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 15 / issue 42: search and sharing tags in the generated HTML of both locales, sitemap and robots.txt.

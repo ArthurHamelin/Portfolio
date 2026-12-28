@@ -40,6 +40,17 @@ describe('llms.txt (Spec 15)', () => {
     expect(write('fr')).not.toContain(content.legal.publisher.siret)
   })
 
+  it('writes a step and a project that say little', () => {
+    const [step] = content.path.path
+    const [project] = content.projects.projects
+    const text = write('en', {
+      path: { path: [{ ...step!, id: 'bare', summary: undefined, organization: undefined, place: undefined }] },
+      projects: { projects: [{ ...project!, id: 'bare', kind: undefined, stack: [] }] },
+    })
+    expect(text).toMatch(/\?step=bare\): [^\n]+\.\n/)
+    expect(text).toContain(`?project=bare): ${project!.summary.en}\n`)
+  })
+
   it('says nothing of the availability while its date is a marker', () => {
     expect(write('en')).toContain('Available from')
     expect(write('en', { availability: { ...content.availability, until: '[TO PROVIDE]' } })).not.toContain('Available from')

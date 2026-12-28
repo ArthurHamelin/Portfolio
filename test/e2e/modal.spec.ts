@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 // Spec 02 / #21: modals follow the query; Back closes and restores scroll and focus; deep links open.
 test.use({ locale: 'fr-FR' })

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // French, as the visitors the site expects: the root page then needs no redirect.

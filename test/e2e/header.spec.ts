@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 01: header controls by keyboard, open state, phone menu, 320 px without horizontal scroll.

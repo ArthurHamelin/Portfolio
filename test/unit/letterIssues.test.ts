@@ -82,6 +82,10 @@ describe('the copy of a letter', () => {
     expect(copy.paragraphs[0]).toBe('ingénieur chez Agence E')
   })
 
+  it('copies a letter written to nobody, and whose paragraphs are missing', () => {
+    expect(copyLetter({ ...source, person: undefined, paragraphs: ['Chez Entreprise A.'] }, target)).toMatchObject({ paragraphs: ['Chez Agence E.', '', '', ''], closing: source.closing })
+  })
+
   it('leaves no trace of the first person', () => {
     expect(copyLetter({ ...source, paragraphs: ['Madame Martin,', 'Avec Camille MARTIN.', 'Martinique', 'Merci Camille.'] }, target)).toMatchObject({
       greeting: 'Madame, Monsieur,', closing: 'Merci, [destinataire].', paragraphs: ['Madame [destinataire],', 'Avec [destinataire] [destinataire].', 'Martinique', 'Merci [destinataire].'],

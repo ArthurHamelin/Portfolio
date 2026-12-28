@@ -59,6 +59,10 @@ describe('language', () => {
     })
   })
 
+  it('sends the visitor of a bare / to a bare /en', () => {
+    expect(answer('/', { 'accept-language': 'en' }).headers.location).toBe('/en')
+  })
+
   it('leaves French visitors, crawlers and other pages alone', () => {
     expect(answer('/', { 'accept-language': 'fr-FR' })).toEqual({ headers: { vary: 'Cookie, Accept-Language, Referer, Accept-Encoding' } })
     expect(answer('/', {})).toEqual({ headers: { vary: 'Cookie, Accept-Language, Referer, Accept-Encoding' } })

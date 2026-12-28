@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 01 / Spec 18 smoke test 5: the theme persists across reload, with no wrong-theme flash.

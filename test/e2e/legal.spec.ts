@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 17 / issue 40: the legal notice, its own page in each language, not indexed; the phone number lives there only.

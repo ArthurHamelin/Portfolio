@@ -1,7 +1,8 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { canRetry, ERROR_CODES, errorPageFor } from '../../app/utils/errorPages'
 
 /** What the fake response recorded. */
 interface Answer { status?: number, headers?: Record<string, string>, body?: string }
@@ -59,6 +60,13 @@ describe('errorPages', () => {
     expect([gateway.answer.status, gateway.answer.body]).toEqual([502, 'fr 500'])
   })
 
+  it('leaves the error to Nuxt when its page was not written', async () => {
+    const { answer, event } = request('/en')
+    rmSync(join(process.env.ERROR_PAGES_DIR!, 'en/403.html'))
+    await errorPages({ statusCode: 403 }, event)
+    expect(answer).toEqual({})
+  })
+
   it('leaves a 404 and requests that are not for a page to Nuxt', async () => {
     const missing = request('/nope')
     await errorPages({ statusCode: 404 }, missing.event)
@@ -66,4 +74,9 @@ describe('errorPages', () => {
     await errorPages({ statusCode: 500 }, data.event)
     expect([missing.answer, data.answer]).toEqual([{}, {}])
   })
+})
+
+it('gives every status one of the four pages, and a second try to the errors of the server', () => {
+  expect([404, 500, 403, 503, 418, 502].map(errorPageFor)).toEqual([404, 500, 403, 503, 404, 500])
+  expect(ERROR_CODES.filter(canRetry)).toEqual([500, 503])
 })

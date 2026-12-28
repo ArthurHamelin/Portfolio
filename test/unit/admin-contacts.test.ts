@@ -71,6 +71,17 @@ describe('what comes next with a contact', () => {
     expect(contactNext({ ...SHEET, applications: [] }, now, words)).toMatchObject({ title: 'Pas encore de candidature', isCalm: true, action: { to: '/admin/candidatures' } })
   })
 
+  it.each<[string, object, object]>([
+    ['a last follow-up', { followUps: 1, lastFollowUpAt: '2026-12-13T09:00:00+01:00' }, { title: 'Relancer une dernière fois', isLate: true }],
+    ['the day an application left, not known', { sentAt: null }, { title: 'En attente de sa réponse', why: '' }],
+    ['an interview with something to prepare', { status: 'interview', nextAction: 'Préparer', nextActionAt: '2027-01-05T00:00:00+01:00' }, { title: 'Entretien', why: expect.stringContaining('réparer'), isCalm: true }],
+    ['an interview with nothing noted', { status: 'interview', nextAction: null }, { title: 'Entretien', why: '' }],
+    ['an offer', { status: 'offer' }, { title: 'Donner ta réponse', why: expect.stringContaining('Entreprise A') }],
+    ['an application closed without a reason', { status: 'closed', outcome: null }, { title: 'Candidature terminée', why: '' }],
+  ])('says what goes with %s', (_name, changes, card) => {
+    expect(nextWith(changes)).toMatchObject(card)
+  })
+
   it('leads to the e-mail before anything left and after an answer', () => {
     expect(nextWith({ status: 'to-prepare', sentAt: null })).toMatchObject({ title: 'Écrire à Camille', why: 'Tu n’as encore rien envoyé à Entreprise A.', action: { label: 'Écrire l’e-mail' } })
     expect(nextWith({ status: 'answered' })).toMatchObject({ title: 'Répondre', why: 'Camille t’a répondu. À toi de jouer.' })

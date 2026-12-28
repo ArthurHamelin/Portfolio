@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 25 / issue 255: the docked boat pulls the page, and the browser's own ways to scroll stay as they are.
