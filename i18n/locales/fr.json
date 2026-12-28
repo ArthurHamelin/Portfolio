@@ -145,6 +145,7 @@
     "title": "Mes outils de bord",
     "lead": "La caisse à outils que j’embarque à chaque traversée.",
     "note": "Oui, ça fait beaucoup d’outils ! Je ne les maîtrise pas tous au même niveau, mais je suis curieux, passionné, et j’essaie tout ce qui me donne envie d’apprendre.",
+    "end": "Vous ne voyez pas votre techno ? Ne vous inquiétez pas, j’apprends vite, et puis tout se ressemble.",
     "learning": "en cours",
     "since": "Depuis {date}",
     "duration": "Durée",
@@ -152,14 +153,19 @@
     "groups": {
       "languages": "Langages",
       "frameworks": "Frameworks",
-      "data": "Données",
+      "databases": "Bases de données et messages",
       "devops": "DevOps et outils",
       "cloud": "Cloud et hébergement",
-      "quality": "Qualité et sécurité",
-      "project-management": "Gestion de projet et conception",
+      "aws": "Services AWS",
+      "network": "Réseau et supervision",
+      "analytics": "Analyse de données",
+      "quality": "Tests et qualité",
+      "security": "Sécurité",
+      "project-management": "Gestion de projet et collaboration",
       "ai": "IA",
       "electronics": "Électronique et modélisation 3D",
-      "architecture": "Architecture et méthodes"
+      "architecture": "Architecture et API",
+      "methods": "Conception et méthodes"
     }
   },
   "recs": {

@@ -15,6 +15,9 @@ const slides = computed(() => Array.isArray(props.photos)
   : [1, 2, 3].map(number => ({ image: undefined, label: t('about.photoToProvide', { number }) })))
 const track = ref<HTMLUListElement>()
 const current = ref(0)
+// The photo a button is sliding to, until the strip gets there. On the way, the strip stands on earlier photos: read as
+// the position, they would undo the press and make the next one be ignored.
+let destination: number | undefined
 const atStart = computed(() => current.value === 0)
 const atEnd = computed(() => current.value === slides.value.length - 1)
 
@@ -28,9 +31,19 @@ function stride(strip: HTMLUListElement): number {
   return Math.max(1, second && first ? second.offsetLeft - first.offsetLeft : strip.clientWidth)
 }
 
-/** Follows the swipe, so the counter and the buttons tell where the strip stands. */
+/** Follows the swipe, so the counter and the buttons tell where the strip stands; a slide of the buttons is let through. */
 function follow() {
-  if (track.value) current.value = Math.round(track.value.scrollLeft / stride(track.value))
+  const strip = track.value
+  if (!strip) return
+  // One pixel of tolerance: a strip can stop on a fraction of a pixel.
+  if (destination !== undefined && Math.abs(strip.scrollLeft - destination * stride(strip)) > 1) return
+  destination = undefined
+  current.value = Math.round(strip.scrollLeft / stride(strip))
+}
+
+/** Gives the strip back to the visitor, who takes it by hand during a slide of the buttons. */
+function release() {
+  destination = undefined
 }
 
 /**
@@ -42,6 +55,7 @@ function move(delta: number) {
   const target = current.value + delta
   if (!strip || target < 0 || target >= slides.value.length) return
   current.value = target
+  destination = target
   const still = motionReduced()
   strip.scrollTo({ left: target * stride(strip), behavior: still ? 'instant' : 'smooth' })
 }
@@ -60,6 +74,9 @@ function move(delta: number) {
       class="carousel__track"
       tabindex="0"
       @scroll.passive="follow"
+      @pointerdown.passive="release"
+      @wheel.passive="release"
+      @keydown="release"
     >
       <li
         v-for="(slide, index) in slides"
