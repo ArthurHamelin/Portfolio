@@ -2,9 +2,11 @@
 import type { Project } from '~/types/content'
 import type { Step } from '#shared/content/path'
 
-// The details of one project (Spec 05, mockup v9 board EtatProjet): its rich description beside a bento of its
-// media, opened by `?project=<id>`. A tile opens the lightbox, `&image=<n>` counted from 1. An unknown project opens
+// The details of one project (Spec 05, mockup v9 board EtatProjet): its rich description beside its first visual,
+// the others whole in a gallery under them, opened by `?project=<id>`. A visual opens the lightbox, `&image=<n>` counted from 1. An unknown project opens
 // nothing.
+type Media = Project['media'][number]
+
 const props = defineProps<{ projects: Project[], path: Step[] }>()
 
 const { t } = useI18n()
@@ -28,14 +30,26 @@ const step = computed(() => {
   return { id: found.id, name, when: `${found.organization?.name ?? name}, ${dates}` }
 })
 
+/** The other visuals, after the one beside the text, with their place in the gallery. */
+const gallery = computed(() => {
+  const others = shown.value?.media.slice(1) ?? []
+  const places = galleryPlaces(others.map(ratioOf))
+  return others.map((item, index) => ({ item, ...places[index]! }))
+})
+const galleryList = useTemplateRef('galleryList')
+
 /**
- * The bento size of a tile (mockup `.pj-bn`): the first one large, then a tall one and two small ones, in turn.
- * @param index The tile's position, from 0.
- * @returns Its class.
+ * The shape of a media item, known before it loads.
+ * @param item The media item.
+ * @returns Its width divided by its height; that of the captures for an unmeasured file.
  */
-function tileOf(index: number): string {
-  if (index === 0) return 'project-details__tile--large'
-  return index % 3 === 1 ? 'project-details__tile--tall' : ''
+function ratioOf(item: Media): number {
+  return item.width && item.height ? item.width / item.height : 1.6
+}
+
+/** Brings the gallery into view: it is under the text, out of sight on a small window. */
+function showGallery() {
+  galleryList.value?.scrollIntoView({ behavior: motionReduced() ? 'auto' : 'smooth', block: 'start' })
 }
 
 /**
@@ -79,95 +93,98 @@ function lightboxOf(index: number) {
       v-if="shown"
       class="project-details"
     >
-      <div class="project-details__text">
-        <p class="project-details__summary">
-          {{ shown.summary[lang] }}
-        </p>
-        <!-- HTML made at build from the content's Markdown, with raw HTML escaped (modules/content-transform.ts). -->
-        <!-- eslint-disable vue/no-v-html -->
-        <div
-          class="project-details__description"
-          v-html="shown.description[lang]"
-        />
-        <!-- eslint-enable vue/no-v-html -->
-        <ul
-          v-if="shown.stack.length"
-          class="project-details__tags"
-          :aria-label="t('projectGrid.stack')"
-        >
-          <li
-            v-for="skill in shown.stack"
-            :key="skill"
+      <div class="project-details__intro">
+        <div class="project-details__text">
+          <p class="project-details__summary">
+            {{ shown.summary[lang] }}
+          </p>
+          <!-- HTML made at build from the content's Markdown, with raw HTML escaped (modules/content-transform.ts). -->
+          <!-- eslint-disable vue/no-v-html -->
+          <div
+            class="project-details__description"
+            v-html="shown.description[lang]"
+          />
+          <!-- eslint-enable vue/no-v-html -->
+          <ul
+            v-if="shown.stack.length"
+            class="project-details__tags"
+            :aria-label="t('projectGrid.stack')"
           >
-            {{ labels.get(skill) ?? skill }}
-          </li>
-        </ul>
-        <p
-          v-if="step"
-          class="project-details__step"
-        >
-          <NuxtLink
-            :to="{ query: { step: step.id }, hash: route.hash }"
-            :prefetch="false"
-          >
-            {{ t('projectModal.step', { name: step.name }) }}
-          </NuxtLink>
-        </p>
-      </div>
-      <div>
-        <ul
-          v-if="shown.media.length"
-          class="project-details__bento"
-          :class="{ 'project-details__bento--single': shown.media.length === 1 }"
-          :aria-label="t('projectModal.media')"
-        >
-          <li
-            v-for="(item, index) in shown.media"
-            :key="index"
-            class="project-details__tile"
-            :class="tileOf(index)"
+            <li
+              v-for="skill in shown.stack"
+              :key="skill"
+            >
+              {{ labels.get(skill) ?? skill }}
+            </li>
+          </ul>
+          <p
+            v-if="step"
+            class="project-details__step"
           >
             <NuxtLink
-              class="project-details__open"
-              :to="lightboxOf(index)"
+              :to="{ query: { step: step.id }, hash: route.hash }"
               :prefetch="false"
-              aria-haspopup="dialog"
-              :aria-label="t('video' in item ? 'projectModal.openVideo' : 'projectModal.openImage', { alt: item.alt[lang] })"
             >
-              <img
-                :src="thumbnailOf('video' in item ? item.poster : item.image)"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              >
-              <span
-                v-if="'video' in item"
-                class="project-details__play"
-                aria-hidden="true"
-              >
-                <UIcon name="i-lucide-play" />
-              </span>
+              {{ t('projectModal.step', { name: step.name }) }}
             </NuxtLink>
-          </li>
-        </ul>
-        <!-- No media yet: the card's drawing, never a broken image (Spec 05). -->
-        <div
-          v-else
-          class="project-details__waiting"
-        >
-          <ProjectArt :name="shown.cover ?? 'waiting'" />
+          </p>
         </div>
-        <p
-          v-if="shown.restricted"
-          class="project-details__note"
-        >
-          <UIcon
-            name="i-lucide-info"
-            aria-hidden="true"
+        <div class="project-details__side">
+          <ProjectVisual
+            v-if="shown.media[0]"
+            :item="shown.media[0]"
+            :to="lightboxOf(0)"
+            :ratio="ratioOf(shown.media[0])"
+            sizes="(min-width: 48rem) 32rem, 100vw"
           />
-          {{ t('projectModal.restrictedNote') }}
-        </p>
+          <!-- No media yet: the card's drawing, never a broken image (Spec 05). -->
+          <div
+            v-else
+            class="project-details__waiting"
+          >
+            <ProjectArt :name="shown.cover ?? 'waiting'" />
+          </div>
+          <p
+            v-if="shown.restricted"
+            class="project-details__note"
+          >
+            <UIcon
+              name="i-lucide-info"
+              aria-hidden="true"
+            />
+            {{ t('projectModal.restrictedNote') }}
+          </p>
+          <UButton
+            v-if="gallery.length"
+            class="project-details__more"
+            variant="ghost"
+            color="primary"
+            trailing-icon="i-lucide-chevron-down"
+            :label="t('projectModal.more', gallery.length)"
+            @click="showGallery"
+          />
+        </div>
       </div>
+      <ul
+        v-if="gallery.length"
+        ref="galleryList"
+        class="project-details__gallery"
+        :aria-label="t('projectModal.media')"
+      >
+        <li
+          v-for="({ item, share, gaps }, index) in gallery"
+          :key="index"
+          class="project-details__place"
+          :style="{ '--ratio': ratioOf(item), '--share': share, '--gaps': gaps }"
+        >
+          <ProjectVisual
+            :item="item"
+            :to="lightboxOf(index + 1)"
+            :ratio="ratioOf(item)"
+            :sizes="`(min-width: 48rem) ${Math.ceil(share * 59)}rem, ${ratioOf(item) > 1 ? 100 : 50}vw`"
+          />
+        </li>
+      </ul>
       <!-- Inside the project's window: a nested dialog, so its layer opens above it and Esc closes it first. -->
       <ProjectLightbox
         :media="shown.media"

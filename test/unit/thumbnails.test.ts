@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { thumbnailOf } from '../../app/utils/thumbnail'
+import { srcsetOf, thumbnailOf } from '../../app/utils/thumbnail'
 
 // Decision 78: the modal's tiles and the cards load a small copy of each project image and poster.
 describe('project thumbnails', () => {
@@ -13,5 +13,10 @@ describe('project thumbnails', () => {
 
   it('names the thumbnail beside its source', () => {
     expect(thumbnailOf('/projects/cashba/tour-poster.webp')).toBe('/projects/cashba/tour-poster.thumb.webp')
+  })
+
+  it('offers the small copy and the full file, and a drawing alone', () => {
+    expect(srcsetOf('/projects/cashba/tour-poster.webp', 1600)).toBe('/projects/cashba/tour-poster.thumb.webp 640w, /projects/cashba/tour-poster.webp 1600w')
+    expect(srcsetOf('/projects/monorga/pilotage.svg', 1280)).toBeUndefined()
   })
 })

@@ -122,7 +122,7 @@ test('a click anywhere on a card asks for its project', async ({ page }) => {
   await expect(page).toHaveURL(/[?&]project=portfolio\b/)
 })
 
-// The project details (#33, Spec 05 and 02): rich text, the link to the step, a bento whose tiles open the lightbox.
+// The project details (#33, Spec 05 and 02): rich text, the link to the step, visuals that open the lightbox.
 test('a card opens its project, with the description as rich text and a link to its step', async ({ page }) => {
   await gotoHydrated(page, '/')
   await page.getByRole('link', { name: 'MonOrga' }).click()
@@ -147,7 +147,7 @@ test('a deep link opens the lightbox above its project, and Esc closes the light
   await expect(page.getByRole('dialog', { name: 'Demo project' })).toBeVisible()
 })
 
-test('a tile opens the lightbox, the arrows go through the media, Back closes the lightbox then the project', async ({ page }) => {
+test('a visual opens the lightbox, the arrows go through the media, Back closes the lightbox then the project', async ({ page }) => {
   await gotoHydrated(page, '/e2e/projects')
   await page.getByRole('button', { name: 'Open demo' }).click()
   await page.getByRole('link', { name: /Agrandir l’image.: First picture/ }).click()
@@ -162,4 +162,25 @@ test('a tile opens the lightbox, the arrows go through the media, Back closes th
   await expect(page.getByRole('dialog', { name: 'Demo project' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('the visuals of a project are whole, with their caption, and the text side leads to them', async ({ page }) => {
+  await gotoHydrated(page, '/?project=studies')
+  const dialog = page.getByRole('dialog', { name: 'Études' })
+  const gallery = dialog.locator('.project-details__gallery')
+  await dialog.getByRole('button', { name: 'Voir les 11 autres visuels' }).click()
+  await expect(gallery.locator('li').first()).toBeInViewport()
+  const pictures = gallery.locator('img')
+  await expect(pictures).toHaveCount(11)
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded()
+    // The frame has the shape of the file (its border aside): nothing is cut.
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) =>
+      Math.abs(image.naturalWidth / image.naturalHeight - image.clientWidth / image.clientHeight))).toBeLessThan(0.05)
+  }
+  await expect(gallery).toContainText('Une partie d’ExiledArkanoid.')
+  // The first visual follows the text, then leaves with it: it never covers the gallery.
+  const side = (await dialog.locator('.project-details__side').boundingBox())!
+  const first = (await gallery.boundingBox())!
+  expect(side.y + side.height).toBeLessThanOrEqual(first.y)
 })
