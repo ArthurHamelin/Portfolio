@@ -77,7 +77,8 @@ jobs:
           echo "Published $image (noindex, placeholders allowed): staging only." >> "$GITHUB_STEP_SUMMARY"
 
   # Applies infra/environments/staging with the new image. Only on a push to dev: pull requests never get the
-  # Scaleway secrets, and a tag only publishes.
+  # Scaleway secrets, and a tag only publishes. The key is the one of the "staging" environment: nobody approves this
+  # job, so it must reach nothing of production (issue #262).
   deploy:
     needs: preview
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
@@ -104,11 +105,13 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
       TF_VAR_image: ${{ needs.preview.outputs.image }}
+      # Set in the "staging" environment with its key; until then the state is in the bucket both shared.
+      STATE_BUCKET: ${{ vars.TERRAFORM_STATE_BUCKET || 'arthurhamelin-tfstate' }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
           install_args: terraform
-      - run: terraform init
+      - run: terraform init -backend-config="bucket=$STATE_BUCKET"
       - run: terraform apply -auto-approve -lock-timeout=5m
       - run: echo "Staging runs ${TF_VAR_image}" >> "$GITHUB_STEP_SUMMARY"
