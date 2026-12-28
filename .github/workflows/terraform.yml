@@ -1,5 +1,6 @@
-# Infrastructure of infra/ (issue #106). Checks every change, comments the production plan on pull
-# requests, and applies only from main after Arthur's approval on the "production" environment.
+# Infrastructure of infra/ (issue #106). Checks every change, and applies only from main after Arthur's approval on the
+# "production" environment. That environment holds the cloud key and the variables of production: a job that does not
+# name it cannot read them, so a pull request gets the checks and no plan (issue #262).
 name: Terraform
 
 on:
@@ -9,6 +10,11 @@ on:
     branches: [main]
     paths: ['infra/**', '.github/workflows/terraform.yml']
   workflow_dispatch:
+    inputs:
+      plan_only:
+        description: Show what would change in production, without changing it
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,7 +44,7 @@ jobs:
         run: terraform fmt -recursive -check -diff
       - name: Validate every configuration
         run: |
-          for dir in bootstrap environments/production environments/staging environments/mail modules/*; do
+          for dir in bootstrap environments/* modules/*; do
             echo "::group::$dir"
             terraform -chdir="$dir" init -backend=false
             terraform -chdir="$dir" validate
@@ -55,16 +61,11 @@ jobs:
 
   plan:
     needs: checks
-    # Secrets are not given to pull requests from forks; nothing to plan until the cloud keys exist.
-    if: >-
-      github.event_name == 'pull_request'
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && vars.PRODUCTION_IMAGE != ''
+    if: github.ref == 'refs/heads/main' && inputs.plan_only
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      pull-requests: write
+    # Reading the state gives its secrets away, so a plan needs the same approval as a deployment.
+    environment: production
     env: &cloud
       SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
       SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
@@ -77,32 +78,28 @@ jobs:
       # A JSON object of environment variables; only the setup token, while a passkey is being registered (Spec 21).
       TF_VAR_private_area_secrets: ${{ secrets.PRIVATE_AREA_SECRETS || '{}' }}
     steps:
+      # Not a condition of the job: GitHub reads those before the variables of the environment.
+      - &image
+        name: Check that an image is chosen
+        working-directory: .
+        run: test -n "$TF_VAR_image" || { echo "::error::PRODUCTION_IMAGE is not set in the production environment"; exit 1; }
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
-          install_args: terraform tflint trivy
+          install_args: terraform
       - run: terraform -chdir=environments/production init
-      - name: Plan
-        run: |
-          set -o pipefail
-          terraform -chdir=environments/production plan -no-color -lock-timeout=5m | tee "$RUNNER_TEMP/plan.txt"
-      - name: Comment the plan on the pull request
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const plan = require('fs').readFileSync(`${process.env.RUNNER_TEMP}/plan.txt`, 'utf8');
-            const body = `### Terraform plan (production)\n\n\`\`\`\n${plan.slice(-60000)}\n\`\`\``;
-            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+      - run: terraform -chdir=environments/production plan -lock-timeout=5m
 
   apply:
     needs: checks
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PRODUCTION_IMAGE != ''
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.plan_only
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # The "production" environment requires Arthur's approval before this job runs.
     environment: production
     env: *cloud
     steps:
+      - *image
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:

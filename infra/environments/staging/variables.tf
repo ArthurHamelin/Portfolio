@@ -1,5 +1,5 @@
 variable "project_id" {
-  description = "Scaleway project holding the portfolio."
+  description = "Scaleway project of staging, apart from the one of production."
   type        = string
 }
 

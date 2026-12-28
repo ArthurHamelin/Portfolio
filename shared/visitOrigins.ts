@@ -33,7 +33,7 @@ export function siteLinkFrom(origin: keyof typeof ORIGINS, path = '/'): string {
 }
 
 /**
- * The address of the site for a link in an e-mail, which also tells the kind of e-mail (decision 137).
+ * The address of the site for a link in an e-mail, which also tells the kind of e-mail (decision 138).
  * @param template The template, one of four: it is the same for everyone who receives that kind of e-mail.
  * @param path The path of the page.
  * @returns The page's address, with its tag.

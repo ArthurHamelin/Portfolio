@@ -17,17 +17,17 @@ locals {
   hostname = "staging.${var.domain}"
 }
 
-resource "scaleway_domain_record" "staging" {
-  dns_zone = var.domain
-  name     = "staging"
-  type     = "CNAME"
-  data     = "${module.site.default_hostname}."
-  ttl      = 3600
+# The CNAME moved to environments/access: the key of staging has no right on the domain. The record itself stays.
+removed {
+  from = scaleway_domain_record.staging
+
+  lifecycle {
+    destroy = false
+  }
 }
 
+# Needs that CNAME in place: Scaleway issues the certificate through an HTTP-01 challenge.
 resource "scaleway_container_domain" "staging" {
   container_id = module.site.container_id
   hostname     = local.hostname
-
-  depends_on = [scaleway_domain_record.staging]
 }
