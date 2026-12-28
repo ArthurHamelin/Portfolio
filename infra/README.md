@@ -42,6 +42,7 @@ modules/mailbox/           iCloud+ mailbox: verification, SPF, MX, DKIM records
 environments/production/   arthurhamelin.fr and www
 environments/staging/      staging.arthurhamelin.fr, same module, not indexed
 environments/mail/         the domain's mailbox records, own state, applied by hand
+environments/access/       project of staging, accounts of the deployments and their rights, applied by hand
 ```
 
 ## First setup
@@ -64,6 +65,40 @@ security add-generic-password -U -s portfolio-scaleway -a project_id -w
 
 Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `SCW_DEFAULT_PROJECT_ID` and `TF_VAR_project_id`, so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
 
+## Deployment keys
+
+GitHub Actions never holds Arthur's own key. Each GitHub environment has a key of its own, made for a Scaleway account that `environments/access` describes:
+
+| | `staging` | `production` |
+| --- | --- | --- |
+| Used by | every push to `dev`, without approval | `main` only, after Arthur's approval |
+| Scaleway project | `portfolio-staging`, which holds nothing else | the one of the site, the domain and the database |
+| Terraform state | bucket `arthurhamelin-tfstate-staging` | bucket `arthurhamelin-tfstate` |
+| Rights | containers, objects of its bucket | containers, objects, DNS, secrets, database, and IAM for the accounts of the database |
+
+Scaleway gives rights per project: that is why staging has its own. The CNAME of staging is in the zone of production, so `environments/access` writes it: when the staging container is made again, put its new hostname (`terraform output container_hostname`) there and apply.
+
+Both environments use the same names, and nothing of the cloud is set on the repository itself, where any workflow could read it:
+
+| Name | Kind | Environment |
+| --- | --- | --- |
+| `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID` | secrets | both |
+| `TERRAFORM_STATE_BUCKET` | variable | both (read by staging) |
+| `PRODUCTION_IMAGE`, `ENABLE_PRIVATE_AREA` | variables | `production` |
+| `PRIVATE_AREA_SECRETS` | secret | `production` |
+
+`UMAMI_WEBSITE_ID` stays a variable of the repository: it is public, and a preview is built without Umami.
+
+**To give an environment its key, or change it**, on Arthur's Mac, from the root of the repository. The secret goes from Scaleway to GitHub without being shown:
+
+```sh
+source infra/scripts/scw-env.sh
+terraform -chdir=infra/environments/access init && terraform -chdir=infra/environments/access apply
+infra/scripts/deploy-key.sh staging      # or production
+```
+
+Then deploy, and delete the former key in the console once that worked.
+
 ## Staging
 
 `staging.arthurhamelin.fr` runs a preview image: content placeholders allowed, every page noindex (built with `SITE_INDEXABLE=false`). Every push to `dev` deploys it: `.github/workflows/preview.yml` builds and pushes `ghcr.io/arthurhamelin/portfolio:preview-<commit>` (12 characters), then applies `environments/staging` with it, one run at a time. A `preview-*` tag publishes the image of any other commit without deploying it.
@@ -85,7 +120,7 @@ Mails of the private area leave from a mailbox at OVHcloud (its SPF include and 
 
 ## Private area (lot 2)
 
-Off until the repository variable `ENABLE_PRIVATE_AREA` is `true`, which only Arthur sets, after the security review of the whole (Spec 21).
+Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environment is `true`, which only Arthur sets, after the security review of the whole (Spec 21).
 
 **Accounts of the database.** The site gets `ServerlessSQLDatabaseDataReadWrite`: it reads and writes rows. Only the key of the migrations gets `ServerlessSQLDatabaseReadWrite`, which can change the tables; it is never given to the container. The deployment key needs `ServerlessSQLDatabaseFullAccess`, `SecretManagerFullAccess` and `IAMManager` on top of its present rights.
 
@@ -138,7 +173,7 @@ Every path above was rehearsed on 2026-12-25 on PostgreSQL 16 with `pg_dump` and
 
 ## Continuous integration
 
-`.github/workflows/terraform.yml` runs only when `infra/` changes. Every pull request runs `fmt`, `validate`, TFLint and a Trivy configuration scan, then comments the production plan. A merge to `main` applies it after approval on the `production` GitHub environment, the migrations of the database included once the private area is on. A new release of the site is deployed by setting the `PRODUCTION_IMAGE` repository variable to the new tag, then running the workflow by hand on `main`.
+`.github/workflows/terraform.yml` runs only when `infra/` changes. Every pull request runs `fmt`, `validate`, TFLint and a Trivy configuration scan, and gets no key: a plan reads the state, which holds secrets. To see the plan of production, run the workflow by hand on `main` with `plan_only`, and approve it. A merge to `main` applies it after approval on the `production` GitHub environment, the migrations of the database included once the private area is on. A new release of the site is deployed by setting the variable `PRODUCTION_IMAGE` of the `production` environment to the new tag (`gh variable set PRODUCTION_IMAGE --env production`), then running the workflow by hand on `main`.
 
 ## Cost
 
