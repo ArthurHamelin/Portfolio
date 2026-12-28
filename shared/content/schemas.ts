@@ -4,7 +4,7 @@ import { pathSchema } from './path'
 import { interestsSchema, postsSchema, projectsSchema, skillsSchema } from './sections'
 import { httpsUrl, isoDate, localized, marker, text } from './base'
 
-export { MARKERS, localized } from './base'
+export { MARKERS } from './base'
 
 export const profileSchema = z.strictObject({
   name: text,
