@@ -115,7 +115,7 @@ export function renderErrorPage(page: StaticErrorPage) {
 </head>
 <body>
 <main>
-<div class="page-band">${page.art.replace(/<!--[\s\S]*?-->\s*/, '').trim()}</div>
+<div class="page-band">${page.art.slice(page.art.indexOf('<svg')).trim()}</div>
 <div class="error-page__body">
 <p class="error-page__code">${escaped(page.words.code)}</p>
 <h1>${escaped(page.words.title)}</h1>

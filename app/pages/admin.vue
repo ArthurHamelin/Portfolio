@@ -9,7 +9,7 @@ const files = import.meta.glob<{ default: Component }>('./admin/**/*.vue')
 const BARE = ['/admin/setup', '/admin/connexion']
 
 /** The screens that print, drawn without the menu. */
-const ALONE = /^\/admin\/lettres\/[^/]+\/imprimer$/
+const ALONE = /^\/admin\/(?:lettres\/[^/]+|cv)\/imprimer$/
 
 const route = useRoute()
 const { session } = useAdminArea()

@@ -65,11 +65,21 @@ describe.each(everyMail)('the “%s” e-mail in %s', (template, language) => {
     }
     expect(text).not.toMatch(/<\w|undefined|\[object/)
   })
+
+  it('tells its kind in the links to the site, and nothing of who receives it', async () => {
+    const { html } = await mailOf(template, { language })
+    const tagged = attributes(html, 'href').filter(link => link.includes('utm_'))
+    expect(tagged.length).toBeGreaterThan(0)
+    for (const link of tagged) {
+      const { search } = new URL(link.replaceAll('&amp;', '&'))
+      expect(search).toBe(`?utm_source=email&utm_medium=email&utm_campaign=application&utm_content=${template}`)
+    }
+  })
 })
 
 describe('the texts of the boards', () => {
   it('are, for the text version, those of the board MailTexte word for word', async () => {
-    const board = readFileSync('docs/mockup/v2/boards/MailTexte.dc.html', 'utf8').replace(/<[^>]+>/g, '').replaceAll('&amp;', '&')
+    const board = readFileSync('docs/mockup/v2/boards/MailTexte.dc.html', 'utf8').split(/<[^>]+>/).join('').replaceAll('&amp;', '&')
     expect(board).toContain((await mailOf('first-contact')).text.replace(typed.objectionToken!, '[jeton]'))
   })
 

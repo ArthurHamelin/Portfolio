@@ -72,6 +72,9 @@ export async function openSides(browser: Browser, entry: Entry): Promise<Sides> 
     return !root || Boolean(root.__vue_app__)
   })
   await sitePage.waitForLoadState('networkidle')
+  // The first frame of the scene starts the endless loop of its button: on a slow machine it comes after the page is
+  // stilled, and the button is then measured while it grows.
+  if (entry.sceneHidden) await sitePage.locator('.path-scene[data-drawn="true"]').waitFor()
   const aligned = entry.pairs.find(({ name }) => name === entry.aligned)
   if (aligned) await align(boardPage.locator(aligned.board).first(), aligned.site(sitePage).first())
   await entry.act?.(sitePage)

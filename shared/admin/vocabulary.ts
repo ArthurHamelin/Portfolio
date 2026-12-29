@@ -48,7 +48,7 @@ export const AUDIT_ACTIONS = [
   'setup.used', 'passkey.added', 'passkey.removed', 'passkey.counter-went-back',
   'password.saved', 'password.removed', 'password.opened', 'password.confirmed', 'password.code-refused',
   'session.opened', 'session.confirmed', 'session.closed', 'session.revoked',
-  'mail.sent', 'contact.exported', 'contact.deleted', 'contact.objected', 'application.deleted', 'letter.drafted', 'data.purged',
+  'mail.sent', 'contact.exported', 'contact.deleted', 'contact.objected', 'application.deleted', 'letter.drafted', 'cv.tailored', 'data.purged',
 ] as const
 
 /** One action of the audit log. */

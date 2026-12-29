@@ -25,7 +25,7 @@ No critical or high finding. Two medium ones, of which one is still open, and si
 
 | # | Severity | What | State |
 |---|---|---|---|
-| 1 | Medium | The credentials and the Terraform state of staging and production are not separated enough in CI | **Open**: the settings are Arthur's to change, or the risk his to accept in writing. The details were given to him outside this public repository |
+| 1 | Medium | The credentials and the Terraform state of staging and production are not separated enough in CI | **Open**, the code is ready (decision 137): the settings are Arthur's to change, or the risk his to accept in writing. The details were given to him outside this public repository |
 | 2 | Medium | Spec 21 asks for an audit of the dependencies in CI, and there was none | Fixed: `pnpm audit` stops the checks and the release on a known high or critical vulnerability of what the site runs on; two transitive packages raised by an override |
 | 3 | Low | The daily cap of e-mails was not strict under two requests at once when only the password was set up (`server/repositories/mails.ts`) | Fixed: both ways to sign in are locked, `holdSignIns` |
 | 4 | Low | Same for the daily cap of the model drafts (`server/repositories/letterDrafts.ts`) | Fixed, same way |

@@ -93,7 +93,12 @@ on; without it the site ships without them. Pull requests and branch pushes buil
 
 - Never commit a secret; the site needs none (no `.env`).
 - Dependabot (`.github/dependabot.yml`) opens weekly pull requests to `dev` for npm packages (minor and patch grouped) and GitHub Actions.
-- **Repository settings (owner):** in Settings → Code security, keep *Secret scanning* and *Push protection* enabled, and turn on *Dependabot alerts*. In Settings → Branches, require the `checks` status check on `dev` and `main`.
+- A vulnerability is reported in private, as [`SECURITY.md`](SECURITY.md) says.
+- **Repository settings (owner), on since 2026-12-28:**
+  - Secret scanning, push protection, Dependabot alerts, private vulnerability reporting and CodeQL (default setup). Dependabot's automatic security pull requests stay off: they would target `main`, not `dev`.
+  - Rulesets on `main` and `dev`: a pull request with the jobs `checks`, `server`, `e2e`, `mockup`, `lighthouse` and `image` green, no deletion, no forced push. Renaming one of these jobs in `checks.yml` blocks every pull request until the rulesets follow.
+  - A `v*` tag can be created, never moved or deleted: a wrong tag means a new version number.
+  - The `staging` environment only accepts `dev`; `production` only accepts `main`, after Arthur's approval.
 
 ## Licence
 

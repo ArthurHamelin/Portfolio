@@ -38,6 +38,25 @@ test('the carousel moves with its buttons and tells its position', async ({ page
   await expect(count).toContainText('4 / 5')
 })
 
+test('the carousel counts every press, even while it still slides', async ({ page }) => {
+  await gotoHydrated(page, '/')
+  const carousel = page.locator('#about').getByRole('group', { name: 'Photos d’Arthur' })
+  const next = carousel.getByRole('button', { name: 'Photo suivante' })
+  const count = carousel.locator('.carousel__count')
+  await next.scrollIntoViewIfNeeded()
+  await next.focus()
+  // The first press hydrates the section (Spec 18): the fast ones come after it.
+  await page.keyboard.press('Enter')
+  await expect(count).toContainText('2 / 5')
+  for (let press = 0; press < 3; press++) {
+    // Long enough for the slide to have begun, too short for it to have ended.
+    await page.waitForTimeout(60)
+    await page.keyboard.press('Enter')
+  }
+  await expect(count).toContainText('5 / 5')
+  await expect(carousel.locator('.carousel__slide').last()).toBeInViewport({ ratio: 0.9 })
+})
+
 test('the DJ card opens its step of the path', async ({ page }) => {
   await gotoHydrated(page, '/')
   const link = page.locator('#about').getByRole('link', { name: 'Voir cette étape dans le parcours' })

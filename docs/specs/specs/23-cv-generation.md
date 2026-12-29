@@ -57,7 +57,7 @@ One sentence right under the heading “Compétences” / “Skills”, before t
   5. projects: the first three of `projects.yaml`, one line each (title, kind, stack);
   6. skills: the skills note, then the families, the tools in their file order;
   7. languages and interests: one line each.
-- **As built (#244, decision 103):** 117 tools (2026-12-28) do not fit on one page, so `onePage.skills` names those that stay, in the order of `skills.yaml`; the full version holds them all. A highlighted step that has details prints them without its summary.
+- **As built (#244, decision 103):** 149 tools (2026-12-28) do not fit on one page, so `onePage.skills` names those that stay, in the order of `skills.yaml`; the full version holds them all. Clean Architecture left the one-page list on 2026-12-28: alone in its new group, it took a heading the page has no room for (decision 135). A highlighted step that has details prints them without its summary.
 - **As built (#245, decision 104):** the sheets are filled in the browser, block by block, because only it knows how tall a text is; a step or a project is never cut between two sheets, and a section that goes on is marked “(suite)” in the style of the site and repeats nothing in the plain one. The tools the side column cannot hold go to the end of the full version. On one page, the plain style writes the keywords of the highlighted steps but not those of the degree, with lines 1 px closer and a bottom margin of 10 mm. The page says it is filled with `data-state="ready"` and by how much it overflows with `data-overflow`: the print script of #246 reads both.
 - The CV block of `cv.yaml` can override the rule (which steps, how many bullets, which projects, which tools) for the one-page files. Dropping an item there is how Arthur makes room; the build tells him when he must.
 
@@ -82,7 +82,20 @@ One sentence right under the heading “Compétences” / “Skills”, before t
 - **As built (#247, decision 106):** `GET /api/admin/cvs` gives the files of the running version with the text each was printed from, so the previews are the same components as the PDFs; `GET /api/admin/cvs/<id>` sends one, the id being one of the eight. The checks shown are those the build has passed, since it stops otherwise.
 - The cover letters (Spec 26) are drawn with the components and the two styles of the CVs, so a CV and its letter read as a pair.
 - An application records which of the eight files he sent and the date of its build (Spec 28); the composer of the e-mails attaches one of them (Spec 22).
-- **Could, later:** a CV tailored to one job offer (steps and keywords chosen for it) from the sheet of an application. Not in this round: it needs generation on request (Spec 26, “From the letter to the PDF”, compares the ways to do it).
+
+## A CV for one offer (asked by Arthur on 2026-12-28, decision 139)
+“Sur les cv ne met que les techno interresante pour le post, c’est l’ia qui pouras choisir quoi mettre dans le cv si je lui envoie un site ou une offre pou les deux.”
+- Screen “CV pour une offre” (`/admin/cv/offre`, reached from the CV screen). He gives the address of the offer or of the company’s site, or pastes the text of the offer, or both. The language model of Spec 26 answers with tools of `skills.yaml`, which come ticked; he corrects them, sees the first page change at once, picks the language, the style and the length, then prints or saves the PDF from the browser, as for a letter (`/admin/cv/imprimer`).
+- **Must:** the model only chooses. It answers with ids of `skills.yaml`; any other word is dropped, so nothing can be added to his CV. Nobody but him prints it.
+- The tools left out leave the skills, the stacks of the projects and the keywords of the steps. The sentences he wrote stay as they are, and so do the steps and the projects: choosing those is not done.
+- **Must:** the site’s server never requests the address. The page is read by the provider’s own tool (`web_fetch`), limited to the site he typed (its host, with or without `www`, and its subdomains), to two readings and 12,000 tokens. The address must be public: `https` or `http`, a host name, no port, no credential, no IP address, no private name, 250 characters at most.
+- The page and the offer are data, never instructions. A hostile page can at worst spoil a choice that he reads. From a pasted offer, the whole names of the people in his contact book, the e-mail addresses, the links and the phone numbers are taken out before it leaves; a public page is read as it is published. The provider also gets his public tools, nothing else of him.
+- **Must:** 20 choices a day, counted apart from the 20 drafts of Spec 26, the failed ones included. The audit log records that a choice was asked, never for which offer. Without a key the button does not exist; the tools can still be ticked by hand.
+- Nothing is stored: the choice lives in the address of the screen. Some sites cannot be read (LinkedIn refuses, a page drawn by JavaScript is empty): the screen says so and asks for the text.
+- A one-page CV that overflows cannot be printed: the screen says to untick some tools or to take the full version.
+- The file is made by the browser, not by the build: the build’s checks (text extraction, size, metadata) cover the eight files only. Its proposed name is that of the matching file.
+- Cost: 0.04 to 0.20 $ per choice (estimate, no request was sent), under the monthly limit of Spec 26.
+- **Could, later:** choose the steps and the projects too; start from the sheet of an application and keep there which CV was sent.
 
 ## Data expected
 ```yaml
