@@ -105,8 +105,8 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
       TF_VAR_image: ${{ needs.preview.outputs.image }}
-      # Set in the "staging" environment with its key; until then the state is in the bucket both shared.
-      STATE_BUCKET: ${{ vars.TERRAFORM_STATE_BUCKET || 'arthurhamelin-tfstate' }}
+      # Set in the "staging" environment with its key (infra/scripts/deploy-key.sh).
+      STATE_BUCKET: ${{ vars.TERRAFORM_STATE_BUCKET }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
