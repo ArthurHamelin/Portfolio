@@ -15,8 +15,8 @@ variable "image" {
 
   # The probes would call these images dead, and Scaleway would refuse the deployment.
   validation {
-    condition     = !can(regex(":(0|1)\\.|:2\\.0\\.0$", var.image))
-    error_message = "This image has no /api/health, which the probes of modules/site ask since the version after 2.0.0. To go back to it, set health_path to \"/\" there first."
+    condition     = !can(regex(":(0|1)\\.", var.image))
+    error_message = "This image has no /api/health, which the probes of modules/site ask since 2.0.0. To go back to it, set health_path to \"/\" there first."
   }
 }
 
