@@ -41,14 +41,3 @@ export function hash(seed: number): number {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453
   return value - Math.floor(value)
 }
-
-/**
- * Moves a value towards a target by at most a step, in both directions.
- * @param value The current value.
- * @param target The value to reach.
- * @param step The largest change allowed.
- * @returns The new value.
- */
-export function approach(value: number, target: number, step: number): number {
-  return value + clamp(target - value, -step, step)
-}
