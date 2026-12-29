@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { addTemplate, defineNuxtModule } from '@nuxt/kit'
 
 /** Where the area names its icons. */
-const AREA_FILES = ['app/pages/admin.vue', 'app/pages/admin/**/*.vue', 'app/components/admin/**/*.vue', 'app/utils/adminMenu.ts']
+const AREA_FILES = ['app/pages/admin.vue', 'app/pages/monitoring.vue', 'app/pages/admin/**/*.vue', 'app/components/admin/**/*.vue', 'app/utils/adminMenu.ts']
 
 /** The fixtures of the browser tests, which name icons too. */
 const FIXTURE_FILES = process.env.E2E_FIXTURES === 'true' ? ['test/fixtures/Admin*.vue'] : []

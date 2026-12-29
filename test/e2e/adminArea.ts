@@ -21,6 +21,7 @@ export const ADMIN_ENVIRONMENT = {
   NUXT_IP_HASH_KEY: 'a-key-of-the-browser-tests',
   NUXT_SUPPRESSION_KEY: 'another-key-of-the-browser-tests',
   NUXT_ADMIN_SETUP_TOKEN: 'setup-token-of-the-browser-tests-long-enough-0000',
+  NUXT_MONITORING_SECRET: 'monitoring-secret-of-the-browser-tests-long-enough',
   NUXT_ADMIN_ORIGIN: 'http://localhost:4173',
   // The e-mails are caught in a folder: nothing leaves.
   NUXT_MAIL_FROM: 'bonjour@site.example',

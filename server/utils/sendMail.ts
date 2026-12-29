@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { createTransport } from 'nodemailer'
+import type { Transporter } from 'nodemailer'
 import { useRuntimeConfig } from 'nuxt/server'
 import { z } from 'zod'
 
@@ -73,20 +74,46 @@ async function catchMail(folder: string, message: OutgoingMail): Promise<string>
 }
 
 /**
- * Gives an e-mail to the mail server of the mailbox, over a connection encrypted from its first byte and whose
+ * Prepares the exchange with the mail server of the mailbox, over a connection encrypted from its first byte and whose
  * certificate is checked: only Mailpit, on this very machine, does without.
- * @param message The e-mail.
- * @returns The id under which it left; it throws `MailNotSent` when the server never took it.
+ * @returns The transport, to close once done.
  */
-async function deliverMail(message: OutgoingMail): Promise<string> {
+function openTransport(): Transporter {
   const { from, host, port, password } = useRuntimeConfig().mail
   // A real mailbox left in the environment of this machine would otherwise win over the values of development.
   if (import.meta.dev && host !== 'localhost') throw new MailNotSent('No e-mail leaves from development')
   const isMailpit = host === 'localhost' && Number(port) === MAILPIT_PORT
-  const transport = createTransport({
+  return createTransport({
     host, port: Number(port), secure: !isMailpit, auth: { user: from, pass: password }, tls: { minVersion: 'TLSv1.2' },
     connectionTimeout: STEP_LENGTH, greetingTimeout: STEP_LENGTH, socketTimeout: STEP_LENGTH, disableFileAccess: true, disableUrlAccess: true,
   })
+}
+
+/**
+ * Signs in to the mailbox and leaves, without sending anything (Spec 21, “Monitoring”).
+ * @returns False when no mailbox is set; it throws the error of the transport when the mailbox cannot be used.
+ */
+export async function checkMailbox(): Promise<boolean> {
+  if (!isMailReady()) return false
+  // The folder of the tests has no server to reach.
+  if (useRuntimeConfig().mail.folder) return true
+  const transport = openTransport()
+  try {
+    await transport.verify()
+    return true
+  }
+  finally {
+    transport.close()
+  }
+}
+
+/**
+ * Gives an e-mail to the mail server of the mailbox.
+ * @param message The e-mail.
+ * @returns The id under which it left; it throws `MailNotSent` when the server never took it.
+ */
+async function deliverMail(message: OutgoingMail): Promise<string> {
+  const transport = openTransport()
   let isLeaving = false
   // nodemailer opens the message once the server has accepted the credentials: before that, nothing can have left.
   transport.use('stream', (mail, done) => {

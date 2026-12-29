@@ -8,6 +8,8 @@ export const runtimeConfig = {
   suppressionKey: 'another-key-of-the-tests',
   adminSetupToken: '',
   purgeSecret: '',
+  monitoringSecret: '',
+  umamiHost: '',
   adminOrigin: 'https://site.example',
   session: { name: '__Host-session', maxAge: 43_200, cookie: { sameSite: 'strict', httpOnly: true, secure: true, path: '/' } },
   mail: { from: 'bonjour@site.example', folder: '', host: '', port: 465, password: '' },

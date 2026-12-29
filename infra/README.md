@@ -145,6 +145,7 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 | `NUXT_APP_SECRET` | drawn by Terraform | raise its number in `environments/production/main.tf`; every session ends, and the password with its codes must be set up again |
 | `NUXT_IP_HASH_KEY` | drawn by Terraform | same; the hashes of the audit log no longer match the new ones |
 | `NUXT_PURGE_SECRET` | drawn by Terraform | same; the nightly purge receives the new one in the same run |
+| `NUXT_MONITORING_SECRET` | drawn by Terraform | same; type the new one on `/monitoring` and in the monitoring tool, if there is one |
 | `NUXT_SUPPRESSION_KEY` | drawn by Terraform | **never**: without it the addresses that objected are no longer recognised. Keep a copy outside Scaleway |
 | `NUXT_DATABASE_URL` | IAM key of the site | `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
 | key of the migrations | IAM key, in the state only | the same with `"migrations"` |
@@ -155,6 +156,8 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 **First draft of a letter.** Without `NUXT_ANTHROPIC_API_KEY` its button is absent. In the Claude Console, make a workspace for it alone, with a monthly spend limit of 10 $ (Arthur's choice), then a key in that workspace. Removing the key from `PRIVATE_AREA_SECRETS` turns the feature off.
 
 **Nightly purge.** A timer of the container calls `POST /api/internal/purge` at 04:17, Paris time: it deletes the contacts three years after their last exchange, the applications three years after their last change, the entries of the audit log after twelve months, and the expired sessions (Spec 21). A run that deletes someone shows on the security screen, by numbers only; every run is in `audit_log` (`action = 'data.purged'`) and in the logs of the container (`[purge]`). A run that fails is made up for by the next one. The dashboard warns when no run succeeded for two days. By hand, without leaving the secret in the history: `read -rs SECRET; printf 'Authorization: Bearer %s' "$SECRET" | curl -X POST -H @- https://arthurhamelin.fr/api/internal/purge`.
+
+**Monitoring.** `https://arthurhamelin.fr/monitoring` says whether the database, the mailbox, Anthropic and Umami answer. Its secret is `NUXT_MONITORING_SECRET`: read it once in the Scaleway console (Secret Manager, `/portfolio-production`), then let Safari keep it. A monitoring tool calls `/api/monitoring` with the header `Authorization: Bearer <secret>`: 200 when all is well, 503 otherwise. That call leaves the database asleep; do not add `?database=true` to a call that repeats, it would be billed all month (Spec 21, “Monitoring”).
 
 **Restoring a backup.** Scaleway backs the database up every day and keeps seven days ([its documentation](https://www.scaleway.com/en/docs/serverless-sql-databases/how-to/manage-backups/)). A backup brings back what was deleted after it: people who objected, a passkey taken away, a setup token already used. All of it must go again **before the site reaches the restored database**. Work in an empty folder on an encrypted disk (the files hold ids, hashes and the audit log, no e-mail address), with the address of the migrations: `URL=$(terraform output -raw migration_url)`.
 

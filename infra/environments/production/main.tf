@@ -14,9 +14,10 @@ module "secrets" {
 
   path = "/portfolio-production"
   generated = {
-    NUXT_APP_SECRET   = 1
-    NUXT_IP_HASH_KEY  = 1
-    NUXT_PURGE_SECRET = 1
+    NUXT_APP_SECRET        = 1
+    NUXT_IP_HASH_KEY       = 1
+    NUXT_MONITORING_SECRET = 1
+    NUXT_PURGE_SECRET      = 1
   }
   provided = merge(
     {
