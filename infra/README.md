@@ -63,7 +63,7 @@ security add-generic-password -U -s portfolio-scaleway -a secret_key -w
 security add-generic-password -U -s portfolio-scaleway -a project_id -w
 ```
 
-Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `SCW_DEFAULT_PROJECT_ID` and `TF_VAR_project_id`, so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
+Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `TF_VAR_project_id` (the project of production), so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
 
 ## Deployment keys
 
@@ -99,13 +99,24 @@ infra/scripts/deploy-key.sh staging      # or production
 
 The key in the Keychain must then be one of Arthur's own user, owner of the organization: a key of an application cannot make projects and accounts. Give it a short expiry.
 
-Then deploy, and delete the former key in the console once that worked.
+Then deploy, and delete the former key in the console once that worked. The Scaleway organization limits a key to one year: the first two end on 2027-12-29, and a deployment fails after that until this is done again.
 
 ## Staging
 
 `staging.arthurhamelin.fr` runs a preview image: content placeholders allowed, every page noindex (built with `SITE_INDEXABLE=false`). Every push to `dev` deploys it: `.github/workflows/preview.yml` builds and pushes `ghcr.io/arthurhamelin/portfolio:preview-<commit>` (12 characters), then applies `environments/staging` with it, one run at a time. A `preview-*` tag publishes the image of any other commit without deploying it.
 
-By hand, from the repository root: `source infra/scripts/scw-env.sh`, then `cd infra/environments/staging && terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>`.
+By hand, from the repository root, with Arthur's own key turned to the project of staging and its bucket:
+
+```sh
+source infra/scripts/scw-env.sh
+cd infra/environments/access && terraform init
+export TF_VAR_project_id=$(terraform output -json deployers | jq -r .staging.project_id)
+export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY@$TF_VAR_project_id"
+cd ../staging && terraform init -reconfigure
+terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>
+```
+
+Close that terminal afterwards: the other configurations need the project of production.
 
 The GHCR package must stay public: Serverless Containers only pull from public external registries.
 
