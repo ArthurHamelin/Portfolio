@@ -4,7 +4,7 @@ import { useRuntimeConfig } from 'nuxt/server'
 import { SERVICES } from '../../shared/monitoring'
 import type { HealthReport, Service, ServiceHealth } from '../../shared/monitoring'
 import { useDatabase } from './database'
-import { checkModelKey } from './languageModel'
+import { probeModelKey } from './modelKey'
 import { checkMailbox } from './sendMail'
 
 /** The time a service has to answer, in milliseconds: a database asleep takes a few seconds to wake up. */
@@ -20,6 +20,18 @@ const REPORT_LENGTH = 10_000
 async function checkDatabase(): Promise<boolean> {
   if (!useRuntimeConfig().databaseUrl) return false
   await useDatabase().execute(sql`select 1`)
+  return true
+}
+
+/**
+ * Asks Anthropic whether the key of the language model is accepted, which costs nothing.
+ * @returns False when no key is set.
+ */
+async function checkModel(): Promise<boolean> {
+  const { apiKey } = useRuntimeConfig().anthropic
+  if (!apiKey) return false
+  const answer = await probeModelKey(apiKey)
+  if (answer !== 'accepted') throw Object.assign(new Error('No use of the model'), { code: answer.toUpperCase() })
   return true
 }
 
@@ -40,7 +52,7 @@ async function checkAnalytics(): Promise<boolean> {
 const CHECKS: Record<Service, () => Promise<boolean>> = {
   database: checkDatabase,
   mail: checkMailbox,
-  model: checkModelKey,
+  model: checkModel,
   analytics: checkAnalytics,
 }
 

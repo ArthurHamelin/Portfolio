@@ -79,8 +79,9 @@ export default defineNuxtConfig({
     // Without either, nothing is sent.
     mail: { from: '', folder: '', host: '', port: 465, password: '' },
     // The provider of the first draft of a letter (Spec 26): NUXT_ANTHROPIC_API_KEY, a secret without which the feature is not
-    // there, and NUXT_ANTHROPIC_MODEL to change the model.
-    anthropic: { apiKey: '', model: 'claude-opus-5-6' },
+    // there, and NUXT_ANTHROPIC_MODEL to change the model. The provider is asked whether the key still holds; only the
+    // browser tests, whose key is made up, switch that off (NUXT_ANTHROPIC_IS_KEY_CHECKED).
+    anthropic: { apiKey: '', model: 'claude-opus-5-6', isKeyChecked: true },
     // The sealed cookie of the session (Spec 21); its limits are read from the database (server/utils/session.ts).
     session: { name: '__Host-session', maxAge: 12 * 60 * 60, cookie: { sameSite: 'strict', httpOnly: true, secure: true, path: '/' } },
     // Whether the sharing images exist (Spec 15): a preview build may lack them, the production guard requires them.

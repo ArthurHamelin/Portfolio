@@ -351,3 +351,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await check('letters-empty')
   })
 }
+
+test('a refused key takes the first draft away, and says why', async ({ page }) => {
+  await page.route(/\/api\/admin\/letters\/[^/]+$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(), modelKey: 'refused', drafting: null } })
+  })
+  await enter(page, LETTER)
+  await expect(page.getByRole('alert')).toContainText('L’IA est coupée')
+  await expect(page.getByRole('button', { name: 'Proposer un premier jet' })).toHaveCount(0)
+  await expect(page.getByLabel('Motivation')).toBeEditable()
+})

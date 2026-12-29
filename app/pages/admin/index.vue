@@ -58,6 +58,10 @@ defineShortcuts({ c: create })
       </div>
     </template>
     <template v-if="dashboard">
+      <AdminMessage
+        v-if="dashboard.isModelKeyRefused"
+        :text="t('admin.modelKey.refused')"
+      />
       <AdminFirst
         v-if="first"
         :title="first.title"

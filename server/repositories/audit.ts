@@ -52,3 +52,10 @@ export async function deleteOldEntries(transaction: Transaction, now: Date): Pro
 export async function countObjections(): Promise<number> {
   return useDatabase().$count(suppressions)
 }
+
+/**
+ * Tells whether the refusal of a key of the language model was already told.
+ * @param target The key, as the log names it.
+ * @returns False the first time.
+ */
+export const isKeyReported = async (target: string): Promise<boolean> => await useDatabase().$count(auditLog, and(eq(auditLog.action, 'model-key.checked'), eq(auditLog.target, target))) > 0

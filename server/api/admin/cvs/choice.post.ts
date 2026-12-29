@@ -7,6 +7,7 @@ import { readPeople, reserveDraft } from '../../../repositories/letterDrafts'
 import { auditEntry } from '../../../utils/audit'
 import { askTools } from '../../../utils/cvTools'
 import { defineAdminHandler } from '../../../utils/defineAdminHandler'
+import { readModelKeyState } from '../../../utils/modelKey'
 
 /**
  * Makes a refusal the screen can explain.
@@ -21,10 +22,12 @@ const refused = (status: number, refusal: ChoiceRefusal) => createError({ status
 export default defineAdminHandler({ body: cvChoice }, async (event, { body }) => {
   const { anthropic } = useRuntimeConfig()
   if (!anthropic.apiKey) throw createError({ status: 404, message: 'Not found' })
+  // Before a choice of the day is spent.
+  if (await readModelKeyState() === 'refused') throw refused(502, 'key')
   const people = body.offer ? await readPeople() : []
   if (!await reserveDraft(auditEntry(event, 'cv.tailored'), DAILY_CHOICE_CAP)) throw refused(409, 'cap')
   const choice = await askTools({ ...body, people }, siteContent.skills.skills, anthropic)
-  if (!choice) throw refused(502, 'failed')
+  if (!choice) throw refused(502, await readModelKeyState() === 'refused' ? 'key' : 'failed')
   // Without the page nor an offer, the model could only guess from the address.
   if (choice.isPageRead === false && !body.offer) throw refused(422, 'page')
   if (!choice.tools.length) throw refused(422, 'nothing')

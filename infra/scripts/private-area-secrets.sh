@@ -42,6 +42,21 @@ if [ -z "$NUXT_MAIL_PASSWORD" ]; then
 fi
 [ -n "$NUXT_ANTHROPIC_API_KEY" ] || echo "No anthropic_api_key in the Keychain: the drafts by the model stay off." >&2
 
+if [ -n "$NUXT_ANTHROPIC_API_KEY" ]; then
+  # The list of models costs nothing. The key goes through the standard input, where `ps` does not show it.
+  answer="$(printf 'header = "x-api-key: %s"\n' "$NUXT_ANTHROPIC_API_KEY" | curl -sS -K - -o /dev/null -w '%{http_code}' --max-time 15 \
+    -H 'anthropic-version: 2026-10-21' 'https://api.anthropic.com/v1/models?limit=1' || true)"
+  case "$answer" in
+    200) echo "Anthropic accepts the key of the model." ;;
+    401 | 403)
+      echo "Anthropic refuses the key of the model ($answer): it is not sent, and the drafts by the model stay off." >&2
+      echo "Store a valid one, then run this script again: security add-generic-password -U -s portfolio-private-area -a anthropic_api_key -w" >&2
+      unset NUXT_ANTHROPIC_API_KEY
+      ;;
+    *) echo "The key of the model could not be checked (answer: ${answer:-none}): it is sent as it is." >&2 ;;
+  esac
+fi
+
 # The names are the ones `private_area_secrets` accepts; JSON.stringify escapes whatever a password holds.
 node -e '
   const names = ["NUXT_ADMIN_SETUP_TOKEN", "NUXT_ANTHROPIC_API_KEY", "NUXT_MAIL_PASSWORD"]

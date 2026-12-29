@@ -17,8 +17,8 @@ import { useAreaDatabase } from './signedIn'
 
 useAreaDatabase()
 
-const checkModelKey = vi.hoisted(() => vi.fn<() => Promise<boolean>>())
-vi.mock('../../server/utils/languageModel', () => ({ checkModelKey }))
+const probeModelKey = vi.hoisted(() => vi.fn<() => Promise<'accepted' | 'refused' | 'unreachable'>>())
+vi.mock('../../server/utils/modelKey', () => ({ probeModelKey }))
 
 /** The time given to the services, which lasts until a test ends it. */
 const patience = vi.hoisted(() => vi.fn<() => Promise<void>>())
@@ -55,7 +55,8 @@ beforeEach(() => {
   counterStatus = 200
   mailServer.answers = {}
   mailServer.lines.length = 0
-  checkModelKey.mockReset().mockResolvedValue(true)
+  probeModelKey.mockReset().mockResolvedValue('accepted')
+  runtimeConfig.anthropic.apiKey = randomUUID()
   runtimeConfig.monitoringSecret = SECRET
   runtimeConfig.umamiHost = `http://localhost:${(counter.address() as AddressInfo).port}`
   runtimeConfig.mail = { from: 'bonjour@site.example', folder: '', host: 'localhost', port: mailServer.port, password: randomUUID() }
@@ -88,15 +89,15 @@ describe('the report', () => {
 
   it('names what failed by its code alone, and still checks the others', async () => {
     mailServer.answers = { AUTH: '535 bonjour@site.example is unknown' }
-    checkModelKey.mockRejectedValue(Object.assign(new Error('invalid x-api-key'), { status: 401 }))
+    probeModelKey.mockResolvedValue('refused')
     counterStatus = 502
     const answer = await ask()
     expect(answer.body.isHealthy).toBe(false)
     expect(find(answer, 'database')).toMatchObject({ state: 'ok', reason: null })
     expect(find(answer, 'mail')).toMatchObject({ state: 'failed', reason: 'EAUTH 535' })
-    expect(find(answer, 'model')).toMatchObject({ state: 'failed', reason: '401' })
+    expect(find(answer, 'model')).toMatchObject({ state: 'failed', reason: 'REFUSED' })
     expect(find(answer, 'analytics')).toMatchObject({ state: 'failed', reason: '502' })
-    expect(JSON.stringify(answer.body)).not.toMatch(/bonjour@|api-key/)
+    expect(JSON.stringify(answer.body)).not.toMatch(/bonjour@/)
   })
 
   it('says that the database is down, without its address', async () => {
@@ -110,7 +111,7 @@ describe('the report', () => {
   it('does not count as down what was never set', async () => {
     runtimeConfig.mail.password = ''
     runtimeConfig.umamiHost = ''
-    checkModelKey.mockResolvedValue(false)
+    runtimeConfig.anthropic.apiKey = ''
     const answer = await ask()
     expect(answer.body.isHealthy).toBe(true)
     for (const service of ['mail', 'model', 'analytics'] as const) expect(find(answer, service)).toEqual({ service, state: 'off', milliseconds: null, reason: null })
@@ -126,7 +127,7 @@ describe('the report', () => {
   })
 
   it('gives up on a service that does not answer', async () => {
-    checkModelKey.mockReturnValue(new Promise(() => {}))
+    probeModelKey.mockReturnValue(new Promise(() => {}))
     patience.mockImplementation(() => new Promise(resolve => setTimeout(resolve, 500)))
     const answer = await ask()
     expect(find(answer, 'model')).toMatchObject({ state: 'failed', reason: 'TIMEOUT' })
@@ -138,14 +139,14 @@ describe('the report', () => {
     expect((await ask()).body).toBe(first.body)
     clock += 11_000
     expect((await ask()).body).not.toBe(first.body)
-    expect(checkModelKey).toHaveBeenCalledTimes(2)
+    expect(probeModelKey).toHaveBeenCalledTimes(2)
   })
 })
 
 describe('the secret', () => {
   it('is asked for', async () => {
     for (const wrong of ['', SECRET, 'Bearer ', `Bearer ${SECRET}x`]) expect((await ask(wrong)).status).toBe(401)
-    expect(checkModelKey).not.toHaveBeenCalled()
+    expect(probeModelKey).not.toHaveBeenCalled()
   })
 
   it('must be set, and long enough', async () => {

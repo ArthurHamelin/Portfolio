@@ -40,7 +40,7 @@ beforeEach(async () => {
   browser = await openBrowser()
   runtimeConfig.anthropic.apiKey = 'a-key'
   provider.mockReset().mockImplementation(() => reply(['nuxt', 'typescript']))
-  vi.stubGlobal('fetch', async (address: string | URL, options: RequestInit) => provider(JSON.parse(options.body as string), String(address)))
+  vi.stubGlobal('fetch', async (address: string | URL, options: RequestInit) => String(address).includes('/v1/models') ? Response.json({ data: [] }) : provider(JSON.parse(options.body as string), String(address)))
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 afterEach(() => {

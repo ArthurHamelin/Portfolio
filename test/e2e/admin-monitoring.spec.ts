@@ -15,7 +15,7 @@ const REPORT: HealthReport = {
   services: [
     { service: 'database', state: 'ok', milliseconds: 1240, reason: null },
     { service: 'mail', state: 'ok', milliseconds: 180, reason: null },
-    { service: 'model', state: 'failed', milliseconds: 210, reason: '401' },
+    { service: 'model', state: 'failed', milliseconds: 210, reason: 'REFUSED' },
     { service: 'analytics', state: 'off', milliseconds: null, reason: null },
   ],
 }
@@ -66,7 +66,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await page.getByLabel('Secret de monitoring').fill(SECRET)
           await page.getByRole('button', { name: 'Vérifier les services' }).click()
           await expect(page.getByRole('status').filter({ hasText: 'Un service ne répond pas.' })).toBeVisible()
-          await expect(page.getByRole('listitem').filter({ hasText: 'IA (Anthropic)' })).toContainText('Code 401')
+          await expect(page.getByRole('listitem').filter({ hasText: 'IA (Anthropic)' })).toContainText('Code REFUSED')
         }
         else await expect(page.getByLabel('Secret de monitoring')).toBeVisible()
         const { violations: found } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
