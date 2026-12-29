@@ -251,8 +251,17 @@
         },
         "data": {
           "purged": "Suppression automatique"
+        },
+        "cv": {
+          "tailored": "Choix des technos d’un CV par l’IA"
+        },
+        "model-key": {
+          "checked": "Clé de l’IA"
         }
       }
+    },
+    "modelKey": {
+      "refused": "L’IA est coupée : Anthropic refuse sa clé, révoquée ou désactivée peut-être. Crée une nouvelle clé de production dans la Console Claude, puis remets le site en ligne avec elle. Le reste de l’espace marche normalement."
     },
     "quickAdd": {
       "title": "Ajout rapide",
@@ -794,6 +803,52 @@
       "styles": {
         "site": "Style du site",
         "ats": "Sobre, pour les logiciels de tri"
+      },
+      "offer": {
+        "open": "Adapter à une offre",
+        "title": "CV pour une offre",
+        "lead": "L’IA choisit parmi tes technos celles qui comptent pour le poste. Tu corriges, puis tu enregistres le PDF.",
+        "styles": {
+          "site": "Style du site",
+          "ats": "Sobre"
+        },
+        "ask": {
+          "title": "L’offre ou le site",
+          "page": "Adresse de l’offre ou du site de l’entreprise",
+          "pageHint": "Certains sites refusent d’être lus (LinkedIn par exemple) : colle alors le texte.",
+          "offer": "Texte de l’offre",
+          "action": "Choisir les technos",
+          "today": "{count} choix sur {cap} aujourd’hui",
+          "waiting": "L’IA lit l’offre : cela peut prendre une minute.",
+          "done": "Aucune techno choisie. | {count} techno choisie, à relire ci-dessous. | {count} technos choisies, à relire ci-dessous.",
+          "pageMissing": "La page n’a pas pu être lue : le choix vient du texte de l’offre seul.",
+          "note": "L’IA ne choisit que dans la liste de ton site. Elle reçoit le texte sans les noms complets de tes contacts, ni e-mail, lien ou téléphone, et lit la page elle-même, telle qu’elle est publiée. Rien n’est gardé ici. Compte de 0,04 à 0,20 $ par choix (estimation).",
+          "off": "L’IA n’est pas branchée sur cette version : coche toi-même les technos à garder."
+        },
+        "refusal": {
+          "cap": "Tes 20 choix du jour sont utilisés. Coche les technos toi-même, ou reviens demain.",
+          "page": "Cette page n’a pas pu être lue. Colle le texte de l’offre à la place.",
+          "nothing": "Rien sur un poste ou une entreprise n’a été trouvé. Colle le texte de l’offre.",
+          "key": "Anthropic refuse la clé de l’IA : elle a peut-être été révoquée. Coche les technos toi-même en attendant une nouvelle clé.",
+          "failed": "Aucune réponse de l’IA. Tes technos n’ont pas changé : réessaie, ou coche-les toi-même.",
+          "address": "Cette adresse ne va pas : il faut celle d’une page publique, 250 caractères au plus.",
+          "empty": "Donne une adresse, le texte de l’offre, ou les deux."
+        },
+        "tools": {
+          "title": "Technos du CV",
+          "kept": "aucune sur {total} | {count} sur {total} | {count} sur {total}"
+        },
+        "result": {
+          "title": "Ton CV",
+          "action": "Imprimer ou enregistrer en PDF",
+          "overflow": "Le CV dépasse d’une page : retire des technos, ou choisis la version complète.",
+          "none": "Garde au moins une techno.",
+          "note": "La première page, telle qu’elle sera imprimée. Les technos retirées quittent aussi les projets et les mots-clés des étapes."
+        },
+        "printing": {
+          "back": "Revenir au choix",
+          "hint": "Dans la fenêtre d’impression, choisis « Enregistrer au format PDF », sans marges ni en-têtes."
+        }
       }
     },
     "dashboard": {
@@ -1099,6 +1154,7 @@
         "refusal": {
           "cap": "Tes 20 brouillons du jour sont utilisés. Les suivants reviennent demain.",
           "stale": "Cette lettre a changé ailleurs. Ferme cette fenêtre et recharge la page.",
+          "key": "Anthropic refuse la clé de l’IA : elle a peut-être été révoquée. Ta lettre n’a pas changé : écris-la toi-même en attendant une nouvelle clé.",
           "failed": "Aucun brouillon reçu. Ta lettre n’a pas changé : réessaie, ou écris-la toi-même."
         }
       },

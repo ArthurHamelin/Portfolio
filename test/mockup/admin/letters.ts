@@ -78,6 +78,7 @@ const OPENED = {
     en: { name: 'Arthur Hamelin', role: 'IT project manager', city: 'Nantes', email: content.contact.email },
   },
   facts: { fr: FACTS, en: FACTS },
+  modelKey: 'ready',
   drafting: {
     offer: 'Entreprise A recherche un chef de projet IT pour son équipe de six personnes à Nantes. Vous pilotez des projets d’applications web, du recueil des besoins à la mise en production, et vous coordonnez les développeurs et les métiers. Poste à pourvoir au printemps.',
     today: 3,

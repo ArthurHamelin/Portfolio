@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createError, defineEventHandler, getRequestHeader, useRuntimeConfig } from 'nuxt/server'
+import { alertRefusedModelKey } from '../../utils/alerts'
 import { withoutDetails } from '../../utils/areaErrors'
 import { isAreaOpen } from '../../utils/areaRequest'
 import { purge } from '../../utils/purge'
@@ -24,5 +25,7 @@ export default defineEventHandler(event => withoutDetails(async () => {
   const report = await purge(new Date())
   // Counts only: the one trace of a run when nothing is read on the security screen.
   console.info('[purge]', JSON.stringify(report))
+  // The only thing that runs every night: the key of the model is looked at here too (Spec 26).
+  await alertRefusedModelKey()
   return report
 }))

@@ -16,8 +16,11 @@ if SCW_ACCESS_KEY="$(_scw_item access_key)" && SCW_SECRET_KEY="$(_scw_item secre
   export SCW_ACCESS_KEY SCW_SECRET_KEY
   # The S3 backend of the Terraform state reads the same key under the AWS names.
   export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$SCW_SECRET_KEY"
-  if SCW_DEFAULT_PROJECT_ID="$(_scw_item project_id)"; then
-    export SCW_DEFAULT_PROJECT_ID TF_VAR_project_id="$SCW_DEFAULT_PROJECT_ID"
+  # Only as a Terraform variable: the provider puts SCW_DEFAULT_PROJECT_ID before the project a configuration names, so
+  # staging, which has its own, would be written in the project of production.
+  unset SCW_DEFAULT_PROJECT_ID
+  if TF_VAR_project_id="$(_scw_item project_id)"; then
+    export TF_VAR_project_id
   fi
   echo "Scaleway key loaded from the Keychain (${SCW_ACCESS_KEY:0:7}…)."
 else

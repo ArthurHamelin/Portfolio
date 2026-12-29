@@ -45,6 +45,9 @@ test('the carousel counts every press, even while it still slides', async ({ pag
   const count = carousel.locator('.carousel__count')
   await next.scrollIntoViewIfNeeded()
   await next.focus()
+  // In WebKit it is the focus that scrolls the page, a moment later, and a press before then cancels it: the strip
+  // would slide out of sight.
+  await expect(next).toBeInViewport()
   // The first press hydrates the section (Spec 18): the fast ones come after it.
   await page.keyboard.press('Enter')
   await expect(count).toContainText('2 / 5')

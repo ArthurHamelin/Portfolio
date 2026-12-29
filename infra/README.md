@@ -63,7 +63,7 @@ security add-generic-password -U -s portfolio-scaleway -a secret_key -w
 security add-generic-password -U -s portfolio-scaleway -a project_id -w
 ```
 
-Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `SCW_DEFAULT_PROJECT_ID` and `TF_VAR_project_id`, so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
+Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `TF_VAR_project_id` (the project of production), so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
 
 ## Deployment keys
 
@@ -82,10 +82,10 @@ Both environments use the same names, and nothing of the cloud is set on the rep
 
 | Name | Kind | Environment |
 | --- | --- | --- |
-| `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID` | secrets | both |
+| `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID`, `SCW_ORGANIZATION_ID` | secrets | both |
 | `TERRAFORM_STATE_BUCKET` | variable | both (read by staging) |
 | `PRODUCTION_IMAGE`, `ENABLE_PRIVATE_AREA` | variables | `production` |
-| `PRIVATE_AREA_SECRETS` | secret | `production` |
+| `NUXT_MAIL_PASSWORD`, `NUXT_ANTHROPIC_API_KEY`, `NUXT_ADMIN_SETUP_TOKEN` | secrets | `production`: staging has no private area |
 
 `UMAMI_WEBSITE_ID` stays a variable of the repository: it is public, and a preview is built without Umami.
 
@@ -97,13 +97,26 @@ terraform -chdir=infra/environments/access init && terraform -chdir=infra/enviro
 infra/scripts/deploy-key.sh staging      # or production
 ```
 
-Then deploy, and delete the former key in the console once that worked.
+The key in the Keychain must then be one of Arthur's own user, owner of the organization: a key of an application cannot make projects and accounts. Give it a short expiry.
+
+Then deploy, and delete the former key in the console once that worked. The Scaleway organization limits a key to one year: the first two end on 2027-12-29, and a deployment fails after that until this is done again.
 
 ## Staging
 
 `staging.arthurhamelin.fr` runs a preview image: content placeholders allowed, every page noindex (built with `SITE_INDEXABLE=false`). Every push to `dev` deploys it: `.github/workflows/preview.yml` builds and pushes `ghcr.io/arthurhamelin/portfolio:preview-<commit>` (12 characters), then applies `environments/staging` with it, one run at a time. A `preview-*` tag publishes the image of any other commit without deploying it.
 
-By hand, from the repository root: `source infra/scripts/scw-env.sh`, then `cd infra/environments/staging && terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>`.
+By hand, from the repository root, with Arthur's own key turned to the project of staging and its bucket:
+
+```sh
+source infra/scripts/scw-env.sh
+cd infra/environments/access && terraform init
+export TF_VAR_project_id=$(terraform output -json deployers | jq -r .staging.project_id)
+export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY@$TF_VAR_project_id"
+cd ../staging && terraform init -reconfigure
+terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>
+```
+
+Close that terminal afterwards: the other configurations need the project of production.
 
 The GHCR package must stay public: Serverless Containers only pull from public external registries.
 
@@ -132,9 +145,9 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 
 **First sign-in, or every passkey lost:**
 
-1. On the Mac, once: store the password of the mailbox, and the key of the Claude Console if it is used, in the Keychain (the two commands are at the top of `infra/scripts/private-area-secrets.sh`). Then `infra/scripts/private-area-secrets.sh with-token` draws a setup token, copies it, and writes it with the two others in the secret `PRIVATE_AREA_SECRETS` of the GitHub environment `production`, which no pull request can read.
+1. On the Mac, once: store the password of the mailbox, and the key of the Claude Console if it is used, in the Keychain (the two commands are at the top of `infra/scripts/private-area-secrets.sh`). Then `infra/scripts/private-area-secrets.sh with-token` draws a setup token, copies it, and writes the three as secrets of the GitHub environment `production`, one each, under the name of their environment variable. No pull request can read them.
 2. Run the workflow on `main` and approve it, then open `/admin/setup`, paste the token and register the passkey (or, there too, a password with its six-digit codes). Keep the page open or the token at hand: it is written nowhere else, and running step 1 again draws another one.
-3. `infra/scripts/private-area-secrets.sh without-token`, then run the workflow again: the page answers 404 from then on.
+3. `infra/scripts/private-area-secrets.sh without-token` deletes the token from GitHub. Then run the workflow again: the page answers 404 from then on.
 
 **Secrets**, all in Secret Manager under `/portfolio-production`, and in the Terraform state, whose bucket is private:
 
@@ -147,10 +160,10 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 | `NUXT_DATABASE_URL` | IAM key of the site | `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
 | key of the migrations | IAM key, in the state only | the same with `"migrations"` |
 | `NUXT_ADMIN_SETUP_TOKEN` | Arthur, for one passkey | see above; absent the rest of the time |
-| `NUXT_ANTHROPIC_API_KEY` | Arthur, optional: the first draft of a letter (Spec 26) | a new key in the Claude Console, in the same `PRIVATE_AREA_SECRETS`, then delete the old one |
-| `NUXT_MAIL_PASSWORD` | Arthur: the password of the mailbox `bonjour@` at OVHcloud (Spec 22) | change it in the OVHcloud console, then in `PRIVATE_AREA_SECRETS`, and run the workflow; between the two no e-mail leaves |
+| `NUXT_ANTHROPIC_API_KEY` | Arthur, optional: the first draft of a letter (Spec 26) | a new key in the Claude Console, in the Keychain, then `infra/scripts/private-area-secrets.sh without-token` and the workflow, then delete the old one |
+| `NUXT_MAIL_PASSWORD` | Arthur: the password of the mailbox `bonjour@` at OVHcloud (Spec 22) | change it in the OVHcloud console, then in the Keychain, run `infra/scripts/private-area-secrets.sh without-token` and the workflow; between the two no e-mail leaves |
 
-**First draft of a letter.** Without `NUXT_ANTHROPIC_API_KEY` its button is absent. In the Claude Console, make a workspace for it alone, with a monthly spend limit of 10 $ (Arthur's choice), then a key in that workspace. Removing the key from `PRIVATE_AREA_SECRETS` turns the feature off.
+**First draft of a letter.** Without `NUXT_ANTHROPIC_API_KEY` its button is absent. In the Claude Console, make a workspace for it alone, with a monthly spend limit of 10 $ (Arthur's choice), then a key in that workspace. Staging has no private area, so it needs no key. The script of the Keychain asks Anthropic whether the key holds before it sends it, and the site asks again when it runs: a refused key switches the drafts off, and the dashboard and an e-mail say so (Spec 26). `gh secret delete NUXT_ANTHROPIC_API_KEY --env production`, then the workflow, turns the feature off; delete it from the Keychain too, or the script would write it again.
 
 **Nightly purge.** A timer of the container calls `POST /api/internal/purge` at 04:17, Paris time: it deletes the contacts three years after their last exchange, the applications three years after their last change, the entries of the audit log after twelve months, and the expired sessions (Spec 21). A run that deletes someone shows on the security screen, by numbers only; every run is in `audit_log` (`action = 'data.purged'`) and in the logs of the container (`[purge]`). A run that fails is made up for by the next one. The dashboard warns when no run succeeded for two days. By hand, without leaving the secret in the history: `read -rs SECRET; printf 'Authorization: Bearer %s' "$SECRET" | curl -X POST -H @- https://arthurhamelin.fr/api/internal/purge`.
 

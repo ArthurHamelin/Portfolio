@@ -46,6 +46,12 @@ skills:
     label: "GraphQL"
     blurb: { fr: "Dans un projet personnel, une API où le client demande exactement ce dont il a besoin.", en: "In a personal project, an API where the client asks for exactly what it needs." }
     icon: graphql
+  - id: cypher
+    category: languages
+    label: "Cypher"
+    # Arthur, 2026-12-29: "Met Cypher, le langage de Graph aussi".
+    blurb: { fr: "Le langage des graphes, pour interroger une base Neo4j.", en: "The language of graphs, to query a Neo4j database." }
+    icon: cypher
   - id: html
     category: languages
     label: "HTML"
@@ -164,7 +170,7 @@ skills:
   - id: nextjs
     category: frameworks
     label: "Next.js"
-    blurb: { fr: "Le framework React du rendu côté serveur.", en: "The React framework for server-side rendering." }
+    blurb: { fr: "Le framework React du rendu côté serveur, chez Enedis et dans mes projets perso.", en: "The React framework for server-side rendering, at Enedis and in my personal projects." }
     icon: nextjs
   - id: stimulus
     category: frameworks
@@ -252,6 +258,17 @@ skills:
     label: "SQLCipher"
     blurb: { fr: "SQLite, avec un fichier de base entièrement chiffré.", en: "SQLite, with a fully encrypted database file." }
     icon: sqlcipher
+  - id: prisma
+    category: databases
+    label: "Prisma"
+    # Arthur, 2026-12-29: "Rajoute prisma et nexjs : Enedis et perso".
+    blurb: { fr: "L’ORM qui relie TypeScript à la base de données, chez Enedis et dans mes projets perso.", en: "The ORM that links TypeScript to the database, at Enedis and in my personal projects." }
+    icon: prisma
+  - id: lucid
+    category: databases
+    label: "Lucid"
+    blurb: { fr: "L’ORM d’AdonisJS, pour les bases de données SQL.", en: "The ORM of AdonisJS, for SQL databases." }
+    icon: lucid-orm
   - id: supabase
     category: databases
     label: "Supabase"
@@ -566,6 +583,12 @@ skills:
     blurb: { fr: "Les tests unitaires de ce site.", en: "The unit tests of this site." }
     icon: vitest
     projects: [portfolio]
+  - id: japa
+    category: quality
+    label: "Japa"
+    # Arthur wrote "jamais.dev", 2026-12-29, and confirmed it is japa.dev.
+    blurb: { fr: "Le framework de tests de Node.js, celui d’AdonisJS.", en: "The testing framework for Node.js, the one of AdonisJS." }
+    icon: japa
   - id: phpunit
     category: quality
     label: "PHPUnit"
@@ -577,6 +600,12 @@ skills:
     label: "SonarQube"
     blurb: { fr: "Pour suivre la qualité du code de mes projets, à chaque version.", en: "For tracking the code quality of my projects, at every version." }
     icon: sonarqube
+  - id: lighthouse
+    category: quality
+    label: "Lighthouse"
+    blurb: { fr: "Les performances et l’accessibilité de ce site, mesurées à chaque version.", en: "The performance and accessibility of this site, measured at every version." }
+    icon: lighthouse
+    projects: [portfolio]
   - id: accessibility
     category: quality
     label: "Accessibility"
@@ -626,11 +655,12 @@ skills:
     label: "DCP"
     blurb: { fr: "Les données à caractère personnel : les repérer et les protéger, selon le RGPD.", en: "Personal data: finding it and protecting it, under the GDPR." }
     icon: dcp
-  - id: icp
+  - id: gdpr
     category: security
-    label: "ICP"
-    blurb: { fr: "L’infrastructure à clés publiques : des certificats pour prouver une identité et chiffrer.", en: "Public key infrastructure: certificates to prove an identity and encrypt." }
-    icon: icp
+    label: "RGPD / GDPR"
+    blurb: { fr: "Collecter le moins de données possible, dire pourquoi et pour combien de temps, comme sur ce site.", en: "Collecting as little data as possible, saying why and for how long, as on this site." }
+    icon: gdpr
+    projects: [portfolio]
   - id: jira
     category: project-management
     label: "Jira"
@@ -800,6 +830,16 @@ skills:
     blurb: { fr: "Pour échanger en direct avec la CNC de mon père, et commander à distance une borne de visio.", en: "For talking live with my father’s CNC, and controlling a video-conferencing kiosk remotely." }
     icon: websocket
     projects: [ecran-cnc, meet-kiosk]
+  - id: ssr
+    category: architecture
+    label: "SSR"
+    blurb: { fr: "Le rendu côté serveur : la page arrive déjà écrite, plus vite lisible et mieux référencée.", en: "Server-side rendering: the page arrives already written, readable sooner and easier to index." }
+    icon: ssr
+  - id: csr
+    category: architecture
+    label: "CSR"
+    blurb: { fr: "Le rendu côté navigateur : l’application se dessine sur place, pratique derrière une connexion.", en: "Client-side rendering: the application draws itself in the browser, handy behind a sign-in." }
+    icon: csr
   - id: pwa
     category: architecture
     label: "PWA"

@@ -1,4 +1,4 @@
-import { createError, useRuntimeConfig } from 'nuxt/server'
+import { createError } from 'nuxt/server'
 import siteContent from '#mail-content'
 import { idParams } from '../../../../shared/admin/fields'
 import type { Language } from '../../../../shared/admin/contactRows'
@@ -7,6 +7,7 @@ import { countDrafts } from '../../../repositories/letterDrafts'
 import { getLetter } from '../../../repositories/letters'
 import { defineAdminHandler } from '../../../utils/defineAdminHandler'
 import { letterFacts, letterSender } from '../../../utils/letterContent'
+import { readModelKeyState } from '../../../utils/modelKey'
 
 /**
  * Makes something in each language, since he can change the one of the letter.
@@ -20,8 +21,9 @@ export default defineAdminHandler({ params: idParams }, async (_event, { params 
   const found = await getLetter(params.id)
   if (!found) throw createError({ status: 404, message: 'Not found' })
   const { offerText, ...letter } = found
-  // Without a key, the button of the first draft is not there.
-  const drafting = useRuntimeConfig().anthropic.apiKey ? { offer: offerText ?? '', today: await countDrafts() } : null
+  const modelKey = await readModelKeyState()
+  // Without a key the provider accepts, the button of the first draft is not there.
+  const drafting = modelKey === 'ready' ? { offer: offerText ?? '', today: await countDrafts('letter.drafted') } : null
   const now = new Date()
-  return { ...letter, drafting, sender: inBoth(language => letterSender(siteContent, language)), facts: inBoth(language => letterFacts(siteContent, language, now)) }
+  return { ...letter, modelKey, drafting, sender: inBoth(language => letterSender(siteContent, language)), facts: inBoth(language => letterFacts(siteContent, language, now)) }
 })
