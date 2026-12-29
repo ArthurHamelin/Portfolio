@@ -34,6 +34,34 @@
         "letters": "Lettres"
       }
     },
+    "monitoring": {
+      "title": "État des services",
+      "text": "Ce que le site utilise répond-il ? Le secret de monitoring ouvre le relevé.",
+      "secret": "Secret de monitoring",
+      "open": "Vérifier les services",
+      "hint": "Il est gardé le temps de cette page seulement.",
+      "refused": "Ce secret n’est pas le bon.",
+      "failed": "Le site n’a pas pu faire le relevé. Réessaie dans quelques minutes.",
+      "summary": "Tout répond. | Un service ne répond pas. | {count} services ne répondent pas.",
+      "again": "Vérifier à nouveau",
+      "checkedAt": "Relevé fait à {time}.",
+      "services": {
+        "database": "Base de données",
+        "mail": "Envoi des e-mails",
+        "model": "IA (Anthropic)",
+        "analytics": "Mesure d’audience (Umami)"
+      },
+      "states": {
+        "ok": "En marche",
+        "failed": "En panne",
+        "off": "Non branché"
+      },
+      "details": {
+        "ok": "Répond en {time} ms",
+        "failed": "Code {reason}, après {time} ms",
+        "off": "Le site n’a pas de quoi s’en servir ici"
+      }
+    },
     "session": {
       "openOn": "Session ouverte sur ce {device}.",
       "openHere": "Session ouverte sur cet appareil.",

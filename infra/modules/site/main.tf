@@ -1,3 +1,9 @@
+locals {
+  # server/api/health.get.ts of the site, also asked by the Dockerfile. The versions before 2.0.1 do not have it: asked
+  # there, the probes would call the container dead, and going back to one of them would fail.
+  health_path = can(regex(":([01]\\.[0-9]+\\.[0-9]+|2\\.0\\.0)$", var.image)) ? "/" : "/api/health"
+}
+
 resource "scaleway_container_namespace" "this" {
   name        = var.name
   description = "Portfolio Nitro server (Nuxt hybrid rendering)."
@@ -23,12 +29,23 @@ resource "scaleway_container" "this" {
   )
   secret_environment_variables = var.secret_environment
 
+  # Both ask the server alone, never the database nor another service: Anthropic being down must not take the site down.
+  # The time to start, one minute at most; the liveness probe waits for its success.
+  startup_probe {
+    failure_threshold = 30
+    interval          = "2s"
+    timeout           = "2s"
+    http {
+      path = local.health_path
+    }
+  }
+
   liveness_probe {
     failure_threshold = 3
     interval          = "30s"
     timeout           = "5s"
     http {
-      path = "/"
+      path = local.health_path
     }
   }
 }

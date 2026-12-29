@@ -8,6 +8,11 @@ import { LLMS_PATH } from './modules/llms-txt/text'
 import { OG_IMAGE, SITE_URL } from './shared/seo'
 import { CARD_PATH, siteLinkFrom } from './shared/visitOrigins'
 
+// Umami Cloud, cookieless (Spec 17): on in a production build given UMAMI_WEBSITE_ID (a public value) only, never in dev
+// or preview.
+const UMAMI_HOST = 'https://gateway.umami.is'
+const isUmamiOn = !!process.env.UMAMI_WEBSITE_ID && process.env.ALLOW_PLACEHOLDERS !== 'true' && process.env.NODE_ENV === 'production'
+
 /** The build whose coverage is measured (Spec 18) keeps its browser files readable: never released, only tested. */
 const MEASURES_COVERAGE = process.env.COVERAGE === 'true'
 
@@ -21,6 +26,7 @@ export default defineNuxtConfig({
       ipHashKey: 'development',
       suppressionKey: 'development',
       adminSetupToken: 'setup-token-of-the-development-server-only-0000',
+      monitoringSecret: 'monitoring-secret-of-the-development-server-only',
       adminOrigin: 'http://localhost:3000',
       // Safari keeps no Secure cookie from http://localhost, and the prefix `__Host-` asks for one (WebKit bug 232088).
       session: { name: 'development-session', cookie: { secure: false } },
@@ -64,6 +70,11 @@ export default defineNuxtConfig({
     // What the daily run of the retention sends (server/api/internal/purge.post.ts), NUXT_PURGE_SECRET. Without it the
     // route does not exist.
     purgeSecret: '',
+    // What opens the state of the services (server/api/monitoring.get.ts) and its screen, NUXT_MONITORING_SECRET. Without
+    // it neither exists.
+    monitoringSecret: '',
+    // Where the visits are counted, for the monitoring; empty in a build that does not count them.
+    umamiHost: isUmamiOn ? UMAMI_HOST : '',
     // The only origin the private area answers under; the passkeys are bound to its domain.
     adminOrigin: SITE_URL,
     // The mailbox the e-mails leave from (Spec 22): NUXT_MAIL_FROM, its address and its user name, NUXT_MAIL_HOST and
@@ -207,12 +218,11 @@ export default defineNuxtConfig({
       }],
     },
   },
-  // Umami Cloud, cookieless (Spec 17): on in a production build given UMAMI_WEBSITE_ID (a public value) only, never in
-  // dev or preview. No script is downloaded: the module sends to Umami Cloud's endpoint itself.
+  // No script is downloaded: the module sends to Umami Cloud's endpoint itself.
   umami: {
-    enabled: !!process.env.UMAMI_WEBSITE_ID && process.env.ALLOW_PLACEHOLDERS !== 'true' && process.env.NODE_ENV === 'production',
+    enabled: isUmamiOn,
     id: process.env.UMAMI_WEBSITE_ID ?? '',
-    host: 'https://gateway.umami.is',
+    host: UMAMI_HOST,
     // Views and events are sent by app/plugins/analytics.client.ts, which honours Do Not Track.
     autoTrack: false,
     // Only the origin of a visit is kept, by the same plugin.

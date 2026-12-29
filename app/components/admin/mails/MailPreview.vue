@@ -45,7 +45,10 @@ const drawn = computed(() => props.html
         class="preview__window"
         :class="{ 'preview__window--narrow': isNarrow }"
       >
+        <!-- A new frame for each version: Chromium can drop a change of `srcdoc` made while the last one still loads, and
+             would keep showing an e-mail he has rewritten. -->
         <iframe
+          :key="drawn"
           class="preview__frame"
           sandbox=""
           :srcdoc="drawn"
