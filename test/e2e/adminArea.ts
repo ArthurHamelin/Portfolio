@@ -27,6 +27,8 @@ export const ADMIN_ENVIRONMENT = {
   NUXT_MAIL_FOLDER: '.mails/e2e',
   // Shows the button of the first draft; its requests are answered by the tests, and would be refused.
   NUXT_ANTHROPIC_API_KEY: 'a-key-of-the-browser-tests',
+  // The provider would refuse that key, and the button would go.
+  NUXT_ANTHROPIC_IS_KEY_CHECKED: 'false',
 }
 
 /**

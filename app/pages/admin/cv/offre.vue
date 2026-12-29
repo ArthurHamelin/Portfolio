@@ -57,7 +57,7 @@ const countOne = () => (today.value = Math.min((today.value ?? 0) + 1, DAILY_CHO
 function refusalOf(error: unknown): ChoiceRefusal | 'address' {
   const { status, data: answer } = error as { status?: number, data?: { data?: { refusal?: ChoiceRefusal } } }
   const known = answer?.data?.refusal
-  if (known && known !== 'cap') countOne()
+  if (known && known !== 'cap' && known !== 'key') countOne()
   return known ?? (status === 400 ? 'address' : 'failed')
 }
 
@@ -179,6 +179,10 @@ const lengths = CV_LENGTHS.map(value => ({ value, label: t(`admin.cvs.lengths.${
               {{ t('admin.cvs.offer.ask.note') }}
             </p>
           </form>
+          <AdminMessage
+            v-else-if="data?.modelKey === 'refused'"
+            :text="t('admin.modelKey.refused')"
+          />
           <p
             v-else
             class="offer__note"

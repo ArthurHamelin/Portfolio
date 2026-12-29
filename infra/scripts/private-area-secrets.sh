@@ -44,11 +44,27 @@ if [ -z "$mail_password" ]; then
   exit 1
 fi
 
+# The key is checked before it leaves the Mac: the list of models costs nothing. The key goes through the standard input,
+# where `ps` does not show it.
+if [ -n "$anthropic_api_key" ]; then
+  answer="$(printf 'header = "x-api-key: %s"\n' "$anthropic_api_key" | curl -sS -K - -o /dev/null -w '%{http_code}' --max-time 15 \
+    -H 'anthropic-version: 2026-10-21' 'https://api.anthropic.com/v1/models?limit=1' || true)"
+  case "$answer" in
+    200) echo "Anthropic accepts the key of the model." ;;
+    401 | 403)
+      echo "Anthropic refuses the key of the model ($answer): it is not sent." >&2
+      echo "Store a valid one, then run this script again: security add-generic-password -U -s portfolio-private-area -a anthropic_api_key -w" >&2
+      anthropic_api_key=''
+      ;;
+    *) echo "The key of the model could not be checked (answer: ${answer:-none}): it is sent as it is." >&2 ;;
+  esac
+fi
+
 set_secret NUXT_MAIL_PASSWORD "$mail_password"
 if [ -n "$anthropic_api_key" ]; then
   set_secret NUXT_ANTHROPIC_API_KEY "$anthropic_api_key"
 else
-  echo "No anthropic_api_key in the Keychain: NUXT_ANTHROPIC_API_KEY is left as it is in GitHub." >&2
+  echo "No key of the model to send: NUXT_ANTHROPIC_API_KEY is left as it is in GitHub." >&2
 fi
 
 if [ "$mode" = with-token ]; then

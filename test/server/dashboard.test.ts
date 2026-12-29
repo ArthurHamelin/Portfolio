@@ -16,7 +16,7 @@ beforeEach(() => seedDatabase(area.test.url))
  * @param now The moment; the day of the boards by default.
  * @returns The dashboard.
  */
-async function dashboardAt(now = BOARD_NOW): Promise<Omit<Dashboard, 'cvs'>> {
+async function dashboardAt(now = BOARD_NOW): Promise<Omit<Dashboard, 'cvs' | 'isModelKeyRefused'>> {
   const { buildDashboard } = await import('../../server/utils/dashboard')
   return buildDashboard(now)
 }

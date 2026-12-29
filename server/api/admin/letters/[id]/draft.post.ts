@@ -9,6 +9,7 @@ import { saveLetter } from '../../../../repositories/letters'
 import { auditEntry } from '../../../../utils/audit'
 import { defineAdminHandler } from '../../../../utils/defineAdminHandler'
 import { askDraft, buildDraftRequest, draftFacts } from '../../../../utils/letterDraft'
+import { readModelKeyState } from '../../../../utils/modelKey'
 
 /**
  * Makes a refusal the editor can explain.
@@ -26,10 +27,11 @@ export default defineAdminHandler({ params: idParams, body: letterDrafting }, as
   if (!source) throw createError({ status: 404, message: 'Not found' })
   // Checked before anything is spent, and again when the draft is written.
   if (source.updatedAt.getTime() !== readAt.getTime()) throw refused(409, 'stale')
+  if (await readModelKeyState() === 'refused') throw refused(502, 'key')
   if (!await reserveDraft(auditEntry(event, 'letter.drafted', params.id), DAILY_DRAFT_CAP)) throw refused(409, 'cap')
   const { company, jobTitle, people, language } = source
   const text = await askDraft(buildDraftRequest({ text: offer, company, jobTitle, people }, draftFacts(siteContent, language), language), anthropic)
-  if (!text) throw refused(502, 'failed')
+  if (!text) throw refused(502, await readModelKeyState() === 'refused' ? 'key' : 'failed')
   const saved = await saveLetter(params.id, { ...text, draftedByModel: true, reviewed: false }, readAt)
   if (!saved || saved === 'stale') throw refused(409, 'stale')
   return saved

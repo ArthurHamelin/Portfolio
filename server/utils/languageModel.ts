@@ -1,4 +1,5 @@
-import Anthropic from '@anthropic-ai/sdk'
+import type Anthropic from '@anthropic-ai/sdk'
+import { isKeyRefusal, noteKey, openModelClient } from './modelKey'
 
 // The one place that calls the language model, for the letters (Spec 26) and the CVs made for an offer (Spec 23).
 
@@ -34,10 +35,7 @@ const ANSWER_TOKENS = 8_000
  */
 export async function askModel<Read>(request: ModelRequest, answer: ModelAnswer, provider: ModelProvider, read: (blocks: Anthropic.Beta.BetaContentBlock[]) => Read): Promise<Read | null> {
   try {
-    // Never again by itself: each request may be billed, and counts in the cap of the day.
-    // The address and the log are written here, or variables of the machine would choose them.
-    const client = new Anthropic({ apiKey: provider.apiKey, baseURL: 'https://api.anthropic.com', logLevel: 'off', timeout: TIMEOUT, maxRetries: 0 })
-    const reply = await client.beta.messages.create({
+    const reply = await openModelClient(provider.apiKey, TIMEOUT).beta.messages.create({
       model: provider.model,
       max_tokens: ANSWER_TOKENS,
       system: request.system,
@@ -53,6 +51,8 @@ export async function askModel<Read>(request: ModelRequest, answer: ModelAnswer,
     return read(reply.content)
   }
   catch (error) {
+    // The screens then say so, and nothing more is asked with this key.
+    if (isKeyRefusal(error)) noteKey(provider.apiKey, true)
     // The kind only: a message may quote the offer or the draft (Spec 26, “Security and personal data”).
     const { name, status } = error as { name?: string, status?: number }
     const stop = error instanceof Error && error.message.startsWith('stopped: ') ? error.message : ''

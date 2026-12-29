@@ -36,7 +36,7 @@ beforeEach(async () => {
   browser = await openBrowser()
   runtimeConfig.anthropic.apiKey = 'a-key'
   provider.mockReset().mockImplementation(() => reply(JSON.stringify(DRAFT)))
-  vi.stubGlobal('fetch', async (_address: unknown, options: { body: string }) => provider(JSON.parse(options.body)))
+  vi.stubGlobal('fetch', async (address: string | URL, options: { body: string }) => String(address).includes('/v1/models') ? Response.json({ data: [] }) : provider(JSON.parse(options.body)))
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 afterEach(() => {

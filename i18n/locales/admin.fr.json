@@ -254,8 +254,14 @@
         },
         "cv": {
           "tailored": "Choix des technos d’un CV par l’IA"
+        },
+        "model-key": {
+          "checked": "Clé de l’IA"
         }
       }
+    },
+    "modelKey": {
+      "refused": "L’IA est coupée : Anthropic refuse sa clé, révoquée ou désactivée peut-être. Crée une nouvelle clé de production dans la Console Claude, puis remets le site en ligne avec elle. Le reste de l’espace marche normalement."
     },
     "quickAdd": {
       "title": "Ajout rapide",
@@ -823,6 +829,7 @@
           "cap": "Tes 20 choix du jour sont utilisés. Coche les technos toi-même, ou reviens demain.",
           "page": "Cette page n’a pas pu être lue. Colle le texte de l’offre à la place.",
           "nothing": "Rien sur un poste ou une entreprise n’a été trouvé. Colle le texte de l’offre.",
+          "key": "Anthropic refuse la clé de l’IA : elle a peut-être été révoquée. Coche les technos toi-même en attendant une nouvelle clé.",
           "failed": "Aucune réponse de l’IA. Tes technos n’ont pas changé : réessaie, ou coche-les toi-même.",
           "address": "Cette adresse ne va pas : il faut celle d’une page publique, 250 caractères au plus.",
           "empty": "Donne une adresse, le texte de l’offre, ou les deux."
@@ -1147,6 +1154,7 @@
         "refusal": {
           "cap": "Tes 20 brouillons du jour sont utilisés. Les suivants reviennent demain.",
           "stale": "Cette lettre a changé ailleurs. Ferme cette fenêtre et recharge la page.",
+          "key": "Anthropic refuse la clé de l’IA : elle a peut-être été révoquée. Ta lettre n’a pas changé : écris-la toi-même en attendant une nouvelle clé.",
           "failed": "Aucun brouillon reçu. Ta lettre n’a pas changé : réessaie, ou écris-la toi-même."
         }
       },
