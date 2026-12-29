@@ -1,0 +1,22 @@
+# The browsers of the tests, from a cache keyed on the Playwright version: a download that stalled once ate the job's 15
+# minutes before any test ran (PR 188). The system libraries still come from apt on every run.
+name: Browsers of the tests
+description: Installs Chromium and WebKit for Playwright
+
+runs:
+  using: composite
+  steps:
+    - id: playwright
+      shell: bash
+      run: echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+    - id: browsers
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-webkit
+    - if: steps.browsers.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm exec playwright install --with-deps chromium webkit
+    - if: steps.browsers.outputs.cache-hit == 'true'
+      shell: bash
+      run: pnpm exec playwright install-deps chromium webkit

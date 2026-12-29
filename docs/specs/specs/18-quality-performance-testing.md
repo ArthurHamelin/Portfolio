@@ -93,6 +93,15 @@ Asked by Arthur on 2026-12-28 (README decision 140): the portfolio is tested wit
 - **What is measured by Vitest alone**: the code of `server/`, since the bundle of the server does not lead back to its source closely enough, and the drawing of the scene, which runs in a worker the browser does not count. WebKit counts nothing: its tests check, they do not measure.
 - A test is written for something the site does. A line is never left out of the measure to reach the figure.
 
+### Code health
+Asked by Arthur on 2026-12-28 (README decision 141), beside ESLint and the type check:
+
+- **Knip** (`pnpm knip`, `knip.jsonc`): a file, an export or a dependency that nothing uses fails. What it cannot see (a path given to Nuxt, a font read as a file) is listed there with its reason.
+- **Lizard** (`pnpm complexity`, installed with `pipx install lizard==1.26.2`): 15 branches, 100 lines of code and 6 parameters at most per function. The comments and the blank lines do not count: the JSDoc blocks are asked for.
+
+### Jobs of the CI
+One job per question, so that a red one says what is wrong: `lint`, `types`, `unit`, `health` (Knip and Lizard), `audit` (known vulnerabilities), `build`, `server`, `coverage`, `e2e`, `mockup`, `lighthouse`, `image`. `checks` sums up the first six, because the rulesets of `main` and `dev` ask for that name; those that test the site wait for `build` alone.
+
 ### Mockup fidelity (Lot 2)
 Asked by Arthur on 2026-12-24 (README decision 95): the V2 looks like its mockup, and the public site is brought back to its own. A screen that drifts from its board cannot be merged without someone seeing it.
 
