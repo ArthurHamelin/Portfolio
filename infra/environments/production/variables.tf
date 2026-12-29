@@ -26,19 +26,31 @@ variable "database_min_cpu" {
   default     = 0
 }
 
-variable "private_area_secrets" {
-  description = "Secrets of the private area that Arthur provides, by the name of their environment variable."
-  type        = map(string)
+# The secrets of the private area that Arthur provides, each from the GitHub secret of the same name as its environment
+# variable. GitHub hands over an empty value for a secret that is not set.
+
+variable "admin_setup_token" {
+  description = "NUXT_ADMIN_SETUP_TOKEN: opens /admin/setup, only while a passkey is being registered. Empty: the page answers 404."
+  type        = string
   sensitive   = true
-  default     = {}
+  default     = ""
 
   validation {
-    condition     = length(setsubtract(keys(var.private_area_secrets), ["NUXT_ADMIN_SETUP_TOKEN", "NUXT_ANTHROPIC_API_KEY", "NUXT_MAIL_PASSWORD"])) == 0
-    error_message = "Unknown name in private_area_secrets."
-  }
-
-  validation {
-    condition     = length(lookup(var.private_area_secrets, "NUXT_ADMIN_SETUP_TOKEN", "")) == 0 || length(lookup(var.private_area_secrets, "NUXT_ADMIN_SETUP_TOKEN", "")) >= 43
+    condition     = var.admin_setup_token == "" || length(var.admin_setup_token) >= 43
     error_message = "The setup token holds 32 random bytes at least: openssl rand -hex 32."
   }
+}
+
+variable "anthropic_api_key" {
+  description = "NUXT_ANTHROPIC_API_KEY: the drafts by the model (Spec 26). Empty: they are off."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "mail_password" {
+  description = "NUXT_MAIL_PASSWORD: the mailbox the e-mails leave from (Spec 22). Empty: none leaves."
+  type        = string
+  sensitive   = true
+  default     = ""
 }
