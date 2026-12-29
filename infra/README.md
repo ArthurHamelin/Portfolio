@@ -139,7 +139,7 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 
 **Deployment.** The approved run creates or updates the database, applies the migrations of the version in `PRODUCTION_IMAGE` (read at its Git tag), then deploys the image. A migration that fails stops the run, and the site keeps its present image.
 
-**Going back to an earlier version.** Set `PRODUCTION_IMAGE` to its tag, then run the workflow by hand on `main` and approve it. The probes follow the image: `/api/health` since 2.0.1, `/` for the versions before, which have no such route (`infra/modules/site`). The private area stays on in Terraform (see below) and its data stays, but a 1.x does not show it. The migrations are not undone.
+**Going back to an earlier version.** Set `PRODUCTION_IMAGE` to its tag, then run the workflow by hand on `main` and approve it. The probe follows the image: `/api/health` since 2.0.1, `/` for the versions before, which have no such route (`infra/modules/site`). The private area stays on in Terraform (see below) and its data stays, but a 1.x does not show it. The migrations are not undone.
 
 **Turning it off.** Setting the variable back to `false` makes the plan fail on purpose: the database and the key of the objections are protected from deletion (`prevent_destroy`). Deleting them is a change of code, not of a variable.
 
