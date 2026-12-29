@@ -8,9 +8,9 @@ import { readDashboard } from '../repositories/dashboard'
 /**
  * Says what the applications ask for (Spec 28).
  * @param now The moment it is asked.
- * @returns The dashboard, but for the CVs, which are not in the database.
+ * @returns The dashboard, but for the CVs and the key of the model, which are not in the database.
  */
-export async function buildDashboard(now: Date): Promise<Omit<Dashboard, 'cvs'>> {
+export async function buildDashboard(now: Date): Promise<Omit<Dashboard, 'cvs' | 'isModelKeyRefused'>> {
   const { sent, answers, counts, ...others } = await readDashboard(now)
   const followUps = sent.flatMap(({ sentAt, lastFollowUpAt, ...row }) => {
     const state = followUpState({ status: 'sent', sentAt, lastFollowUpAt, followUps: row.followUps }, now)

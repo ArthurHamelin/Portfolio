@@ -99,6 +99,26 @@ test('a one-page CV with too many tools cannot be printed, the full one can', as
   await expect(print).toHaveAttribute('aria-disabled', 'false')
 })
 
+test('a refused key takes the model away, says why, and leaves the rest', async ({ page }) => {
+  await page.route('**/api/admin/cvs/content', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(), modelKey: 'refused', today: null } })
+  })
+  await page.route('**/api/admin/dashboard', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(), isModelKeyRefused: true } })
+  })
+  await enter(page, '/admin')
+  await expect(page.getByRole('alert')).toContainText('L’IA est coupée')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/key-dashboard.png` })
+  await page.goto('/admin/cv/offre')
+  await expect(page.getByRole('alert')).toContainText('L’IA est coupée')
+  await expect(page.getByRole('button', { name: 'Choisir les technos' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: PRINT })).toHaveAttribute('aria-disabled', 'false')
+  expect(await violations(page)).toEqual([])
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/key-cv.png` })
+})
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the screen has no axe violation in the ${colorScheme} theme, and fits a phone`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
