@@ -1,5 +1,4 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { useRuntimeConfig } from 'nuxt/server'
 
 // The one place that calls the language model, for the letters (Spec 26) and the CVs made for an offer (Spec 23).
 
@@ -70,18 +69,4 @@ export async function askModel<Read>(request: ModelRequest, answer: ModelAnswer,
 export function finalText(blocks: Anthropic.Beta.BetaContentBlock[]): string {
   const last = blocks.findLastIndex(block => block.type !== 'text')
   return blocks.slice(last + 1).flatMap(block => block.type === 'text' ? [block.text] : []).join('')
-}
-
-/** How long the check of the key may take, in milliseconds. */
-const CHECK_TIMEOUT = 8_000
-
-/**
- * Asks the provider about the model, which costs nothing: the key and the model are then known to work.
- * @returns False when no key is set; it throws the error of the provider when it refuses or does not answer.
- */
-export async function checkModelKey(): Promise<boolean> {
-  const { apiKey, model } = useRuntimeConfig().anthropic
-  if (!apiKey) return false
-  await new Anthropic({ apiKey, baseURL: 'https://api.anthropic.com', logLevel: 'off', timeout: CHECK_TIMEOUT, maxRetries: 0 }).models.retrieve(model)
-  return true
 }
