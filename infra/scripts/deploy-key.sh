@@ -35,6 +35,7 @@ access=$(cd "$(dirname "$0")/../environments/access" && pwd)
 deployer=$(terraform -chdir="$access" output -json deployers | jq -e --arg name "$environment" '.[$name]')
 application=$(jq -r .application_id <<<"$deployer")
 project=$(jq -r .project_id <<<"$deployer")
+organization=$(jq -r .organization_id <<<"$deployer")
 former=$(call_iam "api-keys?bearer_id=$application&page_size=100" | jq -r '.api_keys[].access_key')
 
 # The default project is the one whose buckets the key reaches, so where the Terraform state is.
@@ -45,6 +46,7 @@ key=$(jq -n --arg application "$application" --arg project "$project" --arg envi
 set_secret SCW_ACCESS_KEY "$(jq -er .access_key <<<"$key")"
 set_secret SCW_SECRET_KEY "$(jq -er .secret_key <<<"$key")"
 set_secret SCW_PROJECT_ID "$project"
+set_secret SCW_ORGANIZATION_ID "$organization"
 gh variable set TERRAFORM_STATE_BUCKET --env "$environment" --body "$bucket"
 
 echo "The $environment environment has a new key: $(jq -r .access_key <<<"$key")"
