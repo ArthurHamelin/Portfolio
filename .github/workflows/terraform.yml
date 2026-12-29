@@ -133,7 +133,9 @@ jobs:
         run: pnpm --dir ../release install --frozen-lockfile --prod --ignore-scripts
       - name: Apply the migrations of that version
         if: vars.ENABLE_PRIVATE_AREA == 'true'
+        # A 1.x has no database, hence no migrations: going back to it must not stop here.
         run: |
+          case "${TF_VAR_image##*:}" in 0.*|1.*) echo "::notice::This version has no migrations"; exit 0 ;; esac
           url=$(terraform -chdir=environments/production output -raw migration_url)
           echo "::add-mask::$url"
           MIGRATION_DATABASE_URL="$url" docker run --rm --user node --cap-drop ALL --security-opt no-new-privileges \
