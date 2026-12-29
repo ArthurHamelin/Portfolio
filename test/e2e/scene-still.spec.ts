@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test'
-import { expect, test } from '@playwright/test'
+import type { Page } from './test'
+import { expect, test } from './test'
 
 // The still scene (Spec 24, issue 258): the port and the moored boat in the first HTML, until the engine draws them.
 

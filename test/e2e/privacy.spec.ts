@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { CARD_PATH } from '../../shared/visitOrigins'
 import { gotoHydrated } from './hydrated'
 

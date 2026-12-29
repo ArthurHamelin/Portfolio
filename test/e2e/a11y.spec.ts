@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 13 / #19: accessibility panel, persisted, applied before first paint, reset.

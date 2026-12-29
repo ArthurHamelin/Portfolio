@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { eq } from 'drizzle-orm'
 import * as boards from '../../server/database/boardData'
 import { applicationContacts, applications, contacts, letters, mails, sessions } from '../../server/database/schema'

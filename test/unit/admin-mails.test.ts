@@ -17,6 +17,15 @@ describe('mailChecks', () => {
     expect(checks([])).toEqual(['done: Adresse valide, aucune opposition connue.', 'done: Aucun champ entre crochets dans le message.', 'plain: Il reste 18 e-mails aujourd’hui.'])
   })
 
+  it.each<[MailRefusal, string]>([
+    ['objected', 'warning: Cette personne a demandé à ne plus recevoir tes e-mails.'],
+    ['not-on-application', `warning: ${translate('admin.mails.check.notOnApplication')}`],
+    ['address', `warning: ${translate('admin.mails.check.addressWrong')}`],
+  ])('says one thing at most of the person (%s)', (refusal, line) => {
+    expect(checks([refusal])[0]).toBe(line)
+    expect(checks([refusal])).toHaveLength(3)
+  })
+
   it('warns of whatever is in the way, the person first', () => {
     expect(checks(['objected', 'placeholder', 'cv'])).toEqual([
       'warning: Cette personne a demandé à ne plus recevoir tes e-mails.', 'warning: Il reste un champ entre crochets dans le message.',

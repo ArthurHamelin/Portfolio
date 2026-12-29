@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { withoutOrigin } from '../../shared/visitOrigins'
 import { describe, expect, it } from 'vitest'
 import { DAY, NIGHT } from '../../server/emails/palette'
-import { briefFacts } from '../../server/utils/mailDocument'
+import { briefFacts, proposedSubjects } from '../../server/utils/mailDocument'
 import { renderMail } from '../../server/utils/renderMail'
 import { footerFor, objectionPath } from '../../shared/admin/mails'
 import type { MailData, MailTemplate } from '../../shared/admin/mails'
@@ -143,6 +143,21 @@ describe('the content files', () => {
       // The engineering degree waits for Arthur's word (Spec 23).
       for (const { value } of facts) expect(value).toMatch(/^(?!.*(?:dipl[ôo]m|\bdegree|\bgraduat|\[)).{10,}/i)
     }
+  })
+
+  it('leave out the facts and the profiles they do not hold', async () => {
+    const bare = { ...shown, path: { path: [] }, social: { github: null, linkedin: null, instagram: null }, skills: { skills: [] } }
+    expect(briefFacts(bare, 'fr')).toMatchObject([{ value: '' }])
+    const { text } = await mailOf('first-contact', {}, bare)
+    expect(text).not.toMatch(/linkedin|github/i)
+  })
+
+  it('give a subject with the reference of the offer, or without when it would be too long', () => {
+    const jobTitle = 'Chef de projet'
+    expect(proposedSubjects('fr', { jobTitle, offerReference: 'REF-1' }).application).toContain('REF-1')
+    expect(proposedSubjects('fr', { jobTitle, offerReference: null }).application).toContain(jobTitle)
+    expect(proposedSubjects('fr', { jobTitle, offerReference: 'x'.repeat(300) }).application).not.toContain('xxx')
+    expect(proposedSubjects('fr', { jobTitle: 'x'.repeat(300), offerReference: null })).toEqual({ 'application': undefined, 'follow-up': undefined })
   })
 
   it('show no link to a CV the site does not offer', async () => {

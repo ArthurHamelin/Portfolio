@@ -59,6 +59,23 @@ describe('what the dashboard asks for', () => {
     expect(tasks[2]!.action).toMatchObject({ label: 'Terminer', to: '/admin/candidatures/a4' })
   })
 
+  it.each<[string, Partial<AnswerRow>, object]>([
+    ['an offer without a step', { status: 'offer', step: null, nextAction: null }, { title: 'Donner ta réponse', why: 'Proposition', action: { label: 'Ouvrir' } }],
+    ['an interview that took place', { status: 'interview', nextAction: null, step: { ...interview, date: '2026-12-18T10:00:00+01:00' } }, { title: 'Faire le point après l’entretien', why: 'Entretien en visio le 18/12 à 10:00', action: { label: 'Ouvrir', to: '/admin/candidatures/a1' } }],
+    ['an interview without format nor hour', { status: 'answered', nextAction: null, step: { ...interview, format: null, date: '2026-12-18T00:00:00+01:00' } }, { title: 'Répondre', why: 'Entretien le 18/12' }],
+  ])('asks for %s', (_name, change, task) => {
+    const row = { ...ANSWERED, ...application, ...change } as AnswerRow
+    expect(dashboardTasks({ answers: { rows: [row], more: 0 }, followUps: { rows: [], more: 0 } }, NOW, words).tasks).toMatchObject([task])
+  })
+
+  it('names the company when nobody is known, and opens what did not leave from here', () => {
+    const row = { ...SENT, ...application, contact: null, sentVia: 'form' } as FollowUpRow
+    const { tasks: [task] } = dashboardTasks({ answers: { rows: [], more: 0 }, followUps: { rows: [row], more: 0 } }, NOW, words)
+    expect(task).toMatchObject({ title: 'Relancer Entreprise A', action: { to: '/admin/candidatures/a1' } })
+    const alone = { ...ANSWERED, ...application, status: 'interview', step: { ...interview, contact: null } } as AnswerRow
+    expect(dashboardTasks({ answers: { rows: [alone], more: 0 }, followUps: { rows: [], more: 0 } }, NOW, words).coming).toMatchObject([{ why: '' }])
+  })
+
   it('keeps the interviews to come apart', () => {
     expect(interviews).toMatchObject([{ id: 'a3', title: 'Entretien en visio le 06/01 à 10:00', why: 'avec Dominique Leroy' }])
   })

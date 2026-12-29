@@ -60,6 +60,12 @@ describe('the mailbox', () => {
     expect(isMailReady()).toBe(false)
   })
 
+  it('sends nothing without a mailbox', async () => {
+    runtimeConfig.mail.from = ''
+    expect(await failure()).toEqual(new MailNotSent('No mailbox is set'))
+    expect(server.lines).toEqual([])
+  })
+
   it('says nothing to a server whose certificate it cannot check', async () => {
     setDefaultCACertificates(authorities)
     expect(await failure()).toBeInstanceOf(MailNotSent)

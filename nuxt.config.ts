@@ -13,6 +13,9 @@ import { CARD_PATH, siteLinkFrom } from './shared/visitOrigins'
 const UMAMI_HOST = 'https://gateway.umami.is'
 const isUmamiOn = !!process.env.UMAMI_WEBSITE_ID && process.env.ALLOW_PLACEHOLDERS !== 'true' && process.env.NODE_ENV === 'production'
 
+/** The build whose coverage is measured (Spec 18) keeps its browser files readable: never released, only tested. */
+const MEASURES_COVERAGE = process.env.COVERAGE === 'true'
+
 export default defineNuxtConfig({
   // The site's own modules, in modules/, are added by Nuxt after these.
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/content', '@nuxtjs/i18n', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', 'nuxt-umami', 'nuxt-security', 'nuxt-svgo', 'nuxt-auth-utils', 'nuxt-email-renderer'],
@@ -116,7 +119,7 @@ export default defineNuxtConfig({
   },
   // No source map in the browser files nor in the server's: the image is public, and a map gives back the layout, the file
   // names and the identifiers of the source (Spec 15).
-  sourcemap: { client: false, server: false },
+  sourcemap: { client: MEASURES_COVERAGE, server: false },
   // No app manifest: the site has no client-side route rules and checks for no new deployment, and the manifest
   // costs a request and its code on every visit (Spec 18 budgets, decision 64).
   experimental: { appManifest: false },
@@ -132,6 +135,8 @@ export default defineNuxtConfig({
       routes: ['/', '/en', '/mentions-legales', '/en/legal-notice'],
     },
   },
+  // Minified code maps back to its source too roughly to tell one branch from the next.
+  vite: MEASURES_COVERAGE ? { build: { minify: false } } : {},
   typescript: {
     strict: true,
   },
