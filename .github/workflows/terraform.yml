@@ -77,8 +77,11 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
       TF_VAR_image: ${{ vars.PRODUCTION_IMAGE }}
       TF_VAR_enable_private_area: ${{ vars.ENABLE_PRIVATE_AREA || 'false' }}
-      # A JSON object of environment variables; only the setup token, while a passkey is being registered (Spec 21).
-      TF_VAR_private_area_secrets: ${{ secrets.PRIVATE_AREA_SECRETS || '{}' }}
+      # The secrets of the private area that Arthur provides (Spec 21). One that is not set arrives empty: the site
+      # then goes without it, as it does for the setup token once the passkeys are registered.
+      TF_VAR_admin_setup_token: ${{ secrets.NUXT_ADMIN_SETUP_TOKEN }}
+      TF_VAR_anthropic_api_key: ${{ secrets.NUXT_ANTHROPIC_API_KEY }}
+      TF_VAR_mail_password: ${{ secrets.NUXT_MAIL_PASSWORD }}
     steps:
       # Not a condition of the job: GitHub reads those before the variables of the environment.
       - &image
@@ -129,7 +132,14 @@ jobs:
       # would not do: a program can read the environment of the shell that started it.
       - name: Install what the migrations need
         if: vars.ENABLE_PRIVATE_AREA == 'true'
-        env: { SCW_ACCESS_KEY: '', SCW_SECRET_KEY: '', AWS_ACCESS_KEY_ID: '', AWS_SECRET_ACCESS_KEY: '', TF_VAR_private_area_secrets: '' }
+        env:
+          SCW_ACCESS_KEY: ''
+          SCW_SECRET_KEY: ''
+          AWS_ACCESS_KEY_ID: ''
+          AWS_SECRET_ACCESS_KEY: ''
+          TF_VAR_admin_setup_token: ''
+          TF_VAR_anthropic_api_key: ''
+          TF_VAR_mail_password: ''
         run: pnpm --dir ../release install --frozen-lockfile --prod --ignore-scripts
       - name: Apply the migrations of that version
         if: vars.ENABLE_PRIVATE_AREA == 'true'

@@ -7,6 +7,17 @@ module "database" {
   min_cpu    = var.database_min_cpu
 }
 
+locals {
+  # Secret Manager refuses an empty value, and the site tells a feature that is off by its missing variable.
+  provided_secrets = {
+    for name, value in {
+      NUXT_ADMIN_SETUP_TOKEN = var.admin_setup_token
+      NUXT_ANTHROPIC_API_KEY = var.anthropic_api_key
+      NUXT_MAIL_PASSWORD     = var.mail_password
+    } : name => value if value != ""
+  }
+}
+
 # Secrets of the private area (Spec 21). infra/README.md says how to rotate each.
 module "secrets" {
   source = "../../modules/secrets"
@@ -24,7 +35,7 @@ module "secrets" {
       NUXT_DATABASE_URL    = module.database[0].connection_url
       NUXT_SUPPRESSION_KEY = random_password.suppression_key[0].result
     },
-    var.private_area_secrets,
+    local.provided_secrets,
   )
 }
 
@@ -48,7 +59,7 @@ module "site" {
   image              = var.image
   canonical_host     = var.domain
   secret_environment = var.enable_private_area ? module.secrets[0].environment : {}
-  # The mailbox at OVHcloud the e-mails leave from (Spec 22). Its password is NUXT_MAIL_PASSWORD, in private_area_secrets.
+  # The mailbox at OVHcloud the e-mails leave from (Spec 22). Its password is var.mail_password.
   environment = var.enable_private_area ? {
     NUXT_MAIL_FROM = "bonjour@${var.domain}"
     NUXT_MAIL_HOST = "ssl0.ovh.net"
