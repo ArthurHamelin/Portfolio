@@ -82,7 +82,7 @@ Both environments use the same names, and nothing of the cloud is set on the rep
 
 | Name | Kind | Environment |
 | --- | --- | --- |
-| `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID` | secrets | both |
+| `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`, `SCW_PROJECT_ID`, `SCW_ORGANIZATION_ID` | secrets | both |
 | `TERRAFORM_STATE_BUCKET` | variable | both (read by staging) |
 | `PRODUCTION_IMAGE`, `ENABLE_PRIVATE_AREA` | variables | `production` |
 | `PRIVATE_AREA_SECRETS` | secret | `production` |
@@ -96,6 +96,8 @@ source infra/scripts/scw-env.sh
 terraform -chdir=infra/environments/access init && terraform -chdir=infra/environments/access apply
 infra/scripts/deploy-key.sh staging      # or production
 ```
+
+The key in the Keychain must then be one of Arthur's own user, owner of the organization: a key of an application cannot make projects and accounts. Give it a short expiry.
 
 Then deploy, and delete the former key in the console once that worked.
 
