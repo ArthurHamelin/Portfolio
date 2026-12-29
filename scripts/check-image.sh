@@ -10,7 +10,7 @@ trap 'docker stop portfolio-check >/dev/null' EXIT
 
 # Waits for the server, at most 30 seconds.
 tries=0
-until curl -sf -o /dev/null "http://127.0.0.1:$port/robots.txt"; do
+until curl -sf -o /dev/null "http://127.0.0.1:$port/api/health"; do
   tries=$((tries + 1))
   [ "$tries" -lt 30 ] || { echo "server did not start"; docker logs portfolio-check; exit 1; }
   sleep 1
@@ -32,6 +32,9 @@ expect / '^content-encoding: br'
 expect /en/legal-notice '^HTTP/1.1 200'
 expect "/_nuxt/$asset" '^cache-control: public, max-age=31536000, immutable'
 expect /nope '^HTTP/1.1 404'
+# What the probes of Scaleway ask.
+expect /api/health '^HTTP/1.1 200'
+expect /api/health '^cache-control: no-store'
 expect /nope "^content-security-policy: .*'nonce-"
 expect /sitemap_index.xml '^HTTP/1.1 200'
 expect /llms.txt '^HTTP/1.1 200'

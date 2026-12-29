@@ -1,3 +1,8 @@
+locals {
+  # server/api/health.get.ts of the site, also asked by the Dockerfile.
+  health_path = "/api/health"
+}
+
 resource "scaleway_container_namespace" "this" {
   name        = var.name
   description = "Portfolio Nitro server (Nuxt hybrid rendering)."
@@ -23,12 +28,23 @@ resource "scaleway_container" "this" {
   )
   secret_environment_variables = var.secret_environment
 
+  # Both ask the server alone, never the database nor another service: Anthropic being down must not take the site down.
+  # The time to start, one minute at most; the liveness probe waits for its success.
+  startup_probe {
+    failure_threshold = 30
+    interval          = "2s"
+    timeout           = "2s"
+    http {
+      path = local.health_path
+    }
+  }
+
   liveness_probe {
     failure_threshold = 3
     interval          = "30s"
     timeout           = "5s"
     http {
-      path = "/"
+      path = local.health_path
     }
   }
 }
