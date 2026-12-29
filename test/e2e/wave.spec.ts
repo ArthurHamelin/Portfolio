@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 12 / #22: the first wave line docks under the header, its boat follows the scroll.

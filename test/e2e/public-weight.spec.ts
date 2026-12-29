@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import type { Browser } from '@playwright/test'
+import { expect, test } from './test'
+import type { Browser } from './test'
 
 // The private area costs the public pages nothing (Spec 21, “Rendering and headers”): the same files, bytes, requests
 // and cookies whether it is on (port 4173) or off (4174), and nothing of its code in them.

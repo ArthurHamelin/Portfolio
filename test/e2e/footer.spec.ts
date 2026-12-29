@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 // Spec 01: footer links from social.yaml, legal notice and source code; the site sets no cookie (Spec 17).
 test.use({ locale: 'fr-FR' })

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import type { Database } from '../../server/database/client'
 import { enter, plugAuthenticator, prepareAdminDatabase } from './adminArea'
 

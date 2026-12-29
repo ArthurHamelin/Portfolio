@@ -67,6 +67,12 @@ describe('the facts of his path', () => {
     expect(letterFacts(content, 'en', new Date('2027-05-01'))[2]!.text).toBe('Available now')
   })
 
+  it('tell a step by its year alone, and nothing of a project when there is none', () => {
+    const job = content.path.path.find(step => step.kind === 'job')!
+    const small: LetterContent = { ...content, path: { path: [{ ...job, start: '2019', end: '2020', place: undefined, organization: undefined }] }, projects: { projects: [] } }
+    expect(letterFacts(small, 'fr', now).map(({ text }) => text)).toEqual(['Disponible à partir du 2 avril 2027', `${job.title.fr} (2019 à 2020)`])
+  })
+
   it('leave out a date that is not written yet', () => {
     const waiting: LetterContent = { ...content, availability: { ...content.availability, until: '[TO PROVIDE]' } }
     expect(letterFacts(waiting, 'fr', now).some(({ file }) => file === 'availability.yaml')).toBe(false)

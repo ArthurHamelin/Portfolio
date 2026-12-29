@@ -170,6 +170,24 @@ describe('what cv.yaml may hold', () => {
     expect(findMarkers(content, '/nowhere')).toEqual(['content/cv.yaml: headline.fr'])
   })
 
+  it('prints a marker as it is for the date he is available from', () => {
+    expect(cv('full', { ...real, availability: { ...real.availability, until: '[TO PROVIDE]' } }).availability).toContain('[TO PROVIDE]')
+  })
+
+  it('leaves out what a project, a note or a tool does not say', () => {
+    const [project] = real.projects.projects
+    const [skill] = real.skills.skills
+    const document = cv('full', { ...real, cv: { ...real.cv, skillsNote: undefined }, projects: { projects: [{ ...project!, kind: undefined, stack: ['cobol'] }] }, skills: { skills: [{ ...skill!, category: 'unknown' as never }] } })
+    expect(document.projects).toMatchObject([{ kind: '', stack: ['cobol'] }])
+    expect(document.skills).toMatchObject([{ id: 'unknown', label: 'unknown' }])
+    expect(document.skillsNote).toBeNull()
+  })
+
+  it('says a student job still runs, by its title when it has nothing shorter', () => {
+    const { experience } = cv('one-page', withSteps([{ id: 'Caisse', kind: 'student-job', start: '2024-01', end: 'present' }]))
+    expect(experience).toMatchObject([{ place: 'caisse', dates: '01/2024 – aujourd’hui', current: true }])
+  })
+
   it('refuses an unknown id and a note too long for its line', () => {
     const onePage = { ...real.cv.onePage, steps: ['nowhere'], projects: [], skills: ['cobol'] }
     expect(checkReferences({ ...real, cv: { ...real.cv, onePage } })).toEqual([

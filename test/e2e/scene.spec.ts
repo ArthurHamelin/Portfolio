@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // The boat scene's engine (#80): a canvas that draws, and one interaction for one step (Spec 04).

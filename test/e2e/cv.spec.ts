@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { parse } from 'yaml'
 
 // French, as the visitors the site expects: the root page then needs no redirect.

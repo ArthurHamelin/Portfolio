@@ -55,6 +55,24 @@ describe('homeGraph', () => {
     expect(JSON.stringify(graph)).not.toContain('Hidden')
   })
 
+  it('gives the postal address once it is there, in the language of the page, and no family name without one', () => {
+    const content = sample()
+    content.profile.name = 'Arthur'
+    content.legal.publisher.address = { street: '1 rue du Port', postcode: '44000', city: 'Nantes', country: { fr: 'France', en: 'France (en)' } }
+    const known = homeGraph(content, 'en').find(node => node['@type'] === 'Person')!
+    expect(known.address).toEqual({ '@type': 'PostalAddress', 'streetAddress': '1 rue du Port', 'postalCode': '44000', 'addressLocality': 'Nantes', 'addressCountry': 'France (en)' })
+    expect(known).toMatchObject({ givenName: 'Arthur', familyName: undefined })
+  })
+
+  it('says where a business is, and passes over a step without organization', () => {
+    const content = sample()
+    const [school, job, , business] = content.path.path
+    content.path.path = [{ ...school!, awarded: false }, { ...job!, organization: undefined }, { ...business!, place: { city: 'Nantes', country: 'FR' } }]
+    const known = homeGraph(content, 'en').find(node => node['@type'] === 'Person')!
+    expect([known.worksFor, known.hasCredential]).toEqual([[], []])
+    expect(known.hasOccupation).toMatchObject([{ hasOccupation: { occupationLocation: { '@type': 'City', 'name': 'Nantes' } } }])
+  })
+
   it('makes each project a creative work by the person, in the page language', () => {
     expect(graph.at(-1)).toEqual({ '@type': 'CreativeWork', '@id': 'https://arthurhamelin.fr/#project-app', 'name': 'App', 'description': 'An app', 'url': 'https://arthurhamelin.fr/en?project=app', 'inLanguage': 'en', 'creator': { '@id': PERSON_ID } })
     expect(homeGraph(sample(), 'fr').at(-1)).toMatchObject({ name: 'App (fr)', url: 'https://arthurhamelin.fr?project=app' })

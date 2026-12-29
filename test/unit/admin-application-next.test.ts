@@ -60,6 +60,18 @@ describe('what an application asks for next', () => {
     expect(next({ status: 'interview', steps: [past] })).toMatchObject({ title: 'Faire le point après l’entretien', why: 'L’entretien a eu lieu le 18/12.', primary: { act: 'compose' } })
   })
 
+  it('says nothing it does not know: the day it left, the hour, the format, the person', () => {
+    expect(next({ sentAt: null })).toMatchObject({ title: 'En attente de leur réponse', why: '', isCalm: true })
+    expect(next({ status: 'interview', steps: [step('interview', '2027-01-06T00:00:00+01:00')] })).toMatchObject({ title: 'Entretien le 06/01', why: '' })
+    expect(next({ status: 'interview' })).toMatchObject({ title: 'Faire le point après l’entretien', why: '' })
+    expect(next({ status: 'closed' })).toMatchObject({ title: 'Candidature terminée', why: '' })
+  })
+
+  it('names the person who gave no news', () => {
+    const steps = [step('follow-up', '2026-12-10T00:00:00+01:00'), step('follow-up', '2026-12-01T00:00:00+01:00')]
+    expect(next({ sentAt: '2026-11-20T00:00:00+01:00', people: [CAMILLE], steps }).title).toBe('Toujours sans nouvelles de Camille Martin')
+  })
+
   it('says how a closed application ended', () => {
     expect(next({ status: 'closed', outcome: 'refused' })).toMatchObject({ title: 'Candidature terminée', why: 'Refusée.', isCalm: true })
   })

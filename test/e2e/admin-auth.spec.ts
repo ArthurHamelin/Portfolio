@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import { ADMIN_ENVIRONMENT, plugAuthenticator, prepareAdminDatabase } from './adminArea'
 
 // The passkeys of a real browser, with Chromium's virtual authenticator (Spec 21). The refusals are in

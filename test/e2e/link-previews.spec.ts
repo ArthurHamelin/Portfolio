@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test, type APIRequestContext } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 29 / issue 256: what an application that shows a preview reads in the HTML the server sends, in both languages.

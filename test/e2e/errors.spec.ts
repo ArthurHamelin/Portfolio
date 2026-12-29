@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 // Spec 15 / issue 41: the in-app 404 in the active language, and the static 500, 403, 503 (and 404) pages per locale.
 test.use({ locale: 'fr-FR' })
