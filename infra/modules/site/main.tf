@@ -1,7 +1,7 @@
 locals {
-  # server/api/health.get.ts of the site, also asked by the Dockerfile. The versions before 2.0.0 do not have it: asked
+  # server/api/health.get.ts of the site, also asked by the Dockerfile. The versions before 2.0.1 do not have it: asked
   # there, the probes would call the container dead, and going back to one of them would fail.
-  health_path = can(regex(":[01]\\.[0-9]+\\.[0-9]+$", var.image)) ? "/" : "/api/health"
+  health_path = can(regex(":([01]\\.[0-9]+\\.[0-9]+|2\\.0\\.0)$", var.image)) ? "/" : "/api/health"
 }
 
 resource "scaleway_container_namespace" "this" {
