@@ -137,6 +137,8 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 
 **Accounts of the database.** The site gets `ServerlessSQLDatabaseDataReadWrite`: it reads and writes rows. Only the key of the migrations gets `ServerlessSQLDatabaseReadWrite`, which can change the tables; it is never given to the container. The deployment key needs `ServerlessSQLDatabaseFullAccess`, `SecretManagerFullAccess` and `IAMManager` on top of its present rights.
 
+**Age of these two keys.** Scaleway ends every key after a year at most. The first deployment more than 180 days after a key was made changes it, and the site keeps the former one until its container has the new one. A key lasts 335 days: without any deployment for that long, the private area loses its database until the workflow runs again.
+
 **Deployment.** The approved run creates or updates the database, applies the migrations of the version in `PRODUCTION_IMAGE` (read at its Git tag), then deploys the image. A migration that fails stops the run, and the site keeps its present image.
 
 **Going back to an earlier version.** Set `PRODUCTION_IMAGE` to its tag, then run the workflow by hand on `main` and approve it. The probe follows the image: `/api/health` since 2.0.1, `/` for the versions before, which have no such route (`infra/modules/site`). The private area stays on in Terraform (see below) and its data stays, but a 1.x does not show it. The migrations are not undone.
@@ -160,7 +162,7 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 | `NUXT_PURGE_SECRET` | drawn by Terraform | same; the nightly purge receives the new one in the same run |
 | `NUXT_MONITORING_SECRET` | drawn by Terraform | same; type the new one on `/monitoring` and in the monitoring tool, if there is one |
 | `NUXT_SUPPRESSION_KEY` | drawn by Terraform | **never**: without it the addresses that objected are no longer recognised. Keep a copy outside Scaleway |
-| `NUXT_DATABASE_URL` | IAM key of the site | `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
+| `NUXT_DATABASE_URL` | IAM key of the site | by itself (see “Age of these two keys”), or at once: `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
 | key of the migrations | IAM key, in the state only | the same with `"migrations"` |
 | `NUXT_ADMIN_SETUP_TOKEN` | Arthur, for one passkey | see above; absent the rest of the time |
 | `NUXT_ANTHROPIC_API_KEY` | Arthur, optional: the first draft of a letter (Spec 26) | a new key in the Claude Console, in the Keychain, then `infra/scripts/private-area-secrets.sh without-token` and the workflow, then delete the old one |

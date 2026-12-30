@@ -47,9 +47,24 @@ resource "scaleway_iam_policy" "this" {
   }
 }
 
+# Scaleway ends every key after a year at most, and writes that date itself when none is asked for: Terraform then saw a
+# difference and made both keys again at every run. The date is asked for, and moves only when a key is due.
+resource "time_rotating" "key" {
+  for_each = local.accounts
+
+  rotation_days = 180
+}
+
 resource "scaleway_iam_api_key" "this" {
   for_each = local.accounts
 
   application_id = scaleway_iam_application.this[each.key].id
   description    = each.value.description
+  # 335 days: five months of margin for the first deployment after the rotation, which is what changes the key.
+  expires_at = timeadd(time_rotating.key[each.key].rfc3339, "8040h")
+
+  # The site keeps its former key until the container has the new one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
