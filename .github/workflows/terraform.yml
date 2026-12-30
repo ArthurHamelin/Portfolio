@@ -112,9 +112,14 @@ jobs:
       - run: terraform -chdir=environments/production init
       # The tables change before the image that needs them starts (Spec 21): the database first, then the migrations of
       # the version being deployed, then the rest. A migration that fails stops here, and the old image keeps running.
+      # Without the key of the site: when it is due, the last step changes it together with the container that holds it.
       - name: Create or update the database
         if: vars.ENABLE_PRIVATE_AREA == 'true'
-        run: terraform -chdir=environments/production apply -auto-approve -lock-timeout=5m -target=module.database
+        run: |
+          terraform -chdir=environments/production apply -auto-approve -lock-timeout=5m \
+            -target='module.database[0].scaleway_sdb_sql_database.this' \
+            -target='module.database[0].scaleway_iam_policy.this["migrations"]' \
+            -target='module.database[0].scaleway_iam_api_key.this["migrations"]'
       - name: Find the version to deploy
         if: vars.ENABLE_PRIVATE_AREA == 'true'
         id: version
