@@ -162,11 +162,12 @@ const holdSplash = (page: Page) => page.route(/\/_nuxt\/.*\.js/, route => route.
  * @param page The page.
  * @returns Once it stays.
  */
-const keepSplash = (page: Page) => page.addStyleTag({ content: '.page-wave--splash{animation:none!important}' }).then(() => {})
+const keepSplash = (page: Page) => page.addStyleTag({ content: '.splash{animation:none!important}' }).then(() => {})
 
 const splash: Pair[] = [
-  pair('splash boat', '.sp-b', '.page-wave__boat'),
-  pair('splash name', '.sp-n', '.page-wave__name'),
+  pair('splash boat', '.splash__boat', '.splash__boat'),
+  pair('splash name', '.splash__name', '.splash__name'),
+  pair('splash letter', '.splash__letter', '.splash__letter'),
 ]
 
 /** The splash screen (Spec 24). */

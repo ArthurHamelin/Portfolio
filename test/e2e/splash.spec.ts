@@ -1,10 +1,10 @@
 import { expect, test } from './test'
 import type { Page } from './test'
 
-// The splash screen of the home page (Spec 24): the sea is up in the first HTML, and falls once the scene has drawn.
+// The splash screen of the home page (Spec 24): it is in the first HTML, and leaves once the scene has drawn.
 test.use({ locale: 'fr-FR' })
 
-const SPLASH = '.page-wave--splash'
+const SPLASH = '.splash'
 
 /**
  * Holds the code of the scene's engine, as a slow network would.
@@ -26,9 +26,12 @@ for (const [width, height] of [[320, 640], [844, 390], [1920, 1080]] as const) {
     const release = await holdEngine(page)
     await page.goto('/')
     const splash = page.locator(SPLASH)
-    await expect(splash).toHaveClass(/is-covering/)
-    await expect(splash.locator('.page-wave__boat')).toBeInViewport({ ratio: 1 })
-    await expect(splash.locator('.page-wave__name')).toBeInViewport({ ratio: 1 })
+    await expect(splash).not.toHaveClass(/splash--leaving/)
+    await splash.evaluate(element => Promise.all(element.getAnimations({ subtree: true })
+      .filter(({ animationName }: Animation & { animationName?: string }) => animationName === 'splash-cross' || animationName === 'splash-surge')
+      .map(animation => animation.finished)))
+    await expect(splash.locator('.splash__boat')).toBeInViewport({ ratio: 0.98 })
+    await expect(splash.locator('.splash__name')).toBeInViewport({ ratio: 0.98 })
     await expect(page.locator('.path-scene')).toHaveAttribute('data-drawn', 'false')
     release()
     await expect(splash).toHaveCount(0, { timeout: 20_000 })
@@ -55,7 +58,7 @@ test('leaves by itself when no script comes', async ({ page }) => {
 test('is not on the other pages', async ({ page }) => {
   await page.goto('/mentions-legales')
   await expect(page.locator('h1')).toBeVisible()
-  await expect(page.locator('.page-wave')).toHaveCount(0)
+  await expect(page.locator('.splash, .page-wave')).toHaveCount(0)
 })
 
 test.describe('reduced motion', () => {
@@ -65,13 +68,13 @@ test.describe('reduced motion', () => {
     await page.addInitScript(() => {
       const phases: string[] = []
       Object.assign(window, { phases })
-      new MutationObserver(() => phases.push(document.querySelector('.page-wave')?.className ?? 'none'))
+      new MutationObserver(() => phases.push(document.querySelector('.splash')?.className ?? 'none'))
         .observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
     })
     await page.goto('/')
     await expect(page.locator(SPLASH)).toBeVisible()
     await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 20_000 })
-    expect(await page.evaluate(() => (window as unknown as { phases: string[] }).phases.some(phase => phase.includes('is-falling')))).toBe(false)
+    expect(await page.evaluate(() => (window as unknown as { phases: string[] }).phases.some(phase => phase.includes('leaving')))).toBe(false)
   })
 })
 

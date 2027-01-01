@@ -8,5 +8,5 @@ import type { Page } from '@playwright/test'
 export async function gotoHydrated(page: Page, url: string) {
   await page.goto(url)
   await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
-  await page.locator('.page-wave').waitFor({ state: 'detached' })
+  await page.locator('.splash, .page-wave').waitFor({ state: 'detached' })
 }

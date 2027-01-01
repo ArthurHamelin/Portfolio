@@ -56,7 +56,7 @@ async function appShown(page: Page) {
     const root = document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null
     return !root || Boolean(root.__vue_app__)
   })
-  await page.locator('.page-wave').waitFor({ state: 'detached' })
+  await page.locator('.splash, .page-wave').waitFor({ state: 'detached' })
 }
 
 /**

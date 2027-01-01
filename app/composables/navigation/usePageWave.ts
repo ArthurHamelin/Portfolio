@@ -3,8 +3,8 @@ export type PageWavePhase = 'rising' | 'covering' | 'falling'
 
 /** Past this time in ms a phase ends by itself: a tab in the background plays no animation, so none would end it. */
 const PHASE_LIMIT = 1200
-/** Time in ms the splash screen stays at least, counted from the first paint: shorter, it would only flash. */
-const SPLASH_MINIMUM = 800
+/** Time in ms the splash screen stays at least, counted from the first paint: that of its opening (SplashScreen.scss). */
+const SPLASH_MINIMUM = 1600
 /** Past this time in ms the page shows even if its scene has not drawn: an engine that fails must not hide the site. */
 const SCENE_LIMIT = 3000
 /** Past this time in ms the wave falls even if the new page has not come: a slow network must not hide the site. */
@@ -82,7 +82,7 @@ export function usePageWave() {
 
   /**
    * Waits for the boat scene of the home page, never past its limit.
-   * @param isSplash Whether the splash screen is up: it also stays long enough to be seen.
+   * @param isSplash Whether the splash screen is up: it also plays its opening to the end.
    * @returns A promise kept once the page can be shown.
    */
   async function sceneReady(isSplash: boolean) {

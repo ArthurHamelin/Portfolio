@@ -178,7 +178,7 @@ export async function playScenario(name) {
  * @returns {boolean} True when it is ready.
  */
 export function pageReady() {
-  return document.querySelector('.path-scene')?.getAttribute('data-drawn') === 'true' && !document.querySelector('.page-wave')
+  return document.querySelector('.path-scene')?.getAttribute('data-drawn') === 'true' && !document.querySelector('.splash, .page-wave')
 }
 
 /**

@@ -7,11 +7,13 @@ The home page opens on a splash screen that leaves as soon as the boat scene is 
 
 ## Splash screen of the home page (Must, Arthur 2027-01-01, decision 148)
 - **Arthur’s words: “add a splash screen while loading instead of the skeletons of the start”.** It replaces the still scene of decision 115 (the port and the moored boat), which is gone.
-- **Look:** the sea of the page changes (Spec 02, decision 117), already up in the first HTML: the far swell fills the window, the near one stops halfway, the sailing boat rides it and the name stands in its water, in the title typeface. Light and night. Boards `Chargement`, `ChargementSombre`, `ChargementMobile`.
-- **When it leaves:** once the scene has drawn its first frame, and not before 0.8 s after the first paint, or it would only flash. The sea then falls with the boat, in the 0.6 s of a page change, on a scene already there.
-- **It never holds the site:** it leaves 3 s after the page is ready if the scene has not drawn, and 6 s after the first paint if no script comes (style sheet alone). Without JavaScript it does not show.
+- **He then asked for more (“can’t you do better, and with an animation”, 2027-01-01):** the screen tells a short story instead of holding still.
+- **The opening, 1.6 s:** an empty sea of four swells that roll at their own pace; the boat sails in from the left, pitching, with its wake; the letters of the name come out of the water one by one behind it, throwing drops, then float; meanwhile the sun comes up behind the name (the moon at night). It ends on the name and the boat side by side on the waterline. Boards `Chargement`, `ChargementSombre`, `ChargementMobile`.
+- **The way out, 0.65 s:** once the opening is over and the scene has drawn its first frame, the boat sails on to the right, the sky clears and the sea falls with the name, on a scene already there.
+- **It never holds the site:** it leaves 3 s after the page is ready if the scene has not drawn, and 7 s after the first paint if no script comes (style sheet alone). Without JavaScript it does not show.
+- The style sheet plays it all, by transforms and opacity only, from the first paint: no script and no image.
 - **Where:** each time the home page is loaded, in both languages. A change of page has its own wave, which now waits for the scene too when it leads to the home page. The other pages have no splash screen.
-- **Reduced motion:** the boat does not rock and the screen leaves at once, without a fall.
+- **Reduced motion:** the name and the boat are there from the start, still, and the screen leaves at once.
 - **Accessibility and search:** the splash screen is hidden from assistive technologies; the live region of the scene says “Loading the scene…”, and the whole page is in the HTML under it.
 - If the scene cannot start, its box keeps the colours of the sky and the sea; the name, the links and the step list work. “Naviguer” stays a pale pill out of the tab order, and is not shown without JavaScript.
 
