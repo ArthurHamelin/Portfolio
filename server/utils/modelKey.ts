@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { scrypt } from 'node:crypto'
+import { promisify } from 'node:util'
 import Anthropic from '@anthropic-ai/sdk'
 import { useRuntimeConfig } from 'nuxt/server'
 import type { ModelKeyState } from '../../shared/admin/modelKey'
@@ -72,7 +73,11 @@ export async function readModelKeyState(): Promise<ModelKeyState> {
 }
 
 /**
- * Names the key in the audit log without giving any of it.
- * @returns The beginning of its hash.
+ * Names the key in the audit log without giving any of it. A slow hash salted with the secret of the site: the log alone
+ * does not tell whether a key found elsewhere is this one.
+ * @returns Eight hexadecimal digits, the same every time for one key.
  */
-export const keyFingerprint = (): string => createHash('sha256').update(useRuntimeConfig().anthropic.apiKey).digest('hex').slice(0, 8)
+export async function keyFingerprint(): Promise<string> {
+  const { anthropic, appSecret } = useRuntimeConfig()
+  return (await promisify<string, string, number, Buffer>(scrypt)(anthropic.apiKey, appSecret, 4)).toString('hex')
+}

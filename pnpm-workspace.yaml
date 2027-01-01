@@ -13,14 +13,13 @@ permissions:
 # out as soon as those packages follow.
 overrides:
   'domutils@<4.1.0': ^4.1.2
-  'tar@<8.0.2': ^8.0.2
+  'tar@<8.2.2': ^8.2.2
   'css-what@<8.1.0': ^8.1.0
   'esbuild@<0.25.0': ^0.25.12
-  'glob@<14.0.6': ^14.0.9
-  'minimatch@<11.0.8': ^11.0.13
+  'glob@<15.0.14': ^15.0.14
+  'minimatch@<11.0.25': ^11.0.25
+  '@isaacs/nonrecursive-glob-match@<1.1.11': ^1.1.11
   'node-forge@<1.5.0': ^1.5.0
   'ws@>=8.0.0 <8.23.4': ^8.23.4
-audit:
-  ignore:
-    # zod 3 of @nuxt/content, which reads content/ at build time: nothing a visitor sends reaches it, and the server has zod 4.
-    - GHSA-mrhx-c7xc-m3w5
+  # @nuxt/content asks for zod 3 but reads the schemas of zod 4 too, which are the ones of this site.
+  'zod@<4.6.6': ^4.6.6
