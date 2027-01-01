@@ -1,7 +1,13 @@
 <script setup lang="ts">
 // The wave that hides the screen while the page changes (Spec 02): the sea of the travels (TripLayer), as tall as the
-// window. Decorative: hidden from assistive technology, no pointer.
+// window. The first time, on the home page, the splash screen stands in its place (Spec 24). Decorative: hidden from assistive technology, no pointer.
 const { phase } = usePageWave()
+if (import.meta.server && isHomePage(useRoute().path)) phase.value = 'covering'
+/** Whether the screen is hidden since the page was opened, and not for a change of page. */
+const isSplash = ref(phase.value === 'covering')
+watch(phase, (next) => {
+  if (!next) isSplash.value = false
+})
 
 /** Ends a phase with the animation of the front swell, the last to stop. */
 function endPhase() {
@@ -11,8 +17,13 @@ function endPhase() {
 </script>
 
 <template>
+  <SplashScreen
+    v-if="isSplash && phase"
+    :is-leaving="phase === 'falling'"
+    @gone="endPhase"
+  />
   <div
-    v-if="phase"
+    v-else-if="phase"
     class="page-wave"
     :class="`is-${phase}`"
     aria-hidden="true"

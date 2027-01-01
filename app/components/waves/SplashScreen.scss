@@ -1,0 +1,260 @@
+// The opening lasts as long as SPLASH_MINIMUM (usePageWave.ts): a change there comes here too.
+$crossing: 1.35s;
+$crest: 7.5rem;
+
+.splash {
+  --sky: linear-gradient(var(--scene-day-sky-1), var(--scene-day-sky-2) 40%, var(--scene-day-sky-3) 62%);
+  --light: var(--scene-day-sun);
+  --drop: var(--scene-day-sea-4);
+  --foam: var(--scene-day-foam);
+  --deep: var(--scene-day-sea-low-5);
+
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  // If the script never comes, the page shows without it.
+  animation: splash-give-up 0.3s 7s forwards;
+
+  .dark & {
+    --sky: linear-gradient(var(--scene-night-sky-1), var(--scene-night-sky-2) 40%, var(--scene-night-sky-3) 62%);
+    --light: var(--scene-night-sun);
+    --drop: var(--scene-night-foam);
+    --foam: var(--scene-night-foam);
+    --deep: var(--scene-night-sea-low-4);
+  }
+
+  &--leaving { pointer-events: none; }
+
+  // Without JavaScript nothing would lower it.
+  @media (scripting: none) { display: none; }
+}
+
+.splash__sky {
+  position: absolute;
+  inset: 0;
+  background: var(--sky);
+
+  // The sun of the departure comes up while the boat crosses.
+  &::before {
+    position: absolute;
+    --disc: clamp(13rem, 44vmin, 26rem);
+
+    top: calc(54% - var(--disc) * 0.66);
+    left: calc(50% - var(--disc) / 2);
+    width: var(--disc);
+    height: var(--disc);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--light) 46%, color-mix(in srgb, var(--light) 30%, transparent) 47% 68%, color-mix(in srgb, var(--light) 14%, transparent) 69% 99%, transparent);
+    content: "";
+    animation: splash-sunrise $crossing cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  // At night the moon does: the crescent of the scene (drawMoon, sky.ts), clear of the name so that its shape shows.
+  .dark &::before {
+    --disc: clamp(6rem, 30vmin, 16rem);
+    --under: 45vh;
+
+    top: calc(30% - var(--disc) * 0.7);
+    background: var(--light);
+    mask: radial-gradient(circle at 72% 38%, transparent calc(var(--disc) * 0.425), currentcolor calc(var(--disc) * 0.43));
+  }
+}
+
+// Each swell is a line of crests above its water; they roll at their own pace, the near one faster.
+.splash__swell {
+  position: absolute;
+  inset: var(--level) -4rem 0;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--scene-sea3), var(--low, var(--scene-sea3)) 45%);
+    content: "";
+  }
+
+  &--far {
+    --level: 55%;
+    --scene-sea3: var(--scene-sea1);
+    --roll: 9s;
+  }
+
+  &--middle {
+    --level: 59%;
+    --scene-sea3: var(--scene-sea2);
+    --roll: 6s;
+  }
+
+  &--near {
+    --level: 65%;
+    --roll: 3.6s;
+  }
+
+  // In front of the name: the visitor looks from the water.
+  &--front {
+    --level: 86%;
+    --scene-sea3: var(--deep);
+    --roll: 2.8s;
+  }
+}
+
+.splash__crest {
+  position: absolute;
+  bottom: calc(100% - 1px); // no hairline between the crest and its water
+  left: 0;
+  width: 100%;
+  min-width: 60rem; // on a phone the crests keep their shape
+  height: $crest;
+  // The drawing goes on past its box, by more than the crest it rolls by.
+  overflow: visible;
+  animation: splash-roll var(--roll) linear infinite;
+}
+
+// The name and the boat stand on one line, their feet in the near swell, which is painted over them.
+.splash__name {
+  position: absolute;
+  // The water stands 2.25rem above the swell's box.
+  bottom: calc(100% + 2.05rem - 0.12em);
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  color: var(--scene-hull);
+  font-family: var(--font-title);
+  font-size: min(11vw, 20vh, 7rem);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  white-space: pre;
+  transform: translateX(-50%);
+}
+
+.splash__letter {
+  position: relative;
+  z-index: 1; // over the wake of the boat
+  // Out of the water one after the other, as the boat passes; then each floats at its own moment of the swell.
+  animation:
+    splash-surge 0.5s calc(0.3s + var(--index) * 0.062s) cubic-bezier(0.3, 1.7, 0.5, 1) both,
+    splash-float 1.3s calc(var(--index) * -0.37s) ease-in-out infinite alternate;
+
+  // The drops it throws.
+  &::before {
+    position: absolute;
+    bottom: 0.1em;
+    left: 40%;
+    width: 0.09em;
+    height: 0.09em;
+    border-radius: 50%;
+    background: var(--drop);
+    box-shadow: 0.3em 0.12em 0 -0.01em var(--drop), -0.24em 0.18em 0 -0.015em var(--drop);
+    content: "";
+    animation: splash-drops 0.6s calc(0.32s + var(--index) * 0.062s) ease-out both;
+  }
+}
+
+.splash__course {
+  position: relative;
+  margin-left: 0.2em;
+  animation: splash-cross $crossing cubic-bezier(0.3, 0.25, 0.35, 1) both;
+}
+
+// Its wake, gone once it has stopped.
+.splash__course::before {
+  position: absolute;
+  right: 70%;
+  bottom: 0.2em;
+  width: 2.4em;
+  height: 0.1em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--foam));
+  content: "";
+  animation: splash-settle 0.5s ($crossing - 0.45s) ease-in both;
+}
+
+.splash__boat {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 1.9em;
+  transform-origin: 50% 92%;
+  animation: splash-pitch 1.1s ease-in-out infinite alternate;
+}
+
+.splash--leaving {
+  .splash__sky { animation: splash-fade 0.45s ease-out both; }
+  .splash__swell { animation: splash-fall 0.65s cubic-bezier(0.55, 0, 0.75, 0.6) both; }
+  .splash__course { animation: splash-leave 0.65s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+}
+
+@keyframes splash-sunrise {
+  from { transform: translateY(var(--under, 75%)); }
+}
+
+@keyframes splash-roll {
+  // One crest of the drawing: 100 of its 1280 units.
+  to { transform: translateX(-7.8125%); }
+}
+
+@keyframes splash-cross {
+  from { transform: translateX(-82vw); }
+}
+
+@keyframes splash-pitch {
+  from { transform: translateY(0.03em) rotate(-5deg); }
+  to { transform: translateY(-0.03em) rotate(4deg); }
+}
+
+@keyframes splash-surge {
+  from { transform: translateY(130%) rotate(-14deg); }
+}
+
+@keyframes splash-float {
+  from { translate: 0 0.03em; rotate: -1.5deg; }
+  to { translate: 0 -0.04em; rotate: 1.5deg; }
+}
+
+@keyframes splash-drops {
+  from { transform: translateY(0) scale(1); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-1.15em) scale(0.6); }
+}
+
+@keyframes splash-settle {
+  to { opacity: 0; }
+}
+
+@keyframes splash-fade {
+  to { opacity: 0; }
+}
+
+// Far enough for the name and the boat to go under with the near swell.
+@keyframes splash-fall {
+  to { transform: translateY(calc(100% + 16rem)); }
+}
+
+@keyframes splash-leave {
+  to { transform: translateX(70vw); }
+}
+
+@keyframes splash-give-up {
+  to { visibility: hidden; opacity: 0; }
+}
+
+// Still, and complete from the start: the boat beside the name.
+@mixin still {
+  .splash__letter,
+  .splash__course,
+  .splash__boat,
+  .splash__crest,
+  .splash__sky::before {
+    animation: none !important;
+  }
+
+  .splash__letter::before,
+  .splash__course::before {
+    display: none;
+  }
+}
+
+html.reduce-motion { @include still; }
+
+@media (prefers-reduced-motion: reduce) { @include still; }

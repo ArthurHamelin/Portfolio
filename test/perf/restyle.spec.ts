@@ -70,6 +70,10 @@ test('a crossing leaves the page almost idle', async ({ page, browser }) => {
     } as typeof Worker.prototype.addEventListener
   })
   await openHome(page)
+  // Between two demonstrations of the departure: cut short by the click, one would send a status of its own.
+  const hint = page.locator('.path-scene__hint')
+  await hint.waitFor({ state: 'visible' })
+  await hint.waitFor({ state: 'hidden' })
   /**
    * The statuses received so far.
    * @returns Their number.
