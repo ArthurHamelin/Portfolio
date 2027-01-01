@@ -35,7 +35,7 @@ $crest: 7.5rem;
   inset: 0;
   background: var(--sky);
 
-  // The sun of the departure, or the moon, comes up while the boat crosses.
+  // The sun of the departure comes up while the boat crosses.
   &::before {
     position: absolute;
     --disc: clamp(13rem, 44vmin, 26rem);
@@ -48,6 +48,16 @@ $crest: 7.5rem;
     background: radial-gradient(closest-side, var(--light) 46%, color-mix(in srgb, var(--light) 30%, transparent) 47% 68%, color-mix(in srgb, var(--light) 14%, transparent) 69% 99%, transparent);
     content: "";
     animation: splash-sunrise $crossing cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  // At night the moon does: the crescent of the scene (drawMoon, sky.ts), clear of the name so that its shape shows.
+  .dark &::before {
+    --disc: clamp(6rem, 30vmin, 16rem);
+    --under: 45vh;
+
+    top: calc(30% - var(--disc) * 0.7);
+    background: var(--light);
+    mask: radial-gradient(circle at 72% 38%, color-mix(in srgb, currentcolor 9%, transparent) calc(var(--disc) * 0.425), currentcolor calc(var(--disc) * 0.43));
   }
 }
 
@@ -176,7 +186,7 @@ $crest: 7.5rem;
 }
 
 @keyframes splash-sunrise {
-  from { transform: translateY(75%); }
+  from { transform: translateY(var(--under, 75%)); }
 }
 
 @keyframes splash-roll {
