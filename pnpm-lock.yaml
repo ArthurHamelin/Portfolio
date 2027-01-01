@@ -259,8 +259,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.1)
       '@fontsource/atkinson-hyperlegible':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/chewy':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1007,8 +1007,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource/atkinson-hyperlegible@5.3.1':
-    resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
+  '@fontsource/atkinson-hyperlegible@6.0.0':
+    resolution: {integrity: sha512-50jlNlsmF3ty63hiY88tL/ECFBXuPYOSxZQEOxOP6nZpGqF9F+yFCPzaetFqyApQzczAkS5p0UDPuYVTOgUWhg==}
 
   '@fontsource/chewy@5.3.1':
     resolution: {integrity: sha512-F12FV6oefp5jfTgac9rYHjG6e1SvKdUMPNuKoKtCVswYQr1j75Bt56QQ3r3XFzOhuN3YaCRvLq0vLxSzVtQwUQ==}
@@ -9286,7 +9286,7 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.48(typescript@6.0.3)
 
-  '@fontsource/atkinson-hyperlegible@5.3.1': {}
+  '@fontsource/atkinson-hyperlegible@6.0.0': {}
 
   '@fontsource/chewy@5.3.1': {}
 

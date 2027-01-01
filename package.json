@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
     "@fontsource/chewy": "^5.3.1",
     "@iconify-json/lucide": "^1.2.169",
     "@iconify-json/simple-icons": "^1.2.107",
