@@ -120,11 +120,7 @@ $crest: 7.5rem;
   align-items: flex-end;
   margin: 0;
   color: var(--scene-hull);
-  font-family: var(--font-title);
   font-size: min(11vw, 20vh, 7rem);
-  line-height: 0.9;
-  letter-spacing: 0.005em;
-  white-space: pre;
   transform: translateX(-50%);
 }
 
@@ -149,6 +145,16 @@ $crest: 7.5rem;
     content: "";
     animation: splash-drops 0.6s calc(0.32s + var(--index) * 0.062s) ease-out both;
   }
+}
+
+// Drawn, not written: no font has come yet at the first paint (splashName.ts).
+.splash__glyph {
+  display: block;
+  width: calc(var(--width) * 0.001em);
+  height: 0.9em;
+  margin-right: 0.005em;
+  overflow: visible;
+  fill: currentcolor;
 }
 
 .splash__course {

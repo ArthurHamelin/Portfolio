@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { SPLASH_NAME } from './splashName'
+
 // The splash screen of the home page (Spec 24), in its first HTML until the scene has drawn: the boat sails in, the
 // letters of the name come out of the water in its wake, then it sails on while the sea falls. All of it is played by the
 // style sheet, so it starts with the first paint, before any script. Decorative: the page under it says the same.
@@ -10,9 +12,6 @@ const emit = defineEmits<{
   /** The sea has left the screen. */
   gone: []
 }>()
-
-const { t } = useI18n()
-const letters = [...t('scene.splash')]
 </script>
 
 <template>
@@ -30,11 +29,14 @@ const letters = [...t('scene.splash')]
     >
       <p class="splash__name">
         <span
-          v-for="(letter, index) in letters"
+          v-for="(letter, index) in SPLASH_NAME"
           :key="index"
           class="splash__letter"
-          :style="{ '--index': index }"
-        >{{ letter }}</span>
+          :style="{ '--index': index, '--width': letter.width }"
+        ><svg
+          class="splash__glyph"
+          :viewBox="`0 -788 ${letter.width} 900`"
+        ><path :d="letter.outline" /></svg></span>
         <span class="splash__course"><SvgoBoat class="splash__boat" /></span>
       </p>
       <SvgoTripSeaFront class="splash__crest" />
