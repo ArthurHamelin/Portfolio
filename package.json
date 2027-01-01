@@ -52,7 +52,7 @@
     "@simplewebauthn/server": "^14.2.1",
     "drizzle-orm": "^0.45.4",
     "micromark": "^4.0.3",
-    "nodemailer": "^11.2.0",
+    "nodemailer": "^11.4.0",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "0.6.5",
     "nuxt-email-renderer": "4.2.2",
