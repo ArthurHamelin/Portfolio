@@ -57,7 +57,7 @@ $crest: 7.5rem;
 
     top: calc(30% - var(--disc) * 0.7);
     background: var(--light);
-    mask: radial-gradient(circle at 72% 38%, color-mix(in srgb, currentcolor 9%, transparent) calc(var(--disc) * 0.425), currentcolor calc(var(--disc) * 0.43));
+    mask: radial-gradient(circle at 72% 38%, transparent calc(var(--disc) * 0.425), currentcolor calc(var(--disc) * 0.43));
   }
 }
 
