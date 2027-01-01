@@ -59,7 +59,7 @@ const ceremony = defineWebAuthnRegisterEventHandler({
     await sendAlert(event, 'passkey-added', user.userName.trim())
   },
   onError: async (event) => {
-    if (!await hasTooManyRefusals('passkey.added')) await writeAudit(event, 'passkey.added', undefined, 'refused')
+    if (!await hasTooManyRefusals(['passkey.added'])) await writeAudit(event, 'passkey.added', undefined, 'refused')
     throw createError({ status: 400, message: 'Registration refused' })
   },
 })

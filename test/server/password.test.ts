@@ -17,7 +17,7 @@ const SETUP_TOKEN = 'setup-token-of-the-tests-long-enough-to-be-accepted'
 const PASSWORD = 'un mot de passe inventé'
 const MINUTE = 60_000
 
-let routes: Record<'save' | 'enter' | 'confirm' | 'status' | 'remove' | 'session', (event: never) => unknown>
+let routes: Record<'save' | 'enter' | 'confirm' | 'status' | 'remove' | 'session' | 'signOut', (event: never) => unknown>
 let key: string
 
 useAreaDatabase()
@@ -30,6 +30,7 @@ beforeAll(async () => {
     status: (await import('../../server/api/admin/password/index.get')).default,
     remove: (await import('../../server/api/admin/password/index.delete')).default,
     session: (await import('../../server/api/admin/auth/session.get')).default,
+    signOut: (await import('../../server/api/admin/auth/sign-out.post')).default,
   }
 })
 
@@ -147,10 +148,15 @@ describe('alerts', () => {
       const headers = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Firefox/140.0' }
       expect((await new Browser().call(routes.enter, { body: { password: PASSWORD, code: wrongCode() }, headers })).status).toBe(401)
       expect(await subjects()).toHaveLength(1)
+      const browser = new Browser()
       for (const shift of [0, 1]) {
-        expect((await new Browser().call(routes.enter, { body: { password: PASSWORD, code: code(shift) }, headers })).status).toBe(200)
+        expect((await browser.call(routes.enter, { body: { password: PASSWORD, code: code(shift) }, headers })).status).toBe(200)
         expect(await subjects()).toEqual(['Connexion depuis un nouveau navigateur', 'Un mot de passe a été enregistré'])
       }
+      // Another one under the same name, once the code above can no longer be taken for a used one.
+      await area.test.database.update(passwordSignIns).set({ lastStep: 0 })
+      expect((await new Browser().call(routes.enter, { body: { password: PASSWORD, code: code() }, headers })).status).toBe(200)
+      expect(await subjects()).toHaveLength(3)
     }
     finally {
       runtimeConfig.mail.folder = ''
@@ -214,13 +220,28 @@ describe('sign-in', () => {
 
   it('no longer looks after a hundred refusals in an hour, and stops filling the log', async () => {
     await save(new Browser())
+    const known = new Browser()
+    await enter(known)
+    await known.call(routes.signOut)
+    await area.test.database.update(passwordSignIns).set({ lastStep: 0 })
     await area.test.database.insert(auditLog).values(Array.from({ length: 100 }, () => ({ action: 'password.opened', result: 'refused' as const })))
     const before = await area.test.database.$count(auditLog)
     expect((await enter(new Browser())).status).toBe(401)
     expect(await area.test.database.$count(auditLog)).toBe(before)
+    const forger = new Browser()
+    forger.cookie = '__Host-known-browser=forged'
+    expect((await enter(forger)).status).toBe(401)
+    // The browser he already used still opens, and is still refused a wrong code.
+    expect((await enter(known, wrongCode())).status).toBe(401)
+    expect((await enter(known)).status).toBe(200)
+    await area.test.database.update(passwordSignIns).set({ lastStep: 0 })
     // His open session can still be confirmed.
     const browser = await openBrowser()
     expect((await browser.call(routes.confirm, { body: { password: PASSWORD, code: code() } })).status).toBe(200)
+    // A copied cookie does not guess without end either.
+    await area.test.database.update(passwordSignIns).set({ lastStep: 0 })
+    await area.test.database.insert(auditLog).values(Array.from({ length: 900 }, () => ({ action: 'password.opened', result: 'refused' as const })))
+    expect((await enter(known)).status).toBe(401)
   })
 
   it('no longer opens once the secret of the site changed', async () => {

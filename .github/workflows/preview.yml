@@ -52,6 +52,7 @@ jobs:
             SITE_INDEXABLE=false
             UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID }}
           cache-from: type=gha
+          no-cache-filters: run
       - run: scripts/check-image.sh portfolio:preview
       # A preview must never be indexed: stop here if the build lost the setting.
       - name: Check that the preview is noindex

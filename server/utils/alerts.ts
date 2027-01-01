@@ -3,6 +3,7 @@ import type { RequestEvent } from 'nuxt/server'
 import siteContent from '#mail-content'
 import { insertAuditEntry, isKnownBrowser, isKeyReported } from '../repositories/audit'
 import { browserLabel } from './clientAddress'
+import { hasKnownBrowserCookie } from './databaseBudget'
 import { keyFingerprint, readModelKeyState } from './modelKey'
 import { isMailReady, sendMail } from './sendMail'
 
@@ -13,7 +14,7 @@ const PATIENCE = 5_000
 const ALERTS = {
   'passkey-added': { subject: 'Une clé d’accès a été ajoutée', text: 'Une clé d’accès vient d’être ajoutée à ton espace privé' },
   'password-saved': { subject: 'Un mot de passe a été enregistré', text: 'Un mot de passe et son code viennent d’être enregistrés pour ton espace privé' },
-  'new-browser': { subject: 'Connexion depuis un nouveau navigateur', text: 'Une connexion à ton espace privé vient d’un navigateur jamais vu depuis un an' },
+  'new-browser': { subject: 'Connexion depuis un nouveau navigateur', text: 'Une connexion à ton espace privé vient d’un navigateur que le site ne reconnaît pas' },
   'cloned-passkey': { subject: 'Une clé d’accès a peut-être été copiée', text: 'Une connexion a été refusée : le compteur de cette clé d’accès est revenu en arrière, une copie en circule peut-être' },
 }
 
@@ -55,13 +56,14 @@ export async function sendAlert(event: RequestEvent, alert: keyof typeof ALERTS,
 }
 
 /**
- * Writes to Arthur when a sign-in comes from a browser the audit log does not know. To call before the sign-in is logged.
+ * Writes to Arthur when a sign-in comes from a browser without the cookie of a former sign-in, or under a name the audit
+ * log does not know: the name alone is that of any Safari on a Mac. To call before the sign-in is logged.
  * @param event The request.
  * @param passkeyLabel The label of the passkey; none for the password and its code.
  */
 export async function alertNewBrowser(event: RequestEvent, passkeyLabel?: string): Promise<void> {
   try {
-    if (!await isKnownBrowser(browserLabel(event))) await sendAlert(event, 'new-browser', passkeyLabel)
+    if (!hasKnownBrowserCookie(event) || !await isKnownBrowser(browserLabel(event))) await sendAlert(event, 'new-browser', passkeyLabel)
   }
   catch {
     // The session is open by now: an error here would refuse a sign-in that took place.
@@ -76,7 +78,7 @@ export async function alertNewBrowser(event: RequestEvent, passkeyLabel?: string
 export async function alertRefusedModelKey(): Promise<void> {
   try {
     if (await readModelKeyState() !== 'refused') return
-    const target = `empreinte ${keyFingerprint()}`
+    const target = `empreinte ${await keyFingerprint()}`
     if (await isKeyReported(target)) return
     await insertAuditEntry({ action: 'model-key.checked', target, result: 'refused' })
     await writeToArthur('La clé de l’IA est refusée', `Anthropic refuse la clé qui sert aux lettres et aux CV de ton espace privé. Elle a peut-être été révoquée ou désactivée.\n\nL’IA est coupée en attendant ; le reste marche normalement. Pour la remettre : crée une nouvelle clé de production dans la Console Claude, puis remets le site en ligne avec elle.\n\n${useRuntimeConfig().adminOrigin}/admin\n`)

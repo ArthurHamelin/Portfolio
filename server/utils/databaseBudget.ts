@@ -23,7 +23,8 @@ const KNOWN_BROWSER_LENGTH = 365 * 24 * 3600
 const budget = { wakings: WAKINGS, at: 0, openUntil: 0 }
 
 /**
- * The value of the cookie. The same for every browser: it opens nothing, it only spares one the budget of strangers.
+ * The value of the cookie. The same for every browser: it opens nothing, it only spares one what
+ * strangers use up.
  * @returns The value, which nobody can make without the secret of the site.
  */
 const knownBrowserValue = (): string => createHmac('sha256', useRuntimeConfig().appSecret).update('known-browser').digest('base64url')
@@ -37,14 +38,23 @@ export function rememberBrowser(event: RequestEvent): void {
 }
 
 /**
+ * Tells whether a request carries the cookie of a browser that signed in within the year.
+ * @param event The request.
+ * @returns True for the value the site wrote, and no other.
+ */
+export function hasKnownBrowserCookie(event: RequestEvent): boolean {
+  const sent = Buffer.from(getCookie(event, KNOWN_BROWSER) ?? '')
+  const expected = Buffer.from(knownBrowserValue())
+  return sent.length === expected.length && timingSafeEqual(sent, expected)
+}
+
+/**
  * Tells whether somebody signed in with this browser, without asking the database.
  * @param event The request.
  * @returns True for a year after a sign-in, and while a session is open.
  */
 async function isBrowserKnown(event: RequestEvent): Promise<boolean> {
-  const sent = Buffer.from(getCookie(event, KNOWN_BROWSER) ?? '')
-  const expected = Buffer.from(knownBrowserValue())
-  if (sent.length === expected.length && timingSafeEqual(sent, expected)) return true
+  if (hasKnownBrowserCookie(event)) return true
   // The session cookie is sealed: its content was written by the site. Read only when there is one, or an empty one is sent.
   return Boolean(getCookie(event, useRuntimeConfig().session.name ?? '') && (await getUserSession(event)).user?.sessionId)
 }

@@ -40,7 +40,7 @@ jobs:
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          install_args: node pnpm
+          install_args: node pnpm trivy
       - run: pnpm install --frozen-lockfile
       # A known high or critical vulnerability stops here (Spec 21).
       - run: pnpm audit --prod --audit-level high
@@ -63,7 +63,9 @@ jobs:
           tags: portfolio:release
           build-args: UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID }}
           cache-from: type=gha
+          no-cache-filters: run
       - run: scripts/check-image.sh portfolio:release
+      - run: scripts/scan-image.sh portfolio:release
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io

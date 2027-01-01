@@ -8,6 +8,7 @@ import { noteCodeUse, savedPasswordSignIn, takeCodeTry, WRONG_CODES_LIMIT } from
 import type { PasswordSignIn } from '../repositories/passwordSignIn'
 import { alertNewBrowser } from './alerts'
 import { hasTooManyRefusals, writeAudit } from './audit'
+import { hasKnownBrowserCookie } from './databaseBudget'
 import { matchingStep } from './oneTimeCode'
 
 /** What a sign-in by password sends. */
@@ -120,8 +121,8 @@ export async function checkPassword(event: RequestEvent, action: PasswordCheck, 
  */
 async function compareAnswer(event: RequestEvent, action: PasswordCheck, answer: PasswordAnswer): Promise<boolean> {
   // Nothing is written then: the log itself must not grow without end. The wrong codes count too, or the lock would tell
-  // that a password was right.
-  if (await hasTooManyRefusals(action, 'password.code-refused')) return false
+  // that a password was right. A browser that signed in before has a limit of its own, or strangers could keep Arthur out.
+  if (await hasTooManyRefusals([action, 'password.code-refused'], hasKnownBrowserCookie(event))) return false
   const saved = await savedPasswordSignIn()
   const opened = saved ? openSeal(saved.sealed) : null
   const secrets = opened ?? NOBODY
