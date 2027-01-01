@@ -121,9 +121,8 @@ export async function checkPassword(event: RequestEvent, action: PasswordCheck, 
  */
 async function compareAnswer(event: RequestEvent, action: PasswordCheck, answer: PasswordAnswer): Promise<boolean> {
   // Nothing is written then: the log itself must not grow without end. The wrong codes count too, or the lock would tell
-  // that a password was right. A browser that signed in before is let through, or strangers could keep Arthur out: the
-  // limit by address still holds it.
-  if (!hasKnownBrowserCookie(event) && await hasTooManyRefusals(action, 'password.code-refused')) return false
+  // that a password was right. A browser that signed in before has a limit of its own, or strangers could keep Arthur out.
+  if (await hasTooManyRefusals([action, 'password.code-refused'], hasKnownBrowserCookie(event))) return false
   const saved = await savedPasswordSignIn()
   const opened = saved ? openSeal(saved.sealed) : null
   const secrets = opened ?? NOBODY

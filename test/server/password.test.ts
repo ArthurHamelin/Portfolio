@@ -238,6 +238,10 @@ describe('sign-in', () => {
     // His open session can still be confirmed.
     const browser = await openBrowser()
     expect((await browser.call(routes.confirm, { body: { password: PASSWORD, code: code() } })).status).toBe(200)
+    // A copied cookie does not guess without end either.
+    await area.test.database.update(passwordSignIns).set({ lastStep: 0 })
+    await area.test.database.insert(auditLog).values(Array.from({ length: 900 }, () => ({ action: 'password.opened', result: 'refused' as const })))
+    expect((await enter(known)).status).toBe(401)
   })
 
   it('no longer opens once the secret of the site changed', async () => {

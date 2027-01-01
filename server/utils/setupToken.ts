@@ -44,7 +44,7 @@ const isSetupOpen = async (): Promise<boolean> =>
 export async function requireSetupToken(event: RequestEvent, token: string): Promise<string> {
   if (!await isSetupOpen()) throw createError({ status: 404, message: 'Not found' })
   if (!isSetupToken(token)) {
-    if (!await hasTooManyRefusals('setup.used')) await writeAudit(event, 'setup.used', undefined, 'refused')
+    if (!await hasTooManyRefusals(['setup.used'])) await writeAudit(event, 'setup.used', undefined, 'refused')
     throw createError({ status: 401, message: 'Unauthorized' })
   }
   return hashOf(token).toString('hex')
