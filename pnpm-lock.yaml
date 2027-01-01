@@ -262,8 +262,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/chewy':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@iconify-json/lucide':
         specifier: ^1.2.169
         version: 1.2.169
@@ -1010,8 +1010,8 @@ packages:
   '@fontsource/atkinson-hyperlegible@5.3.1':
     resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
 
-  '@fontsource/chewy@5.3.1':
-    resolution: {integrity: sha512-F12FV6oefp5jfTgac9rYHjG6e1SvKdUMPNuKoKtCVswYQr1j75Bt56QQ3r3XFzOhuN3YaCRvLq0vLxSzVtQwUQ==}
+  '@fontsource/chewy@6.0.0':
+    resolution: {integrity: sha512-a/m4CB6z3IzGKLM8F779PiVvsJ12LBVWjGiNP+VwZ4VP5iDqA1cgBgmxjoq96475KvyBeYUWDTFNZGxgzDvnRw==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -9288,7 +9288,7 @@ snapshots:
 
   '@fontsource/atkinson-hyperlegible@5.3.1': {}
 
-  '@fontsource/chewy@5.3.1': {}
+  '@fontsource/chewy@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 
