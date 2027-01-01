@@ -87,6 +87,24 @@ test('an e-mail follows its kind, its language and its person', async ({ page })
   await expect.poll(async () => (await database!.select().from(mails)).find(({ contactId }) => contactId === swann.id)).toMatchObject({ template: 'thank-you', language: 'en', metOn: '2026-12-22', cvFile: null })
 })
 
+test('what he typed stays with its person when he chooses another at once', async ({ page }) => {
+  const swann = boards.boardContacts.find(({ lastName }) => lastName === 'Muller')!
+  await enter(page, `/admin/candidatures/${boards.applicationId(11)}/ecrire`)
+  const message = page.getByRole('textbox', { name: 'Ton message' })
+  // The first save is over once the e-mail is drawn.
+  await expect(page.frameLocator('iframe').locator('body')).not.toBeEmpty()
+  // The answer of the server waits, as when its database wakes up.
+  await page.route('**/api/admin/applications/*/mail', async (route) => {
+    if (route.request().method() === 'GET') await new Promise(resolve => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  await message.fill('Only for the first person.')
+  await page.getByRole('combobox', { name: 'À', exact: true }).selectOption({ label: 'Swann Muller <swann.muller@entreprise-k.example>' })
+  await expect(message).toHaveCount(0)
+  await expect(message).toHaveValue('')
+  await expect.poll(async () => (await database!.select().from(mails)).filter(mail => mail.message === 'Only for the first person.').map(mail => mail.contactId === swann.id)).toEqual([false])
+})
+
 test('the letter is not copied into an e-mail before it is finished, nor beyond the limit', async ({ page }) => {
   await enter(page, `/admin/candidatures/${boards.applicationId(1)}/ecrire`)
   const application = page.getByRole('main').getByRole('button', { name: 'Candidature', exact: true })
