@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { auditLog, authChallenges } from '../../server/database/schema'
+import { codeAt, codeStep } from '../../server/utils/oneTimeCode'
 import { Browser } from './areaRequests'
+import { runtimeConfig } from './runtimeConfig'
 import { area, openBrowser, useAreaDatabase } from './signedIn'
 
 const MINUTE = 60_000
@@ -96,6 +98,19 @@ describe('the database budget of strangers', () => {
       stranger.cookie = forged
       expect(await ask(stranger)).toBe(429)
     }
+  })
+
+  it('never holds up the setup token, and remembers its browser', async () => {
+    const { default: register } = await import('../../server/api/admin/auth/register-password.post')
+    const body = { password: 'un long mot de passe', code: '000000', key: 'A'.repeat(32) }
+    runtimeConfig.adminSetupToken = 'x'.repeat(43)
+    await useBudgetUp()
+    expect((await new Browser().call(register, { body: { ...body, setupToken: 'y'.repeat(43) } })).status).toBe(429)
+    const code = codeAt(body.key, codeStep(Date.now()))
+    const browser = new Browser()
+    expect((await browser.call(register, { body: { ...body, code, setupToken: runtimeConfig.adminSetupToken } })).status).toBe(200)
+    runtimeConfig.adminSetupToken = ''
+    expect(await ask(browser)).toBe(200)
   })
 
   it('is not spent by a request that cannot succeed', async () => {

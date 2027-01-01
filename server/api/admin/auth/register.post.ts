@@ -4,8 +4,9 @@ import { PASSKEY_LABEL_LENGTH } from '../../../../shared/admin/security'
 import { insertPasskey, savedCredentials } from '../../../repositories/passkeys'
 import { relyingParty } from '../../../utils/areaRequest'
 import { sendAlert } from '../../../utils/alerts'
-import { writeAudit } from '../../../utils/audit'
+import { hasTooManyRefusals, writeAudit } from '../../../utils/audit'
 import { storeChallenge, takeChallenge } from '../../../utils/challenge'
+import { rememberBrowser } from '../../../utils/databaseBudget'
 import { defineAdminHandler } from '../../../utils/defineAdminHandler'
 import { requireFreshSession } from '../../../utils/session'
 import { requireSetupToken } from '../../../utils/setupToken'
@@ -49,12 +50,16 @@ const ceremony = defineWebAuthnRegisterEventHandler({
       label: user.userName.trim(),
     }, setupHash)
     if (!isSaved) throw createError({ status: 400, message: 'Token already used' })
-    if (setupHash) await writeAudit(event, 'setup.used')
+    if (setupHash) {
+      await writeAudit(event, 'setup.used')
+      // The sign-in that follows must not depend on what strangers left of the budget.
+      rememberBrowser(event)
+    }
     await writeAudit(event, 'passkey.added', user.userName.trim())
     await sendAlert(event, 'passkey-added', user.userName.trim())
   },
   onError: async (event) => {
-    await writeAudit(event, 'passkey.added', undefined, 'refused')
+    if (!await hasTooManyRefusals('passkey.added')) await writeAudit(event, 'passkey.added', undefined, 'refused')
     throw createError({ status: 400, message: 'Registration refused' })
   },
 })

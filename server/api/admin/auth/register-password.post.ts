@@ -4,6 +4,7 @@ import { KEY_ALPHABET, KEY_LENGTH, PASSWORD_MIN_LENGTH } from '../../../../share
 import { replacePasswordSignIn } from '../../../repositories/passwordSignIn'
 import { sendAlert } from '../../../utils/alerts'
 import { writeAudit } from '../../../utils/audit'
+import { rememberBrowser } from '../../../utils/databaseBudget'
 import { defineAdminHandler } from '../../../utils/defineAdminHandler'
 import { matchingStep } from '../../../utils/oneTimeCode'
 import { passwordAnswer, sealPassword } from '../../../utils/passwordSignIn'
@@ -24,7 +25,11 @@ export default defineAdminHandler({ body: registerBody, open: true }, async (eve
   if (matchingStep(body.key, body.code) === null) throw createError({ status: 400, message: 'Wrong code' })
   const isSaved = await replacePasswordSignIn(await sealPassword(body.password, body.key), { setupHash, sessionId })
   if (!isSaved) throw createError({ status: 400, message: 'Token already used' })
-  if (setupHash) await writeAudit(event, 'setup.used')
+  if (setupHash) {
+    await writeAudit(event, 'setup.used')
+    // The sign-in that follows must not depend on what strangers left of the budget.
+    rememberBrowser(event)
+  }
   await writeAudit(event, 'password.saved')
   await sendAlert(event, 'password-saved')
   return { saved: true }
