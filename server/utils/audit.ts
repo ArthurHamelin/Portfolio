@@ -1,7 +1,23 @@
 import type { RequestEvent } from 'nuxt/server'
 import type { AuditAction, AuditResult } from '../../shared/admin/vocabulary'
 import { insertAuditEntry } from '../repositories/audit'
+import { countRefusals } from '../repositories/passwordSignIn'
 import { browserLabel, hashedAddress } from './clientAddress'
+
+/** One hour, in milliseconds. */
+const HOUR = 3_600_000
+
+/** How many refusals an hour, from anywhere, before the next ones are no longer written: it bounds what guessing costs. */
+const REFUSALS_PER_HOUR = 100
+
+/**
+ * Tells whether the refusals of the last hour are so many that the log must not grow with the next ones: nothing can be
+ * taken out of it for twelve months.
+ * @param actions The actions refused, counted together.
+ * @returns True from a hundred on, whoever caused them.
+ */
+export const hasTooManyRefusals = async (...actions: AuditAction[]): Promise<boolean> =>
+  await countRefusals(actions, new Date(Date.now() - HOUR)) >= REFUSALS_PER_HOUR
 
 /**
  * Makes an entry of the audit log (Spec 21).

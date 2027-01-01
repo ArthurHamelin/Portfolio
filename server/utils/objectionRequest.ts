@@ -5,7 +5,8 @@ import { insertAuditEntry } from '../repositories/audit'
 import { recordObjection } from '../repositories/objections'
 import { withoutDetails } from './areaErrors'
 import { isAreaOpen } from './areaRequest'
-import { hashedObjectionToken } from './objectionToken'
+import { requireDatabaseBudget } from './databaseBudget'
+import { hashedObjectionToken, objectionTokenKind } from './objectionToken'
 import { hashedEmail } from './suppressions'
 
 /** The largest body accepted, in bytes: the two forms below need less than a hundred. */
@@ -60,8 +61,11 @@ export const defineObjectionHandler = (language: 'fr' | 'en') => defineEventHand
   const body = await readShortBody(event)
   const isOneClick = ONE_CLICK.test(body)
   if (!isOneClick && !CONFIRMED.test(body)) throw createError({ status: 400, message: 'Confirmation expected' })
+  const token = getRouterParam(event, 'token') ?? ''
+  const kind = objectionTokenKind(token)
+  if (kind === 'old') await requireDatabaseBudget(event)
   // Without the address nor the browser: whoever objects leaves nothing behind but the hash of the e-mail address.
-  if (await recordOnce(hashedObjectionToken(getRouterParam(event, 'token') ?? ''))) await insertAuditEntry({ action: 'contact.objected', result: 'ok' })
+  if (kind !== 'forged' && await recordOnce(hashedObjectionToken(token))) await insertAuditEntry({ action: 'contact.objected', result: 'ok' })
   // RFC 8058 forbids a redirection as the answer to a mail application.
   if (isOneClick) return 'OK'
   event.res.status = 303

@@ -7,7 +7,7 @@
     },
     "privacy": {
       "intro": "This site sets a single cookie for its visitors, to remember your language. Its only form lets you stop receiving my e-mails. “Write an e-mail” opens your own mail app: nothing is sent from the site.",
-      "private": "A second cookie exists for me alone, in the site's private area. It is never set for a visitor."
+      "private": "Two other cookies exist for me alone, in the site's private area: the one of my session, below, and __Host-known-browser, which recognises for a year a browser I already signed in with. They are never set for a visitor."
     },
     "privateCookie": {
       "roleText": "Keep my session open in the private area.",

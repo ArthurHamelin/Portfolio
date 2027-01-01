@@ -124,7 +124,7 @@ describe('setup', () => {
     expect((await register(browser, new Authenticator(), SETUP_TOKEN)).body).toEqual({ verified: true })
     const [saved] = await test.database.select().from(passkeys)
     expect(saved).toMatchObject({ label: 'MacBook', backedUp: true, deviceType: 'multiDevice', transports: ['internal'], counter: 0 })
-    expect(browser.cookie).toBe('')
+    expect(browser.cookie).not.toContain('__Host-session')
   })
 
   it('refuses a wrong token and notes it', async () => {
@@ -166,8 +166,9 @@ describe('sign-in', () => {
   it('opens a session, whose cookie holds nothing readable', async () => {
     const { browser, device } = await signedIn()
     const { cookies } = await signIn(browser, device)
-    expect(cookies).toHaveLength(1)
+    expect(cookies).toHaveLength(2)
     expect(cookies[0]).toMatch(/^__Host-session=[^;]+; Max-Age=43200; Path=\/; HttpOnly; Secure; SameSite=Strict$/)
+    expect(cookies[1]).toMatch(/^__Host-known-browser=[\w-]{43}; Max-Age=31536000; Path=\/; HttpOnly; Secure; SameSite=Strict$/)
     const saved = await test.database.select().from(sessions)
     expect(saved).toHaveLength(2)
     for (const { id, ipHash } of saved) {
@@ -247,7 +248,7 @@ describe('session', () => {
     const past = Date.now() - (12 * 60 + 1) * MINUTE
     await test.database.update(sessions).set({ createdAt: new Date(past), expiresAt: new Date(past + 12 * 60 * MINUTE) })
     expect(await sessionStatus(browser)).toBe(401)
-    expect(browser.cookie).toBe('')
+    expect(browser.cookie).not.toContain('__Host-session')
   })
 
   it('refuses a session idle for 2 h 01, and keeps one used in time', async () => {
@@ -277,7 +278,7 @@ describe('session', () => {
     const copy = new Browser()
     copy.cookie = browser.cookie
     expect((await browser.call(routes.signOut)).status).toBe(200)
-    expect(browser.cookie).toBe('')
+    expect(browser.cookie).not.toContain('__Host-session')
     expect(await sessionStatus(copy)).toBe(401)
   })
 
@@ -285,7 +286,7 @@ describe('session', () => {
     const browser = new Browser()
     browser.cookie = '__Host-session=made-up'
     expect(await sessionStatus(browser)).toBe(401)
-    expect(browser.cookie).toBe('')
+    expect(browser.cookie).not.toContain('__Host-session')
   })
 })
 

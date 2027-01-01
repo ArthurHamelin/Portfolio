@@ -3,7 +3,7 @@ import { areaPath, isOpenRoute } from '../utils/areaPath'
 import { isAreaOpen, requireAreaRequest } from '../utils/areaRequest'
 import { withoutDetails } from '../utils/areaErrors'
 import { findSession, requireSession } from '../utils/session'
-import { isSetupOpen } from '../utils/setupToken'
+import { isSetupTokenSet } from '../utils/setupToken'
 
 // Deny by default (Spec 21, “Access control”): everything under /admin and /api/admin is refused without a session,
 // whether the address exists or not, except the short list of areaPath.ts. Each route checks again by itself.
@@ -19,6 +19,6 @@ export default defineEventHandler(event => withoutDetails(async () => {
   // it was refused; the shell says nothing of the address, so a pasted link reveals nothing (Spec 29).
   // A page under another spelling (`/Admin`) would miss the headers of the area, which go by the exact path.
   const isExact = /^\/admin(?:\/|$)/.test(event.url.pathname)
-  if (!isAreaOpen() || !isExact || (area.path === '/admin/setup' && !await isSetupOpen())) throw createError({ status: 404, message: 'Not found' })
+  if (!isAreaOpen() || !isExact || (area.path === '/admin/setup' && !isSetupTokenSet())) throw createError({ status: 404, message: 'Not found' })
   if (!await findSession(event)) setResponseStatus(event, 401)
 }))

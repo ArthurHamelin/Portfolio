@@ -6,7 +6,7 @@ import { notePasskeyUse, passkeyByCredential } from '../repositories/passkeys'
 import type { Passkey } from '../repositories/passkeys'
 import { relyingParty } from './areaRequest'
 import { sendAlert } from './alerts'
-import { writeAudit } from './audit'
+import { hasTooManyRefusals, writeAudit } from './audit'
 import { storeChallenge, takeChallenge } from './challenge'
 import { defineAdminHandler } from './defineAdminHandler'
 
@@ -67,7 +67,7 @@ export function definePasskeyCheck(action: AuditAction, onChecked: (event: Reque
       await writeAudit(event, action, credential.passkey.label)
     },
     onError: async (event) => {
-      await writeAudit(event, action, undefined, 'refused')
+      if (!await hasTooManyRefusals(action)) await writeAudit(event, action, undefined, 'refused')
       // One answer for every reason (Spec 21, “Sign-in”).
       throw createError({ status: 401, message: 'Sign-in refused' })
     },
