@@ -47,6 +47,19 @@ async function align(board: Locator, site: Locator) {
 }
 
 /**
+ * Waits until the app has mounted and its splash screen has left (Spec 24).
+ * @param page The site's page.
+ */
+async function appShown(page: Page) {
+  // The static error pages hold no app to wait for.
+  await page.waitForFunction(() => {
+    const root = document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null
+    return !root || Boolean(root.__vue_app__)
+  })
+  await page.locator('.page-wave').waitFor({ state: 'detached' })
+}
+
+/**
  * Opens the board and the screen of an entry in the same browser, at the same size.
  * @param browser The browser.
  * @param entry The entry.
@@ -66,11 +79,7 @@ export async function openSides(browser: Browser, entry: Entry): Promise<Sides> 
   if (!entry.firstVisit) await sitePage.addInitScript(() => localStorage.setItem('cookie-notice', 'seen'))
   await entry.prepare?.(sitePage)
   await sitePage.goto(entry.url)
-  // The static error pages hold no app to wait for.
-  await sitePage.waitForFunction(() => {
-    const root = document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null
-    return !root || Boolean(root.__vue_app__)
-  })
+  if (!entry.splashShown) await appShown(sitePage)
   await sitePage.waitForLoadState('networkidle')
   // The first frame of the scene starts the endless loop of its button: on a slow machine it comes after the page is
   // stilled, and the button is then measured while it grows.

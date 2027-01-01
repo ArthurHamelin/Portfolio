@@ -2,10 +2,10 @@ import { NavigationFailureType, isNavigationFailure } from 'vue-router'
 
 /**
  * Lowers the wave of a page change (Spec 02) once the new page is on the screen, or once it is known that none will
- * come. app/middleware/page-wave.global.ts raises it.
+ * come. On the home page it waits for the boat scene, and the first time it is the splash screen (Spec 24). app/middleware/page-wave.global.ts raises it.
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  const { lower } = usePageWave()
+  const { lower, sceneReady } = usePageWave()
   const swipedBack = useSwipedBack()
   const router = useRouter()
 
@@ -14,7 +14,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     requestAnimationFrame(() => requestAnimationFrame(lower))
   }
 
-  nuxtApp.hook('page:finish', reveal)
+  let isSplash = true
+  nuxtApp.hook('page:finish', async () => {
+    const wasSplash = isSplash
+    isSplash = false
+    if (isHomePage(router.currentRoute.value.path)) await sceneReady(wasSplash)
+    reveal()
+  })
   nuxtApp.hook('app:error', reveal)
   router.onError(lower)
   router.afterEach((_to, _from, failure) => {

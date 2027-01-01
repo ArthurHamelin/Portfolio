@@ -25,8 +25,7 @@ export function createSimulation(geometry: Geometry, position: number, night: nu
     boatX,
     camera: boatX,
     progress: clamp(boatX / Math.max(1, geometry.stopX.at(-1) ?? 1), 0, 1),
-    // The boat first rests on a crest, whatever the width: the still scene shown before it can then stand at the same place
-    // (SceneStill.scss).
+    // The boat first rests on a crest, whatever the width: its first picture is the same on every screen.
     phases: [0, 40, geometry.focusX + boatX, 150, 20],
     gale: 0,
     galeTarget: 0,

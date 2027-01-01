@@ -10,7 +10,7 @@ const pages = [
 ]
 
 /**
- * Waits until the scene has replaced its still picture and "Naviguer" has its final colours: a slow machine is still
+ * Waits until the scene has drawn and "Naviguer" has its final colours: a slow machine is still
  * fading them in when the scan starts, and a colour read halfway has no contrast.
  * @param page The Playwright page.
  */
