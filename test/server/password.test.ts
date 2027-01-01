@@ -93,7 +93,7 @@ describe('setup', () => {
   it('saves one password with the setup token, encrypted, and signs nobody in', async () => {
     const browser = new Browser()
     expect((await save(browser)).body).toEqual({ saved: true })
-    expect(browser.cookie).toBe('')
+    expect(browser.cookie).not.toContain('__Host-session')
     const [saved] = await area.test.database.select().from(passwordSignIns)
     expect(saved!.sealed).not.toContain(key)
     expect(Buffer.from(saved!.sealed, 'base64url').toString('latin1')).not.toContain('hash')

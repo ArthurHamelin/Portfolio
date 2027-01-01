@@ -49,6 +49,8 @@ CI runs the same checks, so do not skip the hooks as a habit.
 ## Tests
 
 - `pnpm test`: unit tests (Vitest, `test/unit/`).
+- `pnpm knip` and `pnpm complexity`: what nothing uses any more, and the functions too long or too branched (Lizard, `pipx install lizard==1.26.2`).
+- `pnpm coverage`: what the unit, server and browser tests cover together, 90 % at least (Spec 18).
 - `pnpm test:server`: tests of the private area (`test/server/`), each file in a new database of the PostgreSQL below, and the e-mails through its Mailpit; not in a hook, run in CI.
 - `pnpm cv:print`: prints the eight CVs of a build made with `PRINT_PAGES=true` to `.cv/` and checks them (Spec 23; needs Chromium and poppler, `brew install poppler`). A strict `pnpm build` needs these files.
 - `pnpm test:e2e`: Playwright smoke suite (`test/e2e/`) against the Nitro server (`node .output/server/index.mjs` on port 4173, as the image runs it); build it first with `pnpm build:preview`. Chromium locally (`pnpm exec playwright install chromium` once), Chromium and WebKit in CI.

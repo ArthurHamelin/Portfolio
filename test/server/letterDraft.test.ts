@@ -36,7 +36,7 @@ beforeEach(async () => {
   browser = await openBrowser()
   runtimeConfig.anthropic.apiKey = 'a-key'
   provider.mockReset().mockImplementation(() => reply(JSON.stringify(DRAFT)))
-  vi.stubGlobal('fetch', async (_address: unknown, options: { body: string }) => provider(JSON.parse(options.body)))
+  vi.stubGlobal('fetch', async (address: string | URL, options: { body: string }) => String(address).includes('/v1/models') ? Response.json({ data: [] }) : provider(JSON.parse(options.body)))
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 afterEach(() => {
@@ -119,6 +119,16 @@ describe('the request', () => {
     const studies = content.path.path.filter(step => step.kind === 'education' && !step.hidden)
     expect(facts.filter(fact => fact.includes('[degree obtained]'))).toHaveLength(studies.filter(step => step.awarded).length)
     expect(facts.filter(fact => fact.includes('[studies, degree NOT obtained]'))).toHaveLength(studies.filter(step => !step.awarded).length)
+  })
+
+  it('says nothing of what the content does not hold yet', () => {
+    const [project] = content.projects.projects
+    const [skill] = content.skills.skills
+    const facts = draftFacts({
+      ...content, availability: { ...content.availability, until: '[TO PROVIDE]' }, path: { path: [] },
+      projects: { projects: [{ ...project!, description: undefined as never }] }, skills: { skills: [{ ...skill!, blurb: undefined as never }] },
+    }, 'en')
+    expect(facts.slice(1)).toEqual([`Project: ${project!.title.en}. ${project!.summary.en}`, `Skill: ${skill!.label}.`])
   })
 
   it('keeps an offer inside its block, and to its bound', () => {

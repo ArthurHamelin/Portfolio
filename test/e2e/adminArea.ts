@@ -21,12 +21,15 @@ export const ADMIN_ENVIRONMENT = {
   NUXT_IP_HASH_KEY: 'a-key-of-the-browser-tests',
   NUXT_SUPPRESSION_KEY: 'another-key-of-the-browser-tests',
   NUXT_ADMIN_SETUP_TOKEN: 'setup-token-of-the-browser-tests-long-enough-0000',
+  NUXT_MONITORING_SECRET: 'monitoring-secret-of-the-browser-tests-long-enough',
   NUXT_ADMIN_ORIGIN: 'http://localhost:4173',
   // The e-mails are caught in a folder: nothing leaves.
   NUXT_MAIL_FROM: 'bonjour@site.example',
   NUXT_MAIL_FOLDER: '.mails/e2e',
   // Shows the button of the first draft; its requests are answered by the tests, and would be refused.
   NUXT_ANTHROPIC_API_KEY: 'a-key-of-the-browser-tests',
+  // The provider would refuse that key, and the button would go.
+  NUXT_ANTHROPIC_IS_KEY_CHECKED: 'false',
 }
 
 /**

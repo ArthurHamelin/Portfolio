@@ -8,6 +8,14 @@ import { LLMS_PATH } from './modules/llms-txt/text'
 import { OG_IMAGE, SITE_URL } from './shared/seo'
 import { CARD_PATH, siteLinkFrom } from './shared/visitOrigins'
 
+// Umami Cloud, cookieless (Spec 17): on in a production build given UMAMI_WEBSITE_ID (a public value) only, never in dev
+// or preview.
+const UMAMI_HOST = 'https://gateway.umami.is'
+const isUmamiOn = !!process.env.UMAMI_WEBSITE_ID && process.env.ALLOW_PLACEHOLDERS !== 'true' && process.env.NODE_ENV === 'production'
+
+/** The build whose coverage is measured (Spec 18) keeps its browser files readable: never released, only tested. */
+const MEASURES_COVERAGE = process.env.COVERAGE === 'true'
+
 export default defineNuxtConfig({
   // The site's own modules, in modules/, are added by Nuxt after these.
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/content', '@nuxtjs/i18n', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', 'nuxt-umami', 'nuxt-security', 'nuxt-svgo', 'nuxt-auth-utils', 'nuxt-email-renderer'],
@@ -18,6 +26,7 @@ export default defineNuxtConfig({
       ipHashKey: 'development',
       suppressionKey: 'development',
       adminSetupToken: 'setup-token-of-the-development-server-only-0000',
+      monitoringSecret: 'monitoring-secret-of-the-development-server-only',
       adminOrigin: 'http://localhost:3000',
       // Safari keeps no Secure cookie from http://localhost, and the prefix `__Host-` asks for one (WebKit bug 232088).
       session: { name: 'development-session', cookie: { secure: false } },
@@ -61,6 +70,11 @@ export default defineNuxtConfig({
     // What the daily run of the retention sends (server/api/internal/purge.post.ts), NUXT_PURGE_SECRET. Without it the
     // route does not exist.
     purgeSecret: '',
+    // What opens the state of the services (server/api/monitoring.get.ts) and its screen, NUXT_MONITORING_SECRET. Without
+    // it neither exists.
+    monitoringSecret: '',
+    // Where the visits are counted, for the monitoring; empty in a build that does not count them.
+    umamiHost: isUmamiOn ? UMAMI_HOST : '',
     // The only origin the private area answers under; the passkeys are bound to its domain.
     adminOrigin: SITE_URL,
     // The mailbox the e-mails leave from (Spec 22): NUXT_MAIL_FROM, its address and its user name, NUXT_MAIL_HOST and
@@ -68,8 +82,9 @@ export default defineNuxtConfig({
     // Without either, nothing is sent.
     mail: { from: '', folder: '', host: '', port: 465, password: '' },
     // The provider of the first draft of a letter (Spec 26): NUXT_ANTHROPIC_API_KEY, a secret without which the feature is not
-    // there, and NUXT_ANTHROPIC_MODEL to change the model.
-    anthropic: { apiKey: '', model: 'claude-opus-5-6' },
+    // there, and NUXT_ANTHROPIC_MODEL to change the model. The provider is asked whether the key still holds; only the
+    // browser tests, whose key is made up, switch that off (NUXT_ANTHROPIC_IS_KEY_CHECKED).
+    anthropic: { apiKey: '', model: 'claude-opus-5-6', isKeyChecked: true },
     // The sealed cookie of the session (Spec 21); its limits are read from the database (server/utils/session.ts).
     session: { name: '__Host-session', maxAge: 12 * 60 * 60, cookie: { sameSite: 'strict', httpOnly: true, secure: true, path: '/' } },
     // Whether the sharing images exist (Spec 15): a preview build may lack them, the production guard requires them.
@@ -104,7 +119,7 @@ export default defineNuxtConfig({
   },
   // No source map in the browser files nor in the server's: the image is public, and a map gives back the layout, the file
   // names and the identifiers of the source (Spec 15).
-  sourcemap: { client: false, server: false },
+  sourcemap: { client: MEASURES_COVERAGE, server: false },
   // No app manifest: the site has no client-side route rules and checks for no new deployment, and the manifest
   // costs a request and its code on every visit (Spec 18 budgets, decision 64).
   experimental: { appManifest: false },
@@ -120,6 +135,8 @@ export default defineNuxtConfig({
       routes: ['/', '/en', '/mentions-legales', '/en/legal-notice'],
     },
   },
+  // Minified code maps back to its source too roughly to tell one branch from the next.
+  vite: MEASURES_COVERAGE ? { build: { minify: false } } : {},
   typescript: {
     strict: true,
   },
@@ -201,12 +218,11 @@ export default defineNuxtConfig({
       }],
     },
   },
-  // Umami Cloud, cookieless (Spec 17): on in a production build given UMAMI_WEBSITE_ID (a public value) only, never in
-  // dev or preview. No script is downloaded: the module sends to Umami Cloud's endpoint itself.
+  // No script is downloaded: the module sends to Umami Cloud's endpoint itself.
   umami: {
-    enabled: !!process.env.UMAMI_WEBSITE_ID && process.env.ALLOW_PLACEHOLDERS !== 'true' && process.env.NODE_ENV === 'production',
+    enabled: isUmamiOn,
     id: process.env.UMAMI_WEBSITE_ID ?? '',
-    host: 'https://gateway.umami.is',
+    host: UMAMI_HOST,
     // Views and events are sent by app/plugins/analytics.client.ts, which honours Do Not Track.
     autoTrack: false,
     // Only the origin of a visit is kept, by the same plugin.

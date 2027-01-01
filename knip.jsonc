@@ -1,0 +1,39 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Code, exports and dependencies that nothing uses any more (Spec 18, "Code health"). `pnpm knip`.
+  // Added to the entries that Knip finds by itself for Nuxt, Vitest, Playwright and ESLint.
+  "entry": [
+    "content.config.ts",
+    // Named by a path in modules/private-area.ts.
+    "server/area-errors.ts",
+    // Commands run by hand, each described in its first lines.
+    "scripts/**/*.mjs",
+    "assets/brand/render.cjs",
+    "lighthouserc.cjs",
+    // The test pages that E2E_FIXTURES adds to a build.
+    "test/fixtures/*.{vue,ts}"
+  ],
+  "project": ["{app,assets,config,modules,scripts,server,shared,test}/**/*.{ts,mjs,cjs,vue}", "*.{ts,mjs,cjs}"],
+  // An export that its own file uses is a name kept for the reader, not dead code.
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    // Read as files, by nuxt.config.ts and the scripts.
+    "@fontsource/.+",
+    // Run by `nuxt typecheck`.
+    "vue-tsc",
+    // What Nuxt's server is made of, always installed with it.
+    "h3",
+    "nitropack",
+    // Installed with @playwright/test.
+    "playwright"
+  ],
+  "ignoreBinaries": ["lizard", "openssl", "safaridriver"],
+  "ignoreIssues": {
+    // Used in the styles of a template, by the automatic imports, where Knip does not look.
+    "app/utils/drawings/glyphs.ts": ["exports"],
+    // Takes the place of Nuxt's own through the alias of vitest.config.ts.
+    "test/server/runtimeConfig.ts": ["exports"]
+  },
+  // Modules that the build writes, and the drawings that nuxt-svgo turns into components.
+  "ignoreUnresolved": ["#.+", ".*/assets/svg/.+"]
+}

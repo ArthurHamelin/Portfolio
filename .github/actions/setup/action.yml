@@ -1,0 +1,26 @@
+# What every job of the checks starts with, after the checkout: the tools of mise.toml, then the packages.
+name: Set up
+description: Installs the tools and the packages, and the cache of Turborepo when it is named
+
+inputs:
+  tools:
+    description: The tools of mise.toml to install
+    default: node pnpm
+  turbo:
+    description: The name of the Turborepo cache of the job, which replays what did not change since it last passed (turbo.jsonc)
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      with:
+        install_args: ${{ inputs.tools }}
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - if: inputs.turbo != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: turbo-${{ inputs.turbo }}-${{ github.sha }}
+        restore-keys: turbo-${{ inputs.turbo }}-

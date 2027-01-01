@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 02 / #20: anchors reach each section under the header, focus lands on its title,

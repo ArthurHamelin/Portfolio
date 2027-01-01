@@ -52,6 +52,18 @@ export const privateAreaRules: NonNullable<NuxtConfig['routeRules']> = {
       },
     },
   },
+  // Drawn by the browser too: a form that answered before its script would send the secret by itself, hence no
+  // `form-action` either.
+  '/monitoring': {
+    ssr: false,
+    // It is a plain address, which `nuxt generate` would write as a file, and find closed for want of a secret.
+    prerender: false,
+    robots: headers['x-robots-tag'],
+    headers,
+    security: { headers: { referrerPolicy: 'no-referrer', contentSecurityPolicy: { 'connect-src': ['\'self\''] } } },
+  },
+  // One check every ten seconds: more than a monitoring tool needs, and too few to guess.
+  '/api/monitoring': { headers, security: limit(60) },
   '/opposition/**': objectionRules,
   '/en/opposition/**': objectionRules,
   '/api/admin/**': { headers, security: limit(600) },

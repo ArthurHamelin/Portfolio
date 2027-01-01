@@ -7,7 +7,7 @@
     },
     "privacy": {
       "intro": "Ce site dépose un seul cookie chez ses visiteurs, pour retenir votre langue. Son seul formulaire vous permet de ne plus recevoir mes e-mails. « Écrire un e-mail » ouvre votre propre messagerie : rien n’est envoyé depuis le site.",
-      "private": "Un second cookie n’existe que pour moi, dans l’espace privé du site. Il n’est jamais déposé chez un visiteur."
+      "private": "Deux autres cookies n’existent que pour moi, dans l’espace privé du site : celui de ma session, ci-dessous, et __Host-known-browser, qui reconnaît pendant un an un navigateur où je me suis déjà connecté. Ils ne sont jamais déposés chez un visiteur."
     },
     "privateCookie": {
       "roleText": "Garder ma session ouverte dans l’espace privé.",

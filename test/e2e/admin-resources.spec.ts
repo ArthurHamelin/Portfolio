@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import type { Database } from '../../server/database/client'
 import { packResources } from '../../modules/resources/list'
 import { enter, plugAuthenticator, prepareAdminDatabase } from './adminArea'

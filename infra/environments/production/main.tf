@@ -25,9 +25,10 @@ module "secrets" {
 
   path = "/portfolio-production"
   generated = {
-    NUXT_APP_SECRET   = 1
-    NUXT_IP_HASH_KEY  = 1
-    NUXT_PURGE_SECRET = 1
+    NUXT_APP_SECRET        = 1
+    NUXT_IP_HASH_KEY       = 1
+    NUXT_MONITORING_SECRET = 1
+    NUXT_PURGE_SECRET      = 1
   }
   provided = merge(
     {
@@ -54,9 +55,11 @@ resource "random_password" "suppression_key" {
 module "site" {
   source = "../../modules/site"
 
-  name               = "portfolio-production"
-  image              = var.image
-  canonical_host     = var.domain
+  name           = "portfolio-production"
+  image          = var.image
+  canonical_host = var.domain
+  # Asleep, the site makes its next visitor wait about six seconds (README decision 145).
+  min_scale          = 1
   secret_environment = var.enable_private_area ? module.secrets[0].environment : {}
   # The mailbox at OVHcloud the e-mails leave from (Spec 22). Its password is var.mail_password.
   environment = var.enable_private_area ? {

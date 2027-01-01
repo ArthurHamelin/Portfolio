@@ -457,4 +457,12 @@ describe('a test', () => {
     expect((await save()).sentToday).toBe(0)
     expect((await call('test', id, { to: 'autre@site.example' })).status).toBe(400)
   })
+
+  it('says why it does not leave: no mailbox, or a mail server that refuses', async () => {
+    const { id } = await save()
+    const { sendTestMail } = await import('../../server/utils/sendApplicationMail')
+    await expect(sendTestMail(id, () => Promise.reject(new Error('Mail server EAUTH')))).rejects.toMatchObject({ status: 502, message: 'Not sent' })
+    runtimeConfig.mail.from = ''
+    expect(await call('test', id)).toMatchObject({ status: 409, data: { reason: 'not-ready' } })
+  })
 })

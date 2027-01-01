@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { isStandalonePage } from '../../app/utils/standalonePage'
 
-it.each(['/admin', '/admin/contacts', '/print/cv', '/opposition/token', '/en/opposition/token', '/fr/Opposition/token', '//opposition/token'])('%s is never counted', (path) => {
+it.each(['/admin', '/admin/contacts', '/print/cv', '/monitoring', '/opposition/token', '/en/opposition/token', '/fr/Opposition/token', '//opposition/token'])('%s is never counted', (path) => {
   expect(isStandalonePage(path)).toBe(true)
 })
 

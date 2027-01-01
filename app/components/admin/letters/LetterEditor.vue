@@ -134,6 +134,10 @@ async function remove() {
             @click="isStale ? reload() : save()"
           />
         </div>
+        <AdminMessage
+          v-if="letter.modelKey === 'refused' && standing.state === 'draft'"
+          :text="t('admin.modelKey.refused')"
+        />
         <p
           v-if="letter.draftedByModel && !isReviewed"
           class="admin-banner"

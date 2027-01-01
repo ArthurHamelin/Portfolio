@@ -5,6 +5,7 @@ import { SESSION_IDLE_LENGTH } from '../../shared/admin/session'
 import { insertSession, listOpenSessions, markRevoked, sessionById, updateSession } from '../repositories/sessions'
 import type { ListedSession, Session } from '../repositories/sessions'
 import { browserLabel, hashedAddress } from './clientAddress'
+import { rememberBrowser } from './databaseBudget'
 
 /** One minute, in milliseconds. */
 const MINUTE = 60_000
@@ -25,6 +26,7 @@ export async function createSession(event: RequestEvent, passkeyId: string | nul
   const id = randomBytes(32).toString('base64url')
   await insertSession({ id, passkeyId, expiresAt: new Date(now + SESSION_LENGTH), browser: browserLabel(event), ipHash: hashedAddress(event) })
   await replaceUserSession(event, { user: { sessionId: id } })
+  rememberBrowser(event)
 }
 
 /**

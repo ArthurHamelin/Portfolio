@@ -83,6 +83,25 @@ The first hydration is kept short: the header, the step list and the footer are 
 - Tests are short, readable, and avoid brittle selectors (use roles and labels, which also validates accessibility).
 - **As built (#46):** 1 `landing.spec.ts`, 2 `anchors.spec.ts`, 3 `projects.spec.ts`, 4 `scene.spec.ts`, 5 `theme.spec.ts`, 6 `i18n.spec.ts`, 7 `contact.spec.ts`, 8 `cv.spec.ts`, 9 `privacy.spec.ts` (Umami is off in the preview build CI tests, so no third-party request at all), 10 `axe.spec.ts` (WCAG 2.2 AA tags, both themes, both languages). The other specs cover the sections, the legal notice, the errors, SEO and the CSP.
 
+### Coverage
+Asked by Arthur on 2026-12-28 (README decision 140): the portfolio is tested with Playwright and Vitest, 90 % of its code covered.
+
+- **One figure for both**: `pnpm coverage` builds the site readable, runs the unit, server and browser tests (Chromium, public site and private area), then `test/code-coverage/report.ts` brings together what each one ran. It fails under **90 % of the lines, statements, functions and branches**; the threshold only goes up. It needs PostgreSQL and Mailpit (`docker compose up -d`).
+- **In the CI**, the job `coverage` does the same; its figures are in the summary of the run and the detail, file by file, in the artifact `coverage`.
+- **What counts**: every file of `app/`, `server/`, `shared/`, `modules/` and `config/`, whether a test opens it or not.
+- **What does not**: the types (`app/types/`, `shared/types/`, `app/scene/core/types/`, `*.d.ts`), which have nothing to run; the commands of `scripts/`, run by hand or by the CI itself; the infrastructure.
+- **What is measured by Vitest alone**: the code of `server/`, since the bundle of the server does not lead back to its source closely enough, and the drawing of the scene, which runs in a worker the browser does not count. WebKit counts nothing: its tests check, they do not measure.
+- A test is written for something the site does. A line is never left out of the measure to reach the figure.
+
+### Code health
+Asked by Arthur on 2026-12-28 (README decision 141), beside ESLint and the type check:
+
+- **Knip** (`pnpm knip`, `knip.jsonc`): a file, an export or a dependency that nothing uses fails. What it cannot see (a path given to Nuxt, a font read as a file) is listed there with its reason.
+- **Lizard** (`pnpm complexity`, installed with `pipx install lizard==1.26.2`): 15 branches, 100 lines of code and 6 parameters at most per function. The comments and the blank lines do not count: the JSDoc blocks are asked for.
+
+### Jobs of the CI
+One job per question, so that a red one says what is wrong: `lint`, `types`, `unit`, `health` (Knip and Lizard), `audit` (known vulnerabilities), `build`, `server`, `coverage`, `e2e`, `mockup`, `lighthouse`, `image`. `checks` sums up the first six, because the rulesets of `main` and `dev` ask for that name; those that test the site wait for `build` alone.
+
 ### Mockup fidelity (Lot 2)
 Asked by Arthur on 2026-12-24 (README decision 95): the V2 looks like its mockup, and the public site is brought back to its own. A screen that drifts from its board cannot be merged without someone seeing it.
 

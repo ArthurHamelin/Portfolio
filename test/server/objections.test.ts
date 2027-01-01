@@ -66,7 +66,7 @@ const contact = async (index: number) => (await area.test.database.select().from
 describe('the token', () => {
   it('is the same in every e-mail to a person, differs between people, and is stored hashed', async () => {
     const token = await link(1)
-    expect(token).toMatch(/^[\w-]{43}$/)
+    expect(token).toMatch(/^[\w-]{65}$/)
     expect(await link(1)).toBe(token)
     expect(await link(2)).not.toBe(token)
     const kept = (await contact(1))!.objectionTokenHash
@@ -164,5 +164,21 @@ describe('an objection', () => {
     runtimeConfig.databaseUrl = ''
     expect((await object(token, BUTTON)).status).toBe(404)
     runtimeConfig.databaseUrl = databaseUrl
+  })
+})
+
+describe('a link the site did not make', () => {
+  it('never reaches the database, and is answered like the others', async () => {
+    const token = await link(1)
+    const query = vi.spyOn((await import('../../server/utils/database')).useDatabase(), 'transaction')
+    for (const forged of ['x', 'A'.repeat(65), `${token.slice(0, 43)}${'A'.repeat(22)}`]) expect(await object(forged, BUTTON)).toMatchObject({ status: 303, location: '/opposition/done' })
+    expect(query).not.toHaveBeenCalled()
+    query.mockRestore()
+    expect(await contact(1)).toBeDefined()
+  })
+
+  it('still works in the e-mails sent before the proof existed', async () => {
+    expect(await object((await link(1)).slice(0, 43), BUTTON)).toMatchObject({ status: 303 })
+    expect(await contact(1)).toBeUndefined()
   })
 })

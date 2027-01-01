@@ -1,4 +1,5 @@
 import type { CvContent } from '../cv/buildCv'
+import type { ModelKeyState } from './modelKey'
 
 // A CV for one job offer (Spec 23): what its screen and its routes share.
 
@@ -16,6 +17,8 @@ export type ChoiceRefusal
     | 'page'
   /** Nothing about a job or a company was found in what was given. */
     | 'nothing'
+  /** The provider refuses the key: nothing can be asked until it is replaced. */
+    | 'key'
   /** The model refused, was cut, was too slow, or could not be reached. */
     | 'failed'
 
@@ -30,6 +33,8 @@ export interface ToolChoice {
 /** What `GET /api/admin/cvs/content` answers: all a CV is made from. */
 export interface CvTailoring {
   content: CvContent
-  /** The choices already asked for today; null without a key, when he ticks the tools himself. */
+  /** Whether the model can be asked. */
+  modelKey: ModelKeyState
+  /** The choices already asked for today; null without a key the provider accepts, when he ticks the tools himself. */
   today: number | null
 }

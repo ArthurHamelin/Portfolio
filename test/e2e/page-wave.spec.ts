@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 02: a wave hides the screen while the page changes. It never shows for an anchor, a dialog or reduced motion.

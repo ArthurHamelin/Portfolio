@@ -28,5 +28,6 @@ WORKDIR /app
 COPY --from=build --chown=root:root /app/.output ./.output
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:3000/robots.txt || exit 1
+# For Docker alone: Scaleway ignores it and has its own probes, on the same address (infra/modules/site).
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
 CMD ["node", ".output/server/index.mjs"]

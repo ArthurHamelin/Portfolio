@@ -1,6 +1,7 @@
 import type { ApplicationKind } from './applicationRows'
 import type { Language } from './contactRows'
 import type { LetterDrafting } from './letterDrafting'
+import type { ModelKeyState } from './modelKey'
 import type { DOCUMENT_STYLES, LETTER_PARTS, LETTER_STATES } from './vocabulary'
 
 // The cover letters as their screens receive them (Spec 26). Dates are ISO strings once received.
@@ -76,7 +77,9 @@ export interface OpenedLetter extends LetterSheet {
   offerReference: string | null
   sender: Record<Language, LetterSender>
   facts: Record<Language, LetterFact[]>
-  /** What a first draft by the model starts from; null when no key is configured. */
+  /** Whether the model can be asked. */
+  modelKey: ModelKeyState
+  /** What a first draft by the model starts from; null without a key the provider accepts. */
   drafting: LetterDrafting | null
 }
 

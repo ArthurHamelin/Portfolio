@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import { passwordSignIns, sessions } from '../../server/database/schema'
 import type { Database } from '../../server/database/client'
 import { codeAt, codeStep } from '../../server/utils/oneTimeCode'

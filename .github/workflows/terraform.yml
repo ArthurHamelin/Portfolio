@@ -36,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           install_args: terraform tflint trivy
       - name: Format
@@ -66,34 +66,38 @@ jobs:
     timeout-minutes: 15
     # Reading the state gives its secrets away, so a plan needs the same approval as a deployment.
     environment: production
-    env: &cloud
-      SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
-      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
-      TF_VAR_project_id: ${{ secrets.SCW_PROJECT_ID }}
-      # The accounts of the database belong to the organization, which the provider cannot find by itself.
-      SCW_DEFAULT_ORGANIZATION_ID: ${{ secrets.SCW_ORGANIZATION_ID }}
-      # The S3 backend reads AWS variable names; they hold the same Scaleway key.
-      AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
+    env: &settings
       TF_VAR_image: ${{ vars.PRODUCTION_IMAGE }}
       TF_VAR_enable_private_area: ${{ vars.ENABLE_PRIVATE_AREA || 'false' }}
-      # The secrets of the private area that Arthur provides (Spec 21). One that is not set arrives empty: the site
-      # then goes without it, as it does for the setup token once the passkeys are registered.
-      TF_VAR_admin_setup_token: ${{ secrets.NUXT_ADMIN_SETUP_TOKEN }}
-      TF_VAR_anthropic_api_key: ${{ secrets.NUXT_ANTHROPIC_API_KEY }}
-      TF_VAR_mail_password: ${{ secrets.NUXT_MAIL_PASSWORD }}
     steps:
       # Not a condition of the job: GitHub reads those before the variables of the environment.
       - &image
         name: Check that an image is chosen
         working-directory: .
         run: test -n "$TF_VAR_image" || { echo "::error::PRODUCTION_IMAGE is not set in the production environment"; exit 1; }
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           install_args: terraform
+      # The keys are given to the commands of Terraform one by one, never to the whole job: the actions that install the
+      # tools are other people's code, which would read them.
       - run: terraform -chdir=environments/production init
+        env: &cloud
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          TF_VAR_project_id: ${{ secrets.SCW_PROJECT_ID }}
+          # The accounts of the database belong to the organization, which the provider cannot find by itself.
+          SCW_DEFAULT_ORGANIZATION_ID: ${{ secrets.SCW_ORGANIZATION_ID }}
+          # The S3 backend reads AWS variable names; they hold the same Scaleway key.
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          # The secrets of the private area that Arthur provides (Spec 21). One that is not set arrives empty: the site
+          # then goes without it, as it does for the setup token once the passkeys are registered.
+          TF_VAR_admin_setup_token: ${{ secrets.NUXT_ADMIN_SETUP_TOKEN }}
+          TF_VAR_anthropic_api_key: ${{ secrets.NUXT_ANTHROPIC_API_KEY }}
+          TF_VAR_mail_password: ${{ secrets.NUXT_MAIL_PASSWORD }}
       - run: terraform -chdir=environments/production plan -lock-timeout=5m
+        env: *cloud
 
   apply:
     needs: checks
@@ -102,19 +106,26 @@ jobs:
     timeout-minutes: 20
     # The "production" environment requires Arthur's approval before this job runs.
     environment: production
-    env: *cloud
+    env: *settings
     steps:
       - *image
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           install_args: terraform node pnpm
       - run: terraform -chdir=environments/production init
+        env: *cloud
       # The tables change before the image that needs them starts (Spec 21): the database first, then the migrations of
       # the version being deployed, then the rest. A migration that fails stops here, and the old image keeps running.
+      # Without the key of the site: when it is due, the last step changes it together with the container that holds it.
       - name: Create or update the database
         if: vars.ENABLE_PRIVATE_AREA == 'true'
-        run: terraform -chdir=environments/production apply -auto-approve -lock-timeout=5m -target=module.database
+        env: *cloud
+        run: |
+          terraform -chdir=environments/production apply -auto-approve -lock-timeout=5m \
+            -target='module.database[0].scaleway_sdb_sql_database.this' \
+            -target='module.database[0].scaleway_iam_policy.this["migrations"]' \
+            -target='module.database[0].scaleway_iam_api_key.this["migrations"]'
       - name: Find the version to deploy
         if: vars.ENABLE_PRIVATE_AREA == 'true'
         id: version
@@ -122,31 +133,27 @@ jobs:
           version=${TF_VAR_image##*:}
           echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::PRODUCTION_IMAGE has no version tag"; exit 1; }
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: vars.ENABLE_PRIVATE_AREA == 'true'
         with:
           ref: ${{ steps.version.outputs.tag }}
           path: release
-      # The cloud key is of no use to the packages of the release: they are installed without running any of their code,
-      # then run in a container that holds the address of the database and nothing else of this job. Unsetting the key
+      # The packages of the release are installed without the cloud key and without running any of their code, then run in a
+      # container that holds the address of the database and nothing else of this job. Unsetting the key of the next step
       # would not do: a program can read the environment of the shell that started it.
       - name: Install what the migrations need
         if: vars.ENABLE_PRIVATE_AREA == 'true'
-        env:
-          SCW_ACCESS_KEY: ''
-          SCW_SECRET_KEY: ''
-          AWS_ACCESS_KEY_ID: ''
-          AWS_SECRET_ACCESS_KEY: ''
-          TF_VAR_admin_setup_token: ''
-          TF_VAR_anthropic_api_key: ''
-          TF_VAR_mail_password: ''
         run: pnpm --dir ../release install --frozen-lockfile --prod --ignore-scripts
       - name: Apply the migrations of that version
         if: vars.ENABLE_PRIVATE_AREA == 'true'
+        env: *cloud
+        # A 1.x has no database, hence no migrations: going back to it must not stop here.
         run: |
+          case "${TF_VAR_image##*:}" in 0.*|1.*) echo "::notice::This version has no migrations"; exit 0 ;; esac
           url=$(terraform -chdir=environments/production output -raw migration_url)
           echo "::add-mask::$url"
           MIGRATION_DATABASE_URL="$url" docker run --rm --user node --cap-drop ALL --security-opt no-new-privileges \
             --env MIGRATION_DATABASE_URL --volume "$PWD/../release:/release:ro" --workdir /release \
             "node:$(node --version | tr -d v)-alpine" node server/database/migrate.ts
       - run: terraform -chdir=environments/production apply -auto-approve -lock-timeout=5m
+        env: *cloud

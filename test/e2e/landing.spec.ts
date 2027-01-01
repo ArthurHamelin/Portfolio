@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 for (const { path, lang, locale, pitch } of [{ path: '/', lang: 'fr-FR', locale: 'fr-FR', pitch: 'Vous ne recrutez pas juste un dev' }, { path: '/en', lang: 'en', locale: 'en-US', pitch: 'You are not just hiring a dev' }]) {
   test.describe(path, () => {

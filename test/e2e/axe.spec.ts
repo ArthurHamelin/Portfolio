@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
-import { expect, test } from '@playwright/test'
+import type { Page } from './test'
+import { expect, test } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 18, critical path 10 (issue 46): no accessibility violation on the landing, in both themes and both languages.

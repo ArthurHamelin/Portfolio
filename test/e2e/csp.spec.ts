@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { gotoHydrated } from './hydrated'
 
 // Spec 19 / issue 45: the strict CSP of each page blocks nothing the site itself needs, in both themes.

@@ -3,7 +3,7 @@ import { httpsUrl, isoDate, localized, marker, slug, text } from './base'
 import { toMonth } from './steps'
 
 // The helpers on steps live in steps.ts, free of zod, so the browser can use them without the schemas.
-export { hasCrew, isAbroad, isCurrent, orderedSteps, overlaps, parallelSteps, range, sceneOf, toMonth } from './steps'
+export { orderedSteps, overlaps, parallelSteps, toMonth } from './steps'
 
 const localizedList = z.strictObject({ fr: z.array(text).min(1), en: z.array(text).min(1) })
   .refine(list => list.fr.length === list.en.length, 'fr and en must have the same number of entries')

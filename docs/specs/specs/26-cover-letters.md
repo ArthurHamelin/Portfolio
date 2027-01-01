@@ -68,6 +68,13 @@ Asked on a card on 2026-12-22: Arthur chose **“Premier jet par IA, relu par to
   - “J’ai relu et corrigé” is kept apart from the text and holds for the draft he saw; a new draft unticks it, a copy of the letter too.
   - The prices, the retention (30 days) and the model were read again on the provider’s site on 2026-12-25: 4 $ and 20 $ per million tokens. The real content files make about 8,000 tokens in, so a draft costs about 0.08 $ (estimate, no request was sent).
   - The button is there while the letter is a draft: once exported or sent, he changes it first.
+- **The key is checked (Must; asked by Arthur on 2026-12-29, README decision 142).** “Fais en sorte de vérifier la validité des clés API, sinon me le signaler en désactivant les fonctionnalités IA.”
+  - The server asks the provider for its list of models, which costs nothing, when a screen that depends on the key opens, and remembers the answer for five minutes. An answer 401 or 403, there or to a draft, means that the key is refused (revoked, disabled, without the rights).
+  - A refused key switches off the first draft and the choice of tools (Spec 23): their buttons go, their routes refuse before a request of the day is spent, and nothing more reaches the model. The dashboard, the letter and the screen “CV pour une offre” say why and what to do. Everything else works.
+  - Any other failure (network, limit, provider down) says nothing about the key: what was known stays, and the feature stays on.
+  - The nightly timer of Spec 21 looks at the key too, and writes one e-mail per refused key; the security screen keeps the entry (`model-key.checked`), under a fingerprint of the key, never the key.
+  - `infra/scripts/private-area-secrets.sh` checks the key on Arthur’s Mac before it leaves for GitHub, and leaves a refused one out.
+  - A new key needs a new deployment of the container. One enabled again in the console comes back by itself, within five minutes.
 - Without a key configured, nothing else changes: he writes or pastes the text in the editor, and the rest of this spec applies.
 
 ## Two styles (Must)

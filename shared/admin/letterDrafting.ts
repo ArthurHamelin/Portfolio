@@ -12,6 +12,8 @@ export type DraftRefusal
   = | 'cap'
   /** The letter has changed since it was read. */
     | 'stale'
+  /** The provider refuses the key: nothing can be asked until it is replaced. */
+    | 'key'
   /** The model refused, was cut, was too slow, or could not be reached. */
     | 'failed'
 

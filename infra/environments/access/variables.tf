@@ -18,5 +18,5 @@ variable "staging_state_bucket" {
 variable "staging_container_hostname" {
   description = "Scaleway hostname of the staging container (output container_hostname of environments/staging)."
   type        = string
-  default     = "portfoliostaging98a8531c-portfolio-staging.functions.fnc.fr-par.scw.cloud"
+  default     = "portfoliostaging473801f2-portfolio-staging.functions.fnc.fr-par.scw.cloud"
 }

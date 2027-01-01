@@ -15,7 +15,14 @@ const lost = computed(() => composer.value?.mails.find(mail => mail.contactId ==
 // Another person has another draft, and what the site says of it is read again: the fields start anew.
 const version = ref(0)
 watch(composer, () => version.value++)
-watch(chosen, load)
+// The former fields leave as soon as he chooses: they save their text under their own person, and take no click meant for
+// the next one.
+const isChanging = ref(false)
+watch(chosen, async () => {
+  isChanging.value = true
+  await load()
+  isChanging.value = false
+})
 
 /**
  * Follows what he said of an e-mail whose sending was not confirmed.
@@ -65,6 +72,11 @@ const settled = (hasLeft: boolean) => hasLeft ? navigateTo(sheet.value) : load()
         :follow-ups="composer.application.followUps"
         @settled="settled"
         @check="load"
+      />
+      <AdminSkeleton
+        v-else-if="isChanging"
+        :rows="6"
+        :toolbar="false"
       />
       <MailComposer
         v-else

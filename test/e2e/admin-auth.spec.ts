@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import { ADMIN_ENVIRONMENT, plugAuthenticator, prepareAdminDatabase } from './adminArea'
 
 // The passkeys of a real browser, with Chromium's virtual authenticator (Spec 21). The refusals are in
@@ -60,11 +60,11 @@ test('setup, sign-in, sign-out, and a second passkey added then removed', async 
   expect(await ceremony(page, 'register', setup)).toEqual({ status: 200, body: { verified: true } })
   expect((await ceremony(page, 'register', setup)).status).toBe(404)
   expect((await call(page, 'auth/session', 'GET')).status).toBe(401)
-  expect(await page.context().cookies()).toEqual([])
+  expect((await page.context().cookies()).map(({ name }) => name)).toEqual(['__Host-known-browser'])
 
   expect(await ceremony(page, 'authenticate')).toEqual({ status: 200, body: { verified: true } })
   expect((await call(page, 'auth/session', 'GET')).body).toMatchObject({ isFresh: true })
-  const [cookie] = await page.context().cookies()
+  const cookie = (await page.context().cookies()).find(({ name }) => name === '__Host-session')
   expect(cookie).toMatchObject({ name: '__Host-session', httpOnly: true, secure: true, sameSite: 'Strict', path: '/', domain: 'localhost' })
   expect(await ceremony(page, 'confirm')).toEqual({ status: 200, body: { verified: true } })
 
@@ -79,7 +79,7 @@ test('setup, sign-in, sign-out, and a second passkey added then removed', async 
   expect((await call(page, `passkeys/${saved.find(({ id }) => id !== phone.id)!.id}`, 'DELETE')).status).toBe(409)
 
   expect((await call(page, 'auth/sign-out')).status).toBe(200)
-  expect(await page.context().cookies()).toEqual([])
+  expect((await page.context().cookies()).map(({ name }) => name)).toEqual(['__Host-known-browser'])
   expect((await call(page, 'auth/session', 'GET')).status).toBe(401)
   await database!.$client.end()
 })

@@ -20,6 +20,8 @@ export interface CallOptions {
   headers?: Record<string, string>
   /** The origin the server is reached under. */
   host?: string
+  /** The path of the address, for what reads it. */
+  path?: string
   /** The parameters of the route. */
   params?: Record<string, string>
   /** The query of the address. */
@@ -29,10 +31,24 @@ export interface CallOptions {
 /** The result of a call: its status, its body and the cookies it sets. */
 export interface CallResult { status: number, body: Record<string, unknown>, data?: unknown, cookies: string[] }
 
-/** A browser: it calls the routes and keeps the session cookie, as one would. */
+/** A browser: it calls the routes and keeps the cookies, as one would. */
 export class Browser {
-  /** The session cookie, empty when there is none. */
-  cookie = ''
+  /** The cookies kept, by name. */
+  readonly kept = new Map<string, string>()
+
+  /**
+   * Writes the cookies as they are sent.
+   * @returns The header, empty when there is none.
+   */
+  get cookie(): string {
+    return [...this.kept].map(([name, value]) => `${name}=${value}`).join('; ')
+  }
+
+  /** Replaces every cookie by this one, or by none when it is empty. */
+  set cookie(text: string) {
+    this.kept.clear()
+    if (text) this.keep(text)
+  }
 
   /**
    * Calls a route.
@@ -41,17 +57,19 @@ export class Browser {
    * @returns Its answer, refusals included.
    */
   async call(route: Route, options: CallOptions = {}): Promise<CallResult> {
-    const { body, method = 'POST', headers = {}, host = runtimeConfig.adminOrigin, params = {}, query = {} } = options
+    const { body, method = 'POST', headers = {}, host = runtimeConfig.adminOrigin, path = '/api/admin', params = {}, query = {} } = options
     const sent = new Headers({
       'origin': runtimeConfig.adminOrigin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', 'x-real-ip': '192.0.2.1',
       'user-agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15', 'cookie': this.cookie, ...headers,
     })
     const text = body === undefined ? '' : JSON.stringify(body)
     // The body can be read several times, as Nuxt's own server allows.
-    const event = { req: { method, headers: sent, url: `${host}/api/admin?${new URLSearchParams(query)}`, text: async () => text }, res: { status: 200, headers: new Headers() }, context: { params } }
+    const url = `${host}${path}?${new URLSearchParams(query)}`
+    const event = { url: new URL(url), req: { method, headers: sent, url, text: async () => text }, res: { status: 200, headers: new Headers() }, context: { params } }
     let result: Pick<CallResult, 'status' | 'body' | 'data'>
     try {
-      result = { status: 200, body: await route(event as unknown as RequestEvent) as Record<string, unknown> }
+      const answer = await route(event as unknown as RequestEvent) as Record<string, unknown>
+      result = { status: event.res.status, body: answer }
     }
     catch (error) {
       const { status, message, data } = error as { status?: number, message: string, data?: unknown }
@@ -59,7 +77,17 @@ export class Browser {
       result = { status, body: { message }, data }
     }
     const cookies = event.res.headers.getSetCookie()
-    for (const cookie of cookies) this.cookie = cookie.includes('Max-Age=0') ? '' : cookie.split(';')[0]!
+    for (const cookie of cookies) this.keep(cookie)
     return { ...result, cookies }
+  }
+
+  /**
+   * Keeps a cookie, or forgets it when the site ends it.
+   * @param text The cookie, with or without its attributes.
+   */
+  private keep(text: string): void {
+    const [, name, value] = text.match(/^([^=]+)=([^;]*)/)!
+    if (text.includes('Max-Age=0')) this.kept.delete(name!)
+    else this.kept.set(name!, value!)
   }
 }

@@ -44,6 +44,8 @@ export interface Dashboard {
   leaving: { contacts: { id: string, name: string }[], moreContacts: number, applications: number, letters: number }
   /** Whether the nightly purge has not succeeded for two days. */
   isPurgeLate: boolean
+  /** Whether the provider refuses the key of the language model (Spec 26). */
+  isModelKeyRefused: boolean
   /** How many people objected. */
   objections: number
 }

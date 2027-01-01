@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { expect, test } from './test'
+import type { Page } from './test'
 import { eq } from 'drizzle-orm'
 import * as boards from '../../server/database/boardData'
 import { applicationContacts, applicationEvents, applications, contacts } from '../../server/database/schema'

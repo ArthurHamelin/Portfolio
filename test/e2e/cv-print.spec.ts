@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { CV_FILES } from '../../shared/cv/files'
 
 // The pages the CVs are printed from (Spec 23): what a browser alone can tell, before the PDF files exist.

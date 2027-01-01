@@ -9,7 +9,7 @@ flowchart LR
   visitor((Visitor)) -->|HTTPS| dns
   subgraph scw[Scaleway, fr-par]
     dns[Domains and DNS<br/>arthurhamelin.fr<br/>ALIAS @, CNAME www]
-    container[Serverless Container<br/>Nitro server, scales to zero]
+    container[Serverless Container<br/>Nitro server]
     sql[(Serverless SQL Database<br/>PostgreSQL)]
     secrets[Secret Manager<br/>secrets of the container]
     state[(Object Storage<br/>Terraform state, versioned)]
@@ -22,7 +22,7 @@ flowchart LR
 
 | Piece | Why |
 | --- | --- |
-| Serverless Container | Runs the image of the site, sleeps when nobody visits, costs nothing inside the free tier. |
+| Serverless Container | Runs the image of the site. Production always keeps one instance awake, about 2.60 € a month incl. VAT (decision 145); staging sleeps after 15 minutes without a visit, and its next visitor waits about six seconds. |
 | Domain and DNS at Scaleway | The canonical host is the bare domain, which needs an `ALIAS` record; DNS hosting is free for domains registered at Scaleway. |
 | Serverless SQL Database | PostgreSQL billed per second of query, for the private area (lot 2). Off until `enable_private_area = true`. |
 | Secret Manager | Keeps the secrets of the private area. Off until `enable_private_area = true`. |
@@ -63,7 +63,7 @@ security add-generic-password -U -s portfolio-scaleway -a secret_key -w
 security add-generic-password -U -s portfolio-scaleway -a project_id -w
 ```
 
-Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `SCW_DEFAULT_PROJECT_ID` and `TF_VAR_project_id`, so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
+Then, in each new terminal, from the repository root: `source infra/scripts/scw-env.sh`. It exports the four variables above, plus `TF_VAR_project_id` (the project of production), so `-var project_id=…` is no longer needed. After rotating the key in the console, run the first two commands again (`-U` replaces the old value).
 
 ## Deployment keys
 
@@ -99,13 +99,24 @@ infra/scripts/deploy-key.sh staging      # or production
 
 The key in the Keychain must then be one of Arthur's own user, owner of the organization: a key of an application cannot make projects and accounts. Give it a short expiry.
 
-Then deploy, and delete the former key in the console once that worked.
+Then deploy, and delete the former key in the console once that worked. The Scaleway organization limits a key to one year: the first two end on 2027-12-29, and a deployment fails after that until this is done again.
 
 ## Staging
 
 `staging.arthurhamelin.fr` runs a preview image: content placeholders allowed, every page noindex (built with `SITE_INDEXABLE=false`). Every push to `dev` deploys it: `.github/workflows/preview.yml` builds and pushes `ghcr.io/arthurhamelin/portfolio:preview-<commit>` (12 characters), then applies `environments/staging` with it, one run at a time. A `preview-*` tag publishes the image of any other commit without deploying it.
 
-By hand, from the repository root: `source infra/scripts/scw-env.sh`, then `cd infra/environments/staging && terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>`.
+By hand, from the repository root, with Arthur's own key turned to the project of staging and its bucket:
+
+```sh
+source infra/scripts/scw-env.sh
+cd infra/environments/access && terraform init
+export TF_VAR_project_id=$(terraform output -json deployers | jq -r .staging.project_id)
+export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY@$TF_VAR_project_id"
+cd ../staging && terraform init -reconfigure
+terraform apply -var image=ghcr.io/arthurhamelin/portfolio:preview-<commit>
+```
+
+Close that terminal afterwards: the other configurations need the project of production.
 
 The GHCR package must stay public: Serverless Containers only pull from public external registries.
 
@@ -126,7 +137,11 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 
 **Accounts of the database.** The site gets `ServerlessSQLDatabaseDataReadWrite`: it reads and writes rows. Only the key of the migrations gets `ServerlessSQLDatabaseReadWrite`, which can change the tables; it is never given to the container. The deployment key needs `ServerlessSQLDatabaseFullAccess`, `SecretManagerFullAccess` and `IAMManager` on top of its present rights.
 
+**Age of these two keys.** Scaleway ends every key after a year at most. The first deployment more than 180 days after a key was made changes it, and the site keeps the former one until its container has the new one. A key lasts 335 days: without any deployment for that long, the private area loses its database until the workflow runs again.
+
 **Deployment.** The approved run creates or updates the database, applies the migrations of the version in `PRODUCTION_IMAGE` (read at its Git tag), then deploys the image. A migration that fails stops the run, and the site keeps its present image.
+
+**Going back to an earlier version.** Set `PRODUCTION_IMAGE` to its tag, then run the workflow by hand on `main` and approve it. The probe follows the image: `/api/health` since 2.0.1, `/` for the versions before, which have no such route (`infra/modules/site`). The private area stays on in Terraform (see below) and its data stays, but a 1.x does not show it. The migrations are not undone.
 
 **Turning it off.** Setting the variable back to `false` makes the plan fail on purpose: the database and the key of the objections are protected from deletion (`prevent_destroy`). Deleting them is a change of code, not of a variable.
 
@@ -145,16 +160,19 @@ Off until the variable `ENABLE_PRIVATE_AREA` of the `production` GitHub environm
 | `NUXT_APP_SECRET` | drawn by Terraform | raise its number in `environments/production/main.tf`; every session ends, and the password with its codes must be set up again |
 | `NUXT_IP_HASH_KEY` | drawn by Terraform | same; the hashes of the audit log no longer match the new ones |
 | `NUXT_PURGE_SECRET` | drawn by Terraform | same; the nightly purge receives the new one in the same run |
+| `NUXT_MONITORING_SECRET` | drawn by Terraform | same; type the new one on `/monitoring` and in the monitoring tool, if there is one |
 | `NUXT_SUPPRESSION_KEY` | drawn by Terraform | **never**: without it the addresses that objected are no longer recognised. Keep a copy outside Scaleway |
-| `NUXT_DATABASE_URL` | IAM key of the site | `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
+| `NUXT_DATABASE_URL` | IAM key of the site | by itself (see “Age of these two keys”), or at once: `terraform apply -replace='module.database[0].scaleway_iam_api_key.this["site"]'` |
 | key of the migrations | IAM key, in the state only | the same with `"migrations"` |
 | `NUXT_ADMIN_SETUP_TOKEN` | Arthur, for one passkey | see above; absent the rest of the time |
 | `NUXT_ANTHROPIC_API_KEY` | Arthur, optional: the first draft of a letter (Spec 26) | a new key in the Claude Console, in the Keychain, then `infra/scripts/private-area-secrets.sh without-token` and the workflow, then delete the old one |
 | `NUXT_MAIL_PASSWORD` | Arthur: the password of the mailbox `bonjour@` at OVHcloud (Spec 22) | change it in the OVHcloud console, then in the Keychain, run `infra/scripts/private-area-secrets.sh without-token` and the workflow; between the two no e-mail leaves |
 
-**First draft of a letter.** Without `NUXT_ANTHROPIC_API_KEY` its button is absent. In the Claude Console, make a workspace for it alone, with a monthly spend limit of 10 $ (Arthur's choice), then a key in that workspace. `gh secret delete NUXT_ANTHROPIC_API_KEY --env production`, then the workflow, turns the feature off; delete it from the Keychain too, or the script would write it again.
+**First draft of a letter.** Without `NUXT_ANTHROPIC_API_KEY` its button is absent. In the Claude Console, make a workspace for it alone, with a monthly spend limit of 10 $ (Arthur's choice), then a key in that workspace. Staging has no private area, so it needs no key. The script of the Keychain asks Anthropic whether the key holds before it sends it, and the site asks again when it runs: a refused key switches the drafts off, and the dashboard and an e-mail say so (Spec 26). `gh secret delete NUXT_ANTHROPIC_API_KEY --env production`, then the workflow, turns the feature off; delete it from the Keychain too, or the script would write it again.
 
 **Nightly purge.** A timer of the container calls `POST /api/internal/purge` at 04:17, Paris time: it deletes the contacts three years after their last exchange, the applications three years after their last change, the entries of the audit log after twelve months, and the expired sessions (Spec 21). A run that deletes someone shows on the security screen, by numbers only; every run is in `audit_log` (`action = 'data.purged'`) and in the logs of the container (`[purge]`). A run that fails is made up for by the next one. The dashboard warns when no run succeeded for two days. By hand, without leaving the secret in the history: `read -rs SECRET; printf 'Authorization: Bearer %s' "$SECRET" | curl -X POST -H @- https://arthurhamelin.fr/api/internal/purge`.
+
+**Monitoring.** `https://arthurhamelin.fr/monitoring` says whether the database, the mailbox, Anthropic and Umami answer. Its secret is `NUXT_MONITORING_SECRET`: read it once in the Scaleway console (Secret Manager, `/portfolio-production`), then let Safari keep it. A monitoring tool calls `/api/monitoring` with the header `Authorization: Bearer <secret>`: 200 when all is well, 503 otherwise. Every five minutes at most: each call signs in to the mailbox. That call leaves the database asleep; do not add `?database=true` to a call that repeats, it would be billed all month (Spec 21, “Monitoring”).
 
 **Restoring a backup.** Scaleway backs the database up every day and keeps seven days ([its documentation](https://www.scaleway.com/en/docs/serverless-sql-databases/how-to/manage-backups/)). A backup brings back what was deleted after it: people who objected, a passkey taken away, a setup token already used. All of it must go again **before the site reaches the restored database**. Work in an empty folder on an encrypted disk (the files hold ids, hashes and the audit log, no e-mail address), with the address of the migrations: `URL=$(terraform output -raw migration_url)`.
 
