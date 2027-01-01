@@ -9,7 +9,7 @@ flowchart LR
   visitor((Visitor)) -->|HTTPS| dns
   subgraph scw[Scaleway, fr-par]
     dns[Domains and DNS<br/>arthurhamelin.fr<br/>ALIAS @, CNAME www]
-    container[Serverless Container<br/>Nitro server, scales to zero]
+    container[Serverless Container<br/>Nitro server]
     sql[(Serverless SQL Database<br/>PostgreSQL)]
     secrets[Secret Manager<br/>secrets of the container]
     state[(Object Storage<br/>Terraform state, versioned)]
@@ -22,7 +22,7 @@ flowchart LR
 
 | Piece | Why |
 | --- | --- |
-| Serverless Container | Runs the image of the site, sleeps when nobody visits, costs nothing inside the free tier. |
+| Serverless Container | Runs the image of the site. Production always keeps one instance awake, about 2.60 € a month incl. VAT (decision 145); staging sleeps after 15 minutes without a visit, and its next visitor waits about six seconds. |
 | Domain and DNS at Scaleway | The canonical host is the bare domain, which needs an `ALIAS` record; DNS hosting is free for domains registered at Scaleway. |
 | Serverless SQL Database | PostgreSQL billed per second of query, for the private area (lot 2). Off until `enable_private_area = true`. |
 | Secret Manager | Keeps the secrets of the private area. Off until `enable_private_area = true`. |
