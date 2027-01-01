@@ -80,7 +80,8 @@ Asked by Arthur on 2026-12-21 (“rajoute système auth”). The sections “Sig
 - Cookie `__Host-session`: `HttpOnly; Secure; SameSite=Strict; Path=/`, no `Domain`. Its value is sealed (encrypted and signed) by `nuxt-auth-utils` with the app secret (`NUXT_APP_SECRET`, 32 characters or more, a container secret). It holds a random session id and nothing else.
 - **Sessions live in the database** (table `sessions`), so they can be listed and revoked: each request of the area checks that the session exists, is not revoked and has not expired. **Recommendation (V2):** 12 hours at most, 2 hours without activity. “Se déconnecter partout” revokes them all.
 - **Fresh sign-in** (a check of the passkey, or of the password and its code, less than 5 minutes old) before: sending e-mails, exporting or deleting contacts, deleting an application, adding or removing a passkey, setting up, changing or removing the password, revoking sessions.
-- Strictly necessary cookie: no consent banner. It is only ever set for Arthur, after a successful sign-in; the legal notice says so (Spec 17).
+- Cookie `__Host-known-browser`, same attributes, one year: set at a sign-in, it only says that somebody signed in with this browser, and spares it the budget of “Abuse and cost”. It holds a keyed hash, the same everywhere, opens nothing and stays after the sign-out.
+- Strictly necessary cookies: no consent banner. They are only ever set for Arthur, after a successful sign-in; the legal notice says so (Spec 17).
 
 ## Access control (Must)
 - **Deny by default.** One server middleware refuses every request under `/admin` and `/api/admin` without a valid session, except an explicit allow-list (the sign-in page, its endpoints for the passkey and for the password, the setup routes). Each data handler checks the session again (`requireSession`, which reads the database: the module’s `requireUserSession` only reads the cookie): two locks, not one.
@@ -148,10 +149,16 @@ Arthur's ask of 2026-12-29: one place that says whether everything the site depe
 ## Abuse and cost (Must)
 - Rate limit on the sign-in and setup endpoints (ten tries per ten minutes per address) and on `/api/admin` as a whole, through `nuxt-security` (already a dependency): 20 requests, since a try takes two, and 600 for the rest of the area (`config/privateArea.ts`). A passkey cannot be guessed; the limit protects the database and the bill. The routes of the password take one request a try: 10, on top of the limits kept in the database (“Sign-in”). **To know:** the limiter counts per running instance, so with several instances the real ceiling is that many times higher; accepted, with the instance ceiling of `infra/`.
 - The container keeps its instance ceiling (`infra/`), requests have a timeout, bodies a size limit.
+- **A budget for strangers (2027-01-01).** The database is billed five minutes at least each time it wakes, and limits by address do not add up. So the requests that reach it without a session share a budget, `server/utils/databaseBudget.ts`: six wakings of one minute, then one more every two hours, by instance; beyond, they get 429 without a query. That is about 5 € a month by instance at worst, at the price read on 2026-12-29. A browser that signed in within the year, or holds a session, does not use it. **To know:** while strangers use it up, Arthur can sign in only from a browser he already used.
+- An objection link carries a proof that the site made it (Spec 22): any other address is answered without the database.
+- The refusals of passkeys are written in the log up to a hundred an hour, like those of passwords.
+- **Spending alert:** none in the code. A billing alert is made by hand in the Scaleway console; it warns, and stops nothing.
 
 ## Secrets and supply chain (Must)
 - Secrets (`NUXT_APP_SECRET`, database credential, mail credential, setup token, `NUXT_IP_HASH_KEY`, `NUXT_SUPPRESSION_KEY`, `NUXT_PURGE_SECRET`, `NUXT_MONITORING_SECRET`, and `NUXT_ANTHROPIC_API_KEY` for the model draft of Spec 26) live in Scaleway Secret Manager and reach the container as secret environment variables. None in the repository, in the image, in `runtimeConfig.public` or in a log. The README of `infra/` documents how to rotate each one, and that `NUXT_SUPPRESSION_KEY` is the one never to rotate nor lose: without it the objections on file can no longer be matched.
 - New dependencies, each under the doctrine’s order of preference (official module, then small maintained library): `nuxt-auth-utils`, `@simplewebauthn/server`, `@simplewebauthn/browser`, `drizzle-orm`, `drizzle-kit` (dev), `pg`; and `@anthropic-ai/sdk`, server side only, for the model draft of Spec 26 (the draft is Arthur’s choice of 2026-12-22; the provider is that spec’s recommendation). Versions pinned by the lockfile; the CI audit (`pnpm audit` on what the site runs on, in the checks and in the release) fails on a known high or critical vulnerability; one that cannot reach the site is named in `pnpm-workspace.yaml` with the reason.
+
+- **Workflows:** the actions of other people are named by commit, since a tag can be moved to other code, and Dependabot proposes the next one. The cloud keys and the secrets are given to the steps that use them, never to a whole job. `test/unit/workflows.test.ts` checks both.
 
 ## Threats considered
 | Threat | Answer |
@@ -168,7 +175,7 @@ Arthur's ask of 2026-12-29: one place that says whether everything the site depe
 | Mail header injection, mail sent to the wrong person | Validated single address, no line break in headers, review before each send, daily cap (Spec 22) |
 | Lost device | Second passkey, or the password and its code; recovery through the infrastructure account only |
 | Dependency compromise | Lockfile, audit in CI, few and well-known dependencies |
-| Cost or availability attack | Rate limits, instance ceiling, timeouts |
+| Cost or availability attack | Rate limits, budget of strangers for the database, instance ceiling, timeouts |
 | Replay of a captured sign-in answer | Challenge stored on the server, read once, 5 minutes |
 | Passkey ceremony run under another host name | `rpID` fixed in the configuration; a request on another host or origin is refused |
 | Setup token leaked or used twice | In the body of the request only, constant-time comparison, one passkey per token, rate limit, 404 when unset |

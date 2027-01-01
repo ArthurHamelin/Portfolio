@@ -4,20 +4,14 @@ import type { RequestEvent } from 'nuxt/server'
 import { z } from 'zod'
 import { KEY_LENGTH, PASSWORD_MAX_LENGTH } from '../../shared/admin/passwordSignIn'
 import type { PasswordAnswer } from '../../shared/admin/passwordSignIn'
-import { countRefusals, noteCodeUse, savedPasswordSignIn, takeCodeTry, WRONG_CODES_LIMIT } from '../repositories/passwordSignIn'
+import { noteCodeUse, savedPasswordSignIn, takeCodeTry, WRONG_CODES_LIMIT } from '../repositories/passwordSignIn'
 import type { PasswordSignIn } from '../repositories/passwordSignIn'
 import { alertNewBrowser } from './alerts'
-import { writeAudit } from './audit'
+import { hasTooManyRefusals, writeAudit } from './audit'
 import { matchingStep } from './oneTimeCode'
 
 /** What a sign-in by password sends. */
 export const passwordAnswer = z.strictObject({ password: z.string().min(1).max(PASSWORD_MAX_LENGTH), code: z.string().regex(/^\d{6}$/) })
-
-/** One hour, in milliseconds. */
-const HOUR = 3_600_000
-
-/** How many refusals an hour, from anywhere, before the next ones are refused without a look: it bounds what guessing costs. */
-const REFUSALS_PER_HOUR = 100
 
 /** How many checks an instance runs at once: each one takes 32 MB, of the 256 of the container, and a fifth of a second of work. */
 const CHECKS_AT_ONCE = 2
@@ -127,7 +121,7 @@ export async function checkPassword(event: RequestEvent, action: PasswordCheck, 
 async function compareAnswer(event: RequestEvent, action: PasswordCheck, answer: PasswordAnswer): Promise<boolean> {
   // Nothing is written then: the log itself must not grow without end. The wrong codes count too, or the lock would tell
   // that a password was right.
-  if (await countRefusals([action, 'password.code-refused'], new Date(Date.now() - HOUR)) >= REFUSALS_PER_HOUR) return false
+  if (await hasTooManyRefusals(action, 'password.code-refused')) return false
   const saved = await savedPasswordSignIn()
   const opened = saved ? openSeal(saved.sealed) : null
   const secrets = opened ?? NOBODY

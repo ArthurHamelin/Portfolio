@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Session } from '../repositories/sessions'
 import { withoutDetails } from './areaErrors'
 import { isChange, requireAreaRequest } from './areaRequest'
+import { requireDatabaseBudget } from './databaseBudget'
 import { requireFreshSession, requireSession } from './session'
 
 /** What a route expects. Whatever has no schema must be empty: an unknown field is refused, not ignored (Spec 21). */
@@ -63,6 +64,8 @@ export function defineAdminHandler<Result, Body = undefined, Query = object, Par
     if (!params.success) throw createError({ status: 404, message: 'Not found' })
     const query = await getValidatedQuery(event, value => (options.query ?? nothing).parse(value))
     const body = isChange(event) ? await readValidatedBody(event, value => (options.body ?? nothing.optional()).parse(value)) : undefined
+    // After the input, so that a request that cannot succeed costs nothing.
+    if (options.open) await requireDatabaseBudget(event)
     return handler(event, { session, params: params.data, query, body } as AdminInput<Body, Query, Params, Open>)
   }))
   adminHandlers.add(adminHandler)

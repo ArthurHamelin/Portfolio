@@ -31,10 +31,24 @@ export interface CallOptions {
 /** The result of a call: its status, its body and the cookies it sets. */
 export interface CallResult { status: number, body: Record<string, unknown>, data?: unknown, cookies: string[] }
 
-/** A browser: it calls the routes and keeps the session cookie, as one would. */
+/** A browser: it calls the routes and keeps the cookies, as one would. */
 export class Browser {
-  /** The session cookie, empty when there is none. */
-  cookie = ''
+  /** The cookies kept, by name. */
+  readonly kept = new Map<string, string>()
+
+  /**
+   * Writes the cookies as they are sent.
+   * @returns The header, empty when there is none.
+   */
+  get cookie(): string {
+    return [...this.kept].map(([name, value]) => `${name}=${value}`).join('; ')
+  }
+
+  /** Replaces every cookie by this one, or by none when it is empty. */
+  set cookie(text: string) {
+    this.kept.clear()
+    if (text) this.keep(text)
+  }
 
   /**
    * Calls a route.
@@ -63,7 +77,17 @@ export class Browser {
       result = { status, body: { message }, data }
     }
     const cookies = event.res.headers.getSetCookie()
-    for (const cookie of cookies) this.cookie = cookie.includes('Max-Age=0') ? '' : cookie.split(';')[0]!
+    for (const cookie of cookies) this.keep(cookie)
     return { ...result, cookies }
+  }
+
+  /**
+   * Keeps a cookie, or forgets it when the site ends it.
+   * @param text The cookie, with or without its attributes.
+   */
+  private keep(text: string): void {
+    const [, name, value] = text.match(/^([^=]+)=([^;]*)/)!
+    if (text.includes('Max-Age=0')) this.kept.delete(name!)
+    else this.kept.set(name!, value!)
   }
 }

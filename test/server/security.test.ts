@@ -107,7 +107,7 @@ describe('security screen', () => {
     const copy = new Browser()
     copy.cookie = mac.cookie
     expect((await mac.call(routes.revokeAll, { method: 'DELETE' })).status).toBe(200)
-    expect(mac.cookie).toBe('')
+    expect(mac.cookie).not.toContain('__Host-session')
     for (const browser of [copy, iphone]) expect((await browser.call(routes.session, { method: 'GET' })).status).toBe(401)
     expect((await readAudit(await openBrowser())).entries[0]).toMatchObject({ action: 'session.revoked', target: null })
   })
