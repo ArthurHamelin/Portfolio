@@ -40,6 +40,23 @@ for (const [width, height] of [[320, 640], [844, 390], [1920, 1080]] as const) {
   })
 }
 
+test('the name and the titles never show in a system font', async ({ page }) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<null>()
+  await page.route(/\.woff2/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  // Drawn: there is no text a font could change.
+  await expect(page.locator('.splash__glyph path')).toHaveCount(14)
+  await expect(page.locator(SPLASH)).toHaveText('')
+  await expect(page.locator('.path-scene')).toHaveAttribute('data-drawn', 'true')
+  await expect(page.locator(SPLASH)).not.toHaveClass(/splash--leaving/)
+  release(null)
+  await expect(page.locator(SPLASH)).toHaveClass(/splash--leaving/)
+  expect(await page.evaluate(() => [...document.fonts].find(font => font.family.includes('Chewy'))?.status)).toBe('loaded')
+})
+
 test('leaves by itself when the scene cannot start', async ({ page }) => {
   await page.route(/worker[^/]*\.js/, route => route.abort())
   await page.goto('/')

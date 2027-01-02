@@ -81,12 +81,14 @@ export function usePageWave() {
   }
 
   /**
-   * Waits for the boat scene of the home page, never past its limit.
+   * Waits for the boat scene of the home page and the fonts of its titles, never past their limit.
    * @param isSplash Whether the splash screen is up: it also plays its opening to the end.
    * @returns A promise kept once the page can be shown.
    */
   async function sceneReady(isSplash: boolean) {
-    await until(sceneDrawn, SCENE_LIMIT)
+    const fontsLoaded = ref(false)
+    void document.fonts.ready.then(() => (fontsLoaded.value = true))
+    await until(computed(() => sceneDrawn.value && fontsLoaded.value), SCENE_LIMIT)
     if (!isSplash) return
     const painted = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0
     await new Promise(resolve => setTimeout(resolve, painted + SPLASH_MINIMUM - performance.now()))

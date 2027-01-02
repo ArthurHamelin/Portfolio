@@ -78,7 +78,6 @@
   },
   "scene": {
     "loading": "Chargement de la scène…",
-    "splash": "Arthur Hamelin",
     "hint": "Le vent se lève là où vous cliquez.",
     "hintTouch": "Le vent se lève là où vous touchez.",
     "today": "aujourd’hui",

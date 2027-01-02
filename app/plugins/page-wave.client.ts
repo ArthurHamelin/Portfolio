@@ -5,7 +5,7 @@ import { NavigationFailureType, isNavigationFailure } from 'vue-router'
  * come. On the home page it waits for the boat scene, and the first time it is the splash screen (Spec 24). app/middleware/page-wave.global.ts raises it.
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  const { lower, sceneReady } = usePageWave()
+  const { phase, lower, sceneReady } = usePageWave()
   const swipedBack = useSwipedBack()
   const router = useRouter()
 
@@ -14,12 +14,19 @@ export default defineNuxtPlugin((nuxtApp) => {
     requestAnimationFrame(() => requestAnimationFrame(lower))
   }
 
+  let wavesRaised = 0
+  watch(phase, () => {
+    if (phase.value === 'rising') wavesRaised++
+  }, { flush: 'sync' })
+
   let isSplash = true
   nuxtApp.hook('page:finish', async () => {
     const wasSplash = isSplash
     isSplash = false
+    const wave = wavesRaised
     if (isHomePage(router.currentRoute.value.path)) await sceneReady(wasSplash)
-    reveal()
+    // Another change of page began during the wait: its wave is not this one's to lower.
+    if (wave === wavesRaised) reveal()
   })
   nuxtApp.hook('app:error', reveal)
   router.onError(lower)

@@ -154,7 +154,7 @@ export default defineNuxtConfig({
     // package, so the build needs no font service. Chewy, Apache 2.0 licence.
     // Text stays in the system stack until Arthur picks a text face: one web font only (Spec 18).
     families: [
-      { name: 'Chewy', provider: 'npm', weights: [400], styles: ['normal'], subsets: ['latin'] },
+      { name: 'Chewy', provider: 'npm', weights: [400], styles: ['normal'], subsets: ['latin'], preload: true },
       // Dyslexia-friendly face of the accessibility panel (Spec 13), downloaded only when switched on.
       { name: 'Atkinson Hyperlegible', provider: 'npm', weights: [400, 700], styles: ['normal'], subsets: ['latin'], preload: false },
     ],
