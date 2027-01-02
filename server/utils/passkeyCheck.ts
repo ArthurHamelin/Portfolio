@@ -67,7 +67,7 @@ export function definePasskeyCheck(action: AuditAction, onChecked: (event: Reque
       await writeAudit(event, action, credential.passkey.label)
     },
     onError: async (event) => {
-      if (!await hasTooManyRefusals(action)) await writeAudit(event, action, undefined, 'refused')
+      if (!await hasTooManyRefusals([action])) await writeAudit(event, action, undefined, 'refused')
       // One answer for every reason (Spec 21, “Sign-in”).
       throw createError({ status: 401, message: 'Sign-in refused' })
     },

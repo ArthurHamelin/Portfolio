@@ -174,11 +174,11 @@ export async function playScenario(name) {
 }
 
 /**
- * Whether the page can take a scenario: Vue has mounted and the scene has drawn. Sent to the page as text too.
+ * Whether the page can take a scenario: Vue has mounted, the scene has drawn and the splash screen has left. Sent to the page as text too.
  * @returns {boolean} True when it is ready.
  */
 export function pageReady() {
-  return document.querySelector('.path-scene')?.getAttribute('data-drawn') === 'true'
+  return document.querySelector('.path-scene')?.getAttribute('data-drawn') === 'true' && !document.querySelector('.splash, .page-wave')
 }
 
 /**

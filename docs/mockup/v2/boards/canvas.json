@@ -245,27 +245,27 @@
     },
     "Chargement.dc.html": {
       "expand": "fill",
-      "h": 2210,
+      "h": 800,
       "page": "chargement",
-      "title": "Chargement : la scène immobile et les parties en attente",
+      "title": "Écran de chargement : le voilier, le nom et la mer",
       "w": 1280,
       "x": 0,
       "y": 0
     },
     "ChargementMobile.dc.html": {
       "expand": "fill",
-      "h": 1452,
+      "h": 844,
       "page": "chargement",
-      "title": "Chargement, téléphone",
+      "title": "Écran de chargement, téléphone",
       "w": 390,
       "x": 2720,
       "y": 0
     },
     "ChargementSombre.dc.html": {
       "expand": "fill",
-      "h": 2210,
+      "h": 800,
       "page": "chargement",
-      "title": "Chargement, thème sombre : la scène immobile de nuit",
+      "title": "Écran de chargement, thème sombre",
       "w": 1280,
       "x": 1360,
       "y": 0
@@ -956,7 +956,7 @@
     "n4": {
       "fill": "blue",
       "page": "chargement",
-      "text": "Chargement (Spec 24). Ce que voit le visiteur avant que la scène et les parties tardives soient prêtes : le texte utile est déjà là, la scène est remplacée par sa version immobile (mêmes formes, voilier amarré au même endroit) et le reste tient sa place en gris. Rien ne saute quand le vrai contenu arrive. Le fil de la V1 le code ; quelles parties se chargent après coup reste à décider avec ses mesures.",
+      "text": "Écran de chargement (Spec 24, demande d’Arthur du 01/01/2027). Ce que voit le visiteur à l’ouverture de l’accueil, à la place de la scène immobile : le voilier entre, les lettres du nom sortent de l’eau dans son sillage et le soleil se lève. Le bateau repart et la mer redescend dès que la scène est dessinée.",
       "w": 420,
       "x": 3190,
       "y": 0

@@ -146,9 +146,6 @@ function raiseWind(event: MouseEvent) {
         class="path-scene__canvas"
         aria-hidden="true"
       />
-      <Transition name="path-scene-still">
-        <SceneStill v-if="!drawn" />
-      </Transition>
       <div
         ref="textZone"
         class="path-scene__text-zone"

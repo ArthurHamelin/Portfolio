@@ -2,11 +2,11 @@
 # Build stage: the whole toolchain, thrown away. Run stage: the official Node image, Alpine variant (the smallest the
 # Node project maintains), with only .output, as the unprivileged `node` user. Run it with --read-only: the server
 # writes nothing but in /tmp (a tmpfs).
-ARG NODE_VERSION=26
 # Same pnpm as mise.toml; Node no longer ships corepack.
 ARG PNPM_VERSION=12.30.1
 
-FROM node:${NODE_VERSION}-alpine AS build
+# Both stages name the image by its digest, since a tag can be moved to other content; Dependabot proposes the next one.
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /app
 ARG PNPM_VERSION
 # Optional secret `ca`: an extra root certificate for builds behind a TLS-inspecting proxy. Never stored in a layer.
@@ -22,8 +22,11 @@ ARG UMAMI_WEBSITE_ID=
 ARG SITE_INDEXABLE=true
 RUN ALLOW_PLACEHOLDERS=${ALLOW_PLACEHOLDERS} UMAMI_WEBSITE_ID=${UMAMI_WEBSITE_ID} NUXT_SITE_INDEXABLE=${SITE_INDEXABLE} pnpm build
 
-FROM node:${NODE_VERSION}-alpine
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS run
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+# The fixes of Alpine that the image of Node does not have yet: the workflows never take this stage from their cache.
+# The server needs node alone: npm and its own dependencies would only be something more to attack and to update.
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY --from=build --chown=root:root /app/.output ./.output
 USER node

@@ -11,13 +11,20 @@ const HOUR = 3_600_000
 const REFUSALS_PER_HOUR = 100
 
 /**
+ * The same for a browser that signed in before. Strangers are no longer written from a hundred on, so they cannot reach
+ * it: it only bounds what a copied cookie costs.
+ */
+const REFUSALS_PER_HOUR_KNOWN = 1000
+
+/**
  * Tells whether the refusals of the last hour are so many that the log must not grow with the next ones: nothing can be
  * taken out of it for twelve months.
  * @param actions The actions refused, counted together.
- * @returns True from a hundred on, whoever caused them.
+ * @param isKnown Whether the browser carries the cookie of a former sign-in.
+ * @returns True from a hundred on, whoever caused them; from a thousand on for a known browser.
  */
-export const hasTooManyRefusals = async (...actions: AuditAction[]): Promise<boolean> =>
-  await countRefusals(actions, new Date(Date.now() - HOUR)) >= REFUSALS_PER_HOUR
+export const hasTooManyRefusals = async (actions: AuditAction[], isKnown = false): Promise<boolean> =>
+  await countRefusals(actions, new Date(Date.now() - HOUR)) >= (isKnown ? REFUSALS_PER_HOUR_KNOWN : REFUSALS_PER_HOUR)
 
 /**
  * Makes an entry of the audit log (Spec 21).

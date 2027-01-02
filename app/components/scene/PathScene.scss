@@ -91,15 +91,6 @@
   }
 }
 
-// The still scene leaves in a short fade (Spec 24): the canvas is already behind it, its boat at the same place.
-.path-scene-still-leave-active {
-  transition: opacity 0.15s ease-in;
-}
-
-.path-scene-still-leave-to {
-  opacity: 0;
-}
-
 .path-scene__canvas,
 .path-scene__wind {
   position: absolute;
@@ -110,6 +101,12 @@
 
 .path-scene__canvas {
   display: block;
+  transition: opacity 0.15s ease-in;
+
+  // Seen only when the splash screen has left before the first frame (Spec 24): the picture then fades in.
+  .path-scene[data-drawn="false"] & {
+    opacity: 0;
+  }
 }
 
 .path-scene__text-zone {

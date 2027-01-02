@@ -30,8 +30,11 @@ export function useSceneEngine(canvas: Readonly<Ref<HTMLCanvasElement | null>>, 
   let engine: SceneHost | undefined
   // Where the boat is, for the page and its tests; the HTML layers of the scene read it too.
   const status = ref<SceneStatus>({ position: 0, target: 0, busy: false, portGone: false, boatBottom: 0, demo: false, demoX: 0, demoY: 0, used: false, speakers: '' })
-  /** Whether the engine has drawn its first frame: until then the frame shows a skeleton of the sea (Spec 04). */
+  /** Whether the engine has drawn its first frame: until then the sea of the page hides it (Spec 24). */
   const drawn = ref(false)
+  const sceneDrawn = useSceneDrawn()
+  // The scene of the page before, on a change of language, had drawn.
+  sceneDrawn.value = false
 
   /** Starts the engine in a worker, or on the page where the browser has no OffscreenCanvas. */
   function start() {
@@ -43,7 +46,7 @@ export function useSceneEngine(canvas: Readonly<Ref<HTMLCanvasElement | null>>, 
       reduced: options.reduced.value,
       measure: options.measure,
       onStatus: (next) => {
-        drawn.value = true
+        if (!drawn.value) drawn.value = sceneDrawn.value = true
         status.value = next
         options.onStatus(next)
       },

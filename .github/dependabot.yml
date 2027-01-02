@@ -23,3 +23,12 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
+  # The image of Node in the Dockerfile, named by its digest. A new major goes with the one of mise.toml, by hand.
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

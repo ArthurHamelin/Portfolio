@@ -151,18 +151,28 @@ function unrooted(entry: Pair): Pair {
 }
 
 /**
- * Keeps the engine of the scene from starting: what is there while it loads stays.
+ * Keeps the scripts of the site from coming, so that nothing lowers the splash screen of the first HTML.
  * @param page The page, before it opens.
- * @returns Once the engine is held.
+ * @returns Once they are held.
  */
-const holdScene = (page: Page) => page.route(/worker[^/]*\.js/, route => route.abort())
+const holdSplash = (page: Page) => page.route(/\/_nuxt\/.*\.js/, route => route.abort())
 
 /**
- * The still scene (Spec 24). The boards show its idea, over a page of their own: the port, the boat and the sea are laid
- * out here as the engine draws them, so that nothing moves, and are compared with it by test/e2e/scene-still.spec.ts.
+ * Takes away what removes the splash screen of a page without script: to be stilled, the page ends its animations.
+ * @param page The page.
+ * @returns Once it stays.
  */
+const keepSplash = (page: Page) => page.addStyleTag({ content: '.splash{animation:none!important}' }).then(() => {})
+
+const splash: Pair[] = [
+  pair('splash boat', '.splash__boat', '.splash__boat'),
+  pair('splash name', '.splash__name', '.splash__name'),
+  pair('splash letter', '.splash__letter', '.splash__letter'),
+]
+
+/** The splash screen (Spec 24). */
 export const loading: Entry[] = [
-  { board: 'Chargement', url: '/', theme: 'light', prepare: holdScene, pairs: [], maxDifference: 0.17 },
-  { board: 'ChargementSombre', url: '/', theme: 'dark', prepare: holdScene, pairs: [], maxDifference: 0.11 },
-  { board: 'ChargementMobile', url: '/', theme: 'light', prepare: holdScene, pairs: [], maxDifference: 0.15 },
+  { board: 'Chargement', url: '/', theme: 'light', splashShown: true, prepare: holdSplash, act: keepSplash, pairs: splash, maxDifference: 0.01 },
+  { board: 'ChargementSombre', url: '/', theme: 'dark', splashShown: true, prepare: holdSplash, act: keepSplash, pairs: splash, maxDifference: 0.01 },
+  { board: 'ChargementMobile', url: '/', theme: 'light', splashShown: true, prepare: holdSplash, act: keepSplash, pairs: splash, maxDifference: 0.01 },
 ]
